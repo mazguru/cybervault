@@ -25046,11 +25046,14 @@ function createStorageUsageRouter(dependencies) {
         MAX_CONCURRENT_TARGETS,
         async (target) => {
           const websitePromise = safeScanDirectory(target.path);
+          const domainHomePath = import_node_path5.default.join("/home", target.domain);
+          const domainHomePromise = safeScanDirectory(domainHomePath);
           const emailPromise = safeScanDirectory(import_node_path5.default.join("/home", target.domain, "mail"));
           const additionalPathPromises = (target.additionalPaths || []).filter((additionalPath) => import_node_path5.default.isAbsolute(additionalPath)).map((additionalPath) => safeScanDirectory(additionalPath));
           const databasePromise = getDatabaseUsage(target.path);
-          const [websiteResult, emailResult, additionalPathResults, databaseResult] = await Promise.all([
+          const [websiteResult, domainHomeResult, emailResult, additionalPathResults, databaseResult] = await Promise.all([
             websitePromise,
+            domainHomePromise,
             emailPromise,
             Promise.all(additionalPathPromises),
             databasePromise.catch(() => ({
@@ -25080,9 +25083,17 @@ function createStorageUsageRouter(dependencies) {
             additionalPaths: additionalScans.filter((result) => result.scan).map((result) => result.path),
             websiteStatus,
             websiteBytes: website ? website.sizeBytes + additionalScans.reduce((sum, result) => sum + (result.scan?.sizeBytes || 0), 0) : null,
+            domainHomePath,
+            domainHomeBytes: domainHomeResult.scan?.sizeBytes ?? null,
+            domainHomeStatus: domainHomeResult.error ? "unavailable" : domainHomeResult.scan ? "available" : "not_found",
+            domainHomePartial: domainHomeResult.scan?.partial ?? Boolean(domainHomeResult.error),
+            domainHomeIssues: [
+              ...domainHomeResult.scan?.issues ?? [],
+              ...domainHomeResult.error ? [domainHomeResult.error] : []
+            ],
             cacheBytes: website ? website.cacheBytes + additionalScans.reduce((sum, result) => sum + (result.scan?.cacheBytes || 0), 0) : null,
             entriesScanned: (website?.entriesScanned ?? 0) + additionalScans.reduce((sum, result) => sum + (result.scan?.entriesScanned || 0), 0),
-            partial: (website?.partial ?? Boolean(websiteResult.error)) || additionalScans.some((result) => result.scan?.partial || result.error),
+            partial: (website?.partial ?? Boolean(websiteResult.error)) || (domainHomeResult.scan?.partial ?? Boolean(domainHomeResult.error)) || additionalScans.some((result) => result.scan?.partial || result.error),
             scanIssues,
             database: databaseResult,
             emailBytes: email?.sizeBytes ?? null,

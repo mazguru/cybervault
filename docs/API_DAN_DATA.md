@@ -54,7 +54,7 @@ Authorization: Bearer <session-token>
 | `GET /api/server-users` | Super Admin | Membaca akun sistem lokal dari `/etc/passwd` pada host Linux; tidak mengembalikan hash kata sandi. |
 | `GET /api/application-logs` | Super Admin/Admin | Mengembalikan maksimal 1.000 aktivitas aplikasi terbaru. Log memuat startup serta metode, path, status HTTP, waktu, dan level; body request tidak dicatat. |
 | `GET /api/storage-usage` | Terproteksi | Mengembalikan hasil pemeriksaan terakhir dan riwayat yang tersimpan. |
-| `POST /api/storage-usage/scan` | Super Admin/Admin | Memindai path website (Laravel, CodeIgniter, Moodle, dan PHP umum), cache framework, database MySQL/PostgreSQL dari `.env` atau config literal, email CyberPanel, serta cache/log sistem Ubuntu dan OpenLiteSpeed. Maksimal 25.000 entri per path; hasil disimpan dan audit tidak mengubah file/layanan. |
+| `POST /api/storage-usage/scan` | Super Admin/Admin | Memindai path proyek website, seluruh folder domain `/home/<domain>` (termasuk subfolder yang dapat dibaca seperti public_html/mail/logs), database MySQL/PostgreSQL, email, serta cache/log sistem Ubuntu dan OpenLiteSpeed. Setiap pemindaian filesystem dibatasi 25.000 entri dan menandai hasil parsial; hasil disimpan dan audit tidak mengubah file/layanan. Folder home Linux pemilik aplikasi (mis. `/home/operator/app`) bukan folder domain dan tidak otomatis dimasukkan. |
 | `GET /api/state` | Terproteksi | Membaca konfigurasi backup, jadwal, riwayat run tanpa log, dan status kemampuan host. Data konfigurasi sensitif disamarkan untuk role User. |
 | `GET /api/backup/status` | Terproteksi | Membaca status/progres serta daftar riwayat. Role User tidak menerima log run. Respons tidak di-cache. |
 | `DELETE /api/backup/logs` | Super Admin/Admin | Menghapus log run terbaru; mengembalikan `409` jika backup masih berjalan. |
@@ -111,7 +111,7 @@ Backend menyimpan state JSON relatif terhadap direktori kerja:
   - `schedule`: status aktif, frekuensi, waktu, hari, zona waktu, aturan auto-prune, jumlah retensi, email notifikasi, waktu pemicu terakhir, dan waktu perubahan.
   - `runs`: hingga 100 catatan backup tanpa isi log. Setiap run menyimpan pemicu, status/progres, ringkasan target, nama/ukuran arsip, ID file Drive bila ada, durasi, waktu, dan tahap.
 - `data/backup-logs.json`: log dipisahkan dari database utama dan disimpan berdasarkan ID run, maksimal 500 entri per run.
-- `data/storage-usage-history.json`: hasil pemeriksaan penyimpanan lengkap, termasuk waktu, website, cache, database, email, cache/log server, dan rekomendasi; maksimal 20 pemeriksaan terbaru.
+- `data/storage-usage-history.json`: hasil pemeriksaan penyimpanan lengkap, termasuk waktu, ukuran folder domain, root website, cache, database, email, cache/log server, status parsial, dan rekomendasi; maksimal 20 pemeriksaan terbaru.
 - `data/application-logs.json`: log startup dan aktivitas API (metode, path, status HTTP, waktu, dan level), maksimal 1.000 entri. Body request, password, dan token tidak dicatat.
 - CyberVault menggunakan favicon SVG dan mengirim instruksi `noindex` untuk mencegah halaman aplikasi masuk hasil pencarian. `robots.txt` tetap mengizinkan crawler membaca halaman agar instruksi `noindex` dapat diketahui.
 
