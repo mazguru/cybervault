@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import zlib from 'node:zlib';
@@ -1647,6 +1648,58 @@ async function startServer() {
 
   app.get('/api/auth/me', requireAuth, (req: AuthenticatedRequest, res: Response) => {
     res.json({ user: req.sessionUser });
+  });
+
+  app.get('/api/server-info', requireAuth, (_req: AuthenticatedRequest, res: Response) => {
+    try {
+      let model: string | null = null;
+      if (process.platform === 'linux') {
+        try {
+          model = fs.readFileSync('/sys/devices/virtual/dmi/id/product_name', 'utf8').trim() || null;
+        } catch {
+          // Hardware model may be unavailable on virtualized or restricted hosts.
+        }
+      }
+
+      const diskPath = fs.existsSync(LOCAL_BACKUPS_DIR)
+        ? LOCAL_BACKUPS_DIR
+        : fs.existsSync(path.dirname(LOCAL_BACKUPS_DIR))
+          ? path.dirname(LOCAL_BACKUPS_DIR)
+          : process.cwd();
+      let disk: { path: string; total: number; used: number; available: number } | null = null;
+      try {
+        const stats = fs.statfsSync(diskPath);
+        disk = {
+          path: diskPath,
+          total: stats.blocks * stats.bsize,
+          used: (stats.blocks - stats.bfree) * stats.bsize,
+          available: stats.bavail * stats.bsize,
+        };
+      } catch (error) {
+        console.error('Gagal membaca kapasitas disk backup:', error);
+      }
+
+      const cpus = os.cpus();
+      const addresses = Object.entries(os.networkInterfaces()).flatMap(([name, interfaces]) =>
+        (interfaces || [])
+          .filter((address) => !address.internal)
+          .map((address) => ({ interface: name, family: address.family, address: address.address }))
+      );
+      res.json({
+        hostname: os.hostname(),
+        model,
+        cpuModel: cpus[0]?.model || null,
+        logicalCores: cpus.length,
+        memoryTotal: os.totalmem(),
+        memoryFree: os.freemem(),
+        uptime: os.uptime(),
+        disk,
+        addresses,
+      });
+    } catch (error) {
+      console.error('Gagal membaca informasi server:', error);
+      res.status(500).json({ error: 'Gagal membaca informasi server.' });
+    }
   });
 
   // Persistent State API (stored permanently in data/cybervault-db.json)

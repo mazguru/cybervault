@@ -30,9 +30,11 @@ import type {
   BackupSchedule,
   DriveStorageQuota,
 } from '../types/backup';
+import { ServerInfoCard } from './ServerInfoCard';
 
 interface BackupConsoleProps {
   operatorName: string;
+  sessionToken: string;
   config: BackupConfig;
   schedule: BackupSchedule;
   runs: BackupRun[];
@@ -63,6 +65,7 @@ function getGreetingPrefix(): string {
 
 export function BackupConsole({
   operatorName,
+  sessionToken,
   config,
   schedule,
   runs,
@@ -192,6 +195,8 @@ export function BackupConsole({
           </div>
         </div>
       </section>
+
+      <ServerInfoCard sessionToken={sessionToken} />
 
       {/* Unified Server Gateway & Backup Execution Card */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden transition-colors">

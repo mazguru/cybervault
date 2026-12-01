@@ -12,6 +12,7 @@ CyberVault adalah aplikasi web full-stack **100% mandiri di VPS CyberPanel** (Re
 4. **Tombol "Backup Sekarang" Real-Time**: Menampilkan *progress bar* dan terminal log proses secara langsung (*Server-Sent Events*) mulai dari pemeriksaan/eksekusi `cyberpanel createBackup`, pengemasan `.tar.gz`, hingga pengunggahan ke Google Drive (`OAuth` maupun `rclone`) atau penyimpanan snapshot lokal (`data/backups/`).
 5. **Pengaturan Jadwal Otomatis Permanen 24/7**: Konfigurasi frekuensi (*Harian*, *Mingguan*, *Bulanan*, *Per 6 Jam*, *Per 12 Jam*), jam eksekusi, zona waktu (`WIB`/`WITA`/`WIT`/`UTC`), serta kebijakan retensi (*auto-prune*) yang tersimpan permanen di `data/cybervault-db.json` dan dijalankan langsung oleh scheduler backend 24/7 meskipun browser ditutup.
 6. **Manajemen File Google Drive**: Melihat kuota penyimpanan, daftar arsip backup lengkap dengan ukuran file dan waktu upload, tombol unduh, serta tombol hapus (tunggal/massal) dengan dialog konfirmasi—mendukung mode **Google Drive OAuth** maupun **rclone VPS**.
+7. **Informasi Server**: Dashboard menampilkan model server jika tersedia, CPU dan core logis, RAM, kapasitas filesystem lokasi snapshot CyberVault, uptime, serta alamat IPv4/IPv6 interface non-loopback. Informasi berasal dari host tempat CyberVault berjalan dan diperbarui setiap 60 detik.
 
 ## Panduan Pengembangan & Pemasangan
 

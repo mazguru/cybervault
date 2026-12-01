@@ -27,6 +27,18 @@ export interface HostInfo {
   rcloneRemote: string;
 }
 
+export interface ServerInfo {
+  hostname: string;
+  model: string | null;
+  cpuModel: string | null;
+  logicalCores: number;
+  memoryTotal: number;
+  memoryFree: number;
+  uptime: number;
+  disk: { path: string; total: number; used: number; available: number } | null;
+  addresses: Array<{ interface: string; family: string; address: string }>;
+}
+
 export interface BackupConfig {
   id: string;
   ownerId?: string;

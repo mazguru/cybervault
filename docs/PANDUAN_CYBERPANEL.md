@@ -352,6 +352,8 @@ Panduan lengkap instalasi dan autentikasi rclone pada VPS tanpa browser tersedia
    - **Langkah 3**: Tinjau jadwal otomatis 24/7 dan retensi arsip.
    - **Langkah 4**: Tinjau status host server dan mulai gunakan **Backup Sekarang**.
 
+Dashboard **Informasi Server** menampilkan model server jika tersedia, CPU dan core logis, RAM, kapasitas filesystem lokasi snapshot CyberVault, uptime, dan alamat IPv4/IPv6 pada interface non-loopback. Arsip native CyberPanel dapat berada pada filesystem lain. Informasi ini berasal dari host yang menjalankan CyberVault, bukan otomatis dari server CyberPanel lain. Alamat interface bisa berupa IP privat; IP publik di balik NAT tidak dideteksi.
+
 ---
 
 ## Langkah 8: Penanganan Website Laravel di Luar `public_html`
