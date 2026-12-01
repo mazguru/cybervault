@@ -24330,6 +24330,7 @@ echo "[$TIMESTAMP] Backup selesai dan tersinkron ke Google Drive."
 `;
 }
 function sendSse(res, event, data) {
+  if (res.destroyed || res.writableEnded) return;
   res.write(`event: ${event}
 `);
   res.write(`data: ${JSON.stringify(data)}
@@ -24728,6 +24729,75 @@ CREATE DATABASE IF NOT EXISTS \`${domain.replace(/[^a-zA-Z0-9]/g, "_")}\`;
   };
 }
 var isBackgroundJobRunning = false;
+function startBackupRecord(payload) {
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const run = {
+    id: `run-${Date.now()}-${import_node_crypto2.default.randomBytes(8).toString("hex")}`,
+    triggerType: payload.triggerType,
+    status: "running",
+    progress: 0,
+    serverName: payload.serverName,
+    domainsCount: payload.domains.length,
+    archiveName: "",
+    archiveSizeBytes: 0,
+    driveFileId: "",
+    summaryMessage: "Backup sedang berjalan",
+    durationMs: 0,
+    createdAt: now,
+    updatedAt: now,
+    stage: "Memulai backup",
+    logs: []
+  };
+  const store = loadStore();
+  store.runs = [run, ...store.runs].slice(0, 100);
+  saveStore(store);
+  return run;
+}
+function updateBackupRecord(runId, update) {
+  const store = loadStore();
+  const run = store.runs.find((item) => item.id === runId);
+  if (!run) throw new Error("Catatan backup tidak ditemukan.");
+  update(run);
+  run.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+  saveStore(store);
+}
+function recordBackupProgress(runId, progress, stage) {
+  updateBackupRecord(runId, (run) => {
+    run.progress = progress;
+    run.stage = stage;
+  });
+}
+function recordBackupLog(runId, level, message) {
+  const entry = {
+    id: import_node_crypto2.default.randomBytes(8).toString("hex"),
+    timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+    level,
+    message
+  };
+  updateBackupRecord(runId, (run) => {
+    run.logs = [...run.logs || [], entry].slice(-500);
+  });
+  return entry;
+}
+function recoverInterruptedBackups() {
+  const store = loadStore();
+  let changed = false;
+  for (const run of store.runs) {
+    if (run.status !== "running") continue;
+    changed = true;
+    run.status = "failed";
+    run.stage = "Backup terputus saat server berhenti atau restart";
+    run.summaryMessage = "Backup terputus saat server berhenti atau restart; periksa arsip sebelum mengulangi.";
+    run.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+    run.logs = [...run.logs || [], {
+      id: import_node_crypto2.default.randomBytes(8).toString("hex"),
+      timestamp: run.updatedAt,
+      level: "ERROR",
+      message: run.summaryMessage
+    }].slice(-500);
+  }
+  if (changed) saveStore(store);
+}
 function startBackendSchedulerLoop() {
   setInterval(async () => {
     if (isBackgroundJobRunning) return;
@@ -24764,72 +24834,63 @@ function startBackendSchedulerLoop() {
     }
     if (!shouldRun) return;
     isBackgroundJobRunning = true;
-    const runId = `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const startedIso = (/* @__PURE__ */ new Date()).toISOString();
-    const freshStore = loadStore();
-    freshStore.schedule.lastTriggeredAt = currentDateKey;
-    freshStore.schedule.updatedAt = startedIso;
-    saveStore(freshStore);
+    let runId = null;
     try {
+      const payload = {
+        serverName: config.serverName,
+        cyberpanelUrl: config.cyberpanelUrl,
+        cyberpanelUsername: config.cyberpanelUsername,
+        backupMode: config.backupMode,
+        domains: config.domains,
+        domainPaths: config.domainPaths || {},
+        includeFiles: config.includeFiles,
+        includeDatabases: config.includeDatabases,
+        includeEmails: config.includeEmails,
+        includeSslDns: config.includeSslDns,
+        excludeHeavyDeps: config.excludeHeavyDeps ?? true,
+        driveFolderName: config.driveFolderName,
+        driveFolderId: config.driveFolderId,
+        compressionFormat: config.compressionFormat,
+        triggerType: "scheduled",
+        autoPruneDrive: schedule.autoPruneDrive,
+        maxRetentionFiles: schedule.maxRetentionFiles
+      };
+      runId = startBackupRecord(payload).id;
+      const freshStore = loadStore();
+      freshStore.schedule.lastTriggeredAt = currentDateKey;
+      freshStore.schedule.updatedAt = startedIso;
+      saveStore(freshStore);
+      const activeRunId = runId;
       const result = await executeBackupPipeline({
-        payload: {
-          serverName: config.serverName,
-          cyberpanelUrl: config.cyberpanelUrl,
-          cyberpanelUsername: config.cyberpanelUsername,
-          backupMode: config.backupMode,
-          domains: config.domains,
-          domainPaths: config.domainPaths || {},
-          includeFiles: config.includeFiles,
-          includeDatabases: config.includeDatabases,
-          includeEmails: config.includeEmails,
-          includeSslDns: config.includeSslDns,
-          excludeHeavyDeps: config.excludeHeavyDeps ?? true,
-          driveFolderName: config.driveFolderName,
-          driveFolderId: config.driveFolderId,
-          compressionFormat: config.compressionFormat,
-          triggerType: "scheduled",
-          autoPruneDrive: schedule.autoPruneDrive,
-          maxRetentionFiles: schedule.maxRetentionFiles
-        },
-        operatorLabel: "Scheduler 24/7 Server"
+        payload,
+        operatorLabel: "Scheduler 24/7 Server",
+        onProgress: (progress, stage) => recordBackupProgress(activeRunId, progress, stage),
+        onLog: (level, message) => {
+          recordBackupLog(activeRunId, level, message);
+        }
       });
-      const afterStore = loadStore();
-      const runRecord = {
-        id: runId,
-        triggerType: "scheduled",
-        status: "completed",
-        progress: 100,
-        serverName: config.serverName,
-        domainsCount: config.domains.length,
-        archiveName: result.archiveName,
-        archiveSizeBytes: result.archiveSizeBytes,
-        driveFileId: result.driveFileId,
-        summaryMessage: result.storageTarget === "rclone" ? `Terjadwal \xB7 Tersinkron via rclone (${config.driveFolderName})` : `Terjadwal \xB7 Tersimpan lokal di server`,
-        durationMs: result.durationMs,
-        createdAt: startedIso,
-        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-      };
-      afterStore.runs = [runRecord, ...afterStore.runs].slice(0, 100);
-      saveStore(afterStore);
+      updateBackupRecord(runId, (run) => {
+        run.status = "completed";
+        run.progress = 100;
+        run.archiveName = result.archiveName;
+        run.archiveSizeBytes = result.archiveSizeBytes;
+        run.driveFileId = result.driveFileId;
+        run.summaryMessage = result.storageTarget === "rclone" ? `Terjadwal \xB7 Tersinkron via rclone (${config.driveFolderName})` : `Terjadwal \xB7 Tersimpan lokal di server`;
+        run.durationMs = result.durationMs;
+      });
     } catch (err) {
-      const errStore = loadStore();
-      const failedRun = {
-        id: runId,
-        triggerType: "scheduled",
-        status: "failed",
-        progress: 0,
-        serverName: config.serverName,
-        domainsCount: config.domains.length,
-        archiveName: "",
-        archiveSizeBytes: 0,
-        driveFileId: "",
-        summaryMessage: err instanceof Error ? err.message.slice(0, 280) : "Backup terjadwal gagal.",
-        durationMs: 0,
-        createdAt: startedIso,
-        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-      };
-      errStore.runs = [failedRun, ...errStore.runs].slice(0, 100);
-      saveStore(errStore);
+      const message = err instanceof Error ? err.message : "Backup terjadwal gagal.";
+      console.error("Backup terjadwal gagal:", err);
+      if (runId) {
+        recordBackupLog(runId, "ERROR", message);
+        updateBackupRecord(runId, (run) => {
+          run.status = "failed";
+          run.stage = "Eksekusi backup gagal";
+          run.summaryMessage = message.slice(0, 280);
+          run.durationMs = Date.now() - Date.parse(startedIso);
+        });
+      }
     } finally {
       isBackgroundJobRunning = false;
     }
@@ -25046,13 +25107,34 @@ async function startServer() {
     res.json({
       config: store.config,
       schedule: store.schedule,
-      runs: store.runs,
+      runs: store.runs.map(({ logs: _logs, ...run }) => run),
       hostInfo: {
         isCyberPanelHost: Boolean(findCyberPanelCliBinary() || import_node_fs2.default.existsSync("/usr/local/lsws/conf/vhosts")),
         rcloneConfigured: rcloneReady,
         rcloneRemote: getRcloneRemoteName()
       }
     });
+  });
+  app.get("/api/backup/status", requireAuth, (_req, res) => {
+    const store = loadStore();
+    res.setHeader("Cache-Control", "no-store");
+    res.json({
+      run: store.runs[0] || null,
+      runs: store.runs.map(({ logs: _logs, ...run }) => run)
+    });
+  });
+  app.delete("/api/backup/logs", requireAuth, (_req, res) => {
+    const store = loadStore();
+    const run = store.runs[0];
+    if (run?.status === "running") {
+      res.status(409).json({ error: "Log tidak dapat dibersihkan saat backup sedang berjalan." });
+      return;
+    }
+    if (run) {
+      run.logs = [];
+      saveStore(store);
+    }
+    res.status(204).end();
   });
   app.put("/api/config", requireAuth, (req, res) => {
     const body = req.body || {};
@@ -25222,6 +25304,10 @@ async function startServer() {
     }
   });
   app.post("/api/backup/run", requireAuth, async (req, res) => {
+    if (isBackgroundJobRunning) {
+      res.status(409).json({ error: "Backup lain sedang berjalan. Tunggu hingga selesai." });
+      return;
+    }
     const driveToken = String(req.headers["x-drive-token"] || "").trim() || void 0;
     const store = loadStore();
     const body = req.body || {};
@@ -25248,47 +25334,48 @@ async function startServer() {
         Math.max(1, Number(body.maxRetentionFiles ?? store.schedule.maxRetentionFiles) || 14)
       )
     };
-    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-    res.setHeader("Cache-Control", "no-cache, no-transform");
-    res.setHeader("Connection", "keep-alive");
-    res.flushHeaders?.();
-    const runId = `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const startedIso = (/* @__PURE__ */ new Date()).toISOString();
+    isBackgroundJobRunning = true;
+    let runId = null;
+    let startedAt = Date.now();
     const operatorLabel = req.sessionUser?.email || req.sessionUser?.displayName || "Operator";
     try {
+      const run = startBackupRecord(payload);
+      runId = run.id;
+      startedAt = Date.parse(run.createdAt);
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+      res.flushHeaders?.();
       const result = await executeBackupPipeline({
         payload,
         operatorLabel,
         driveToken,
-        onProgress: (progress, stage) => sendSse(res, "progress", { progress, stage }),
-        onLog: (level, message) => sendSse(res, "log", {
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          timestamp: (/* @__PURE__ */ new Date()).toISOString(),
-          level,
-          message
-        })
+        onProgress: (progress, stage) => {
+          recordBackupProgress(run.id, progress, stage);
+          sendSse(res, "progress", { progress, stage });
+        },
+        onLog: (level, message) => {
+          const entry = recordBackupLog(run.id, level, message);
+          sendSse(res, "log", entry);
+        }
       });
       const freshStore = loadStore();
       if (result.driveFolderId && result.driveFolderId !== freshStore.config.driveFolderId) {
         freshStore.config.driveFolderId = result.driveFolderId;
         freshStore.config.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
       }
-      const runRecord = {
-        id: runId,
-        triggerType: payload.triggerType,
+      const runRecord = freshStore.runs.find((item) => item.id === run.id);
+      if (!runRecord) throw new Error("Catatan backup tidak ditemukan.");
+      Object.assign(runRecord, {
         status: "completed",
         progress: 100,
-        serverName: payload.serverName,
-        domainsCount: payload.domains.length,
         archiveName: result.archiveName,
         archiveSizeBytes: result.archiveSizeBytes,
         driveFileId: result.driveFileId,
         summaryMessage: result.storageTarget === "google_drive_oauth" ? `${payload.domains.length} website terunggah ke Drive (${result.driveFolderName})` : result.storageTarget === "rclone" ? `${payload.domains.length} website tersinkron via rclone (${result.driveFolderName})` : `${payload.domains.length} website tersimpan di snapshot lokal server`,
         durationMs: result.durationMs,
-        createdAt: startedIso,
         updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-      };
-      freshStore.runs = [runRecord, ...freshStore.runs].slice(0, 100);
+      });
       saveStore(freshStore);
       sendSse(res, "complete", {
         ...result,
@@ -25297,32 +25384,25 @@ async function startServer() {
       res.end();
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : "Terjadi kesalahan saat memproses backup.";
-      const errStore = loadStore();
-      const failedRun = {
-        id: runId,
-        triggerType: payload.triggerType,
-        status: "failed",
-        progress: 0,
-        serverName: payload.serverName,
-        domainsCount: payload.domains.length,
-        archiveName: "",
-        archiveSizeBytes: 0,
-        driveFileId: "",
-        summaryMessage: errorMsg.slice(0, 290),
-        durationMs: 0,
-        createdAt: startedIso,
-        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-      };
-      errStore.runs = [failedRun, ...errStore.runs].slice(0, 100);
-      saveStore(errStore);
-      sendSse(res, "log", {
-        id: `err-${Date.now()}`,
-        timestamp: (/* @__PURE__ */ new Date()).toISOString(),
-        level: "ERROR",
-        message: errorMsg
-      });
+      console.error("Backup manual gagal:", err);
+      if (runId) {
+        const entry = recordBackupLog(runId, "ERROR", errorMsg);
+        updateBackupRecord(runId, (run) => {
+          run.status = "failed";
+          run.stage = "Eksekusi backup gagal";
+          run.summaryMessage = errorMsg.slice(0, 290);
+          run.durationMs = Date.now() - startedAt;
+        });
+        sendSse(res, "log", entry);
+      }
+      if (!res.headersSent) {
+        res.status(500).json({ error: errorMsg });
+        return;
+      }
       sendSse(res, "error", { message: errorMsg });
       res.end();
+    } finally {
+      isBackgroundJobRunning = false;
     }
   });
   if (!IS_PRODUCTION) {
@@ -25344,6 +25424,7 @@ async function startServer() {
       }
     });
   }
+  recoverInterruptedBackups();
   startBackendSchedulerLoop();
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`CyberVault standalone server listening on http://0.0.0.0:${PORT}`);
