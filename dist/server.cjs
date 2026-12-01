@@ -31,9 +31,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 // node_modules/dotenv/lib/main.js
 var require_main = __commonJS({
   "node_modules/dotenv/lib/main.js"(exports2, module2) {
-    var fs3 = require("fs");
-    var path3 = require("path");
-    var os2 = require("os");
+    var fs6 = require("fs");
+    var path7 = require("path");
+    var os3 = require("os");
     var crypto3 = require("crypto");
     var TIPS = [
       "\u25C8 encrypted .env [www.dotenvx.com]",
@@ -163,7 +163,7 @@ var require_main = __commonJS({
       if (options && options.path && options.path.length > 0) {
         if (Array.isArray(options.path)) {
           for (const filepath of options.path) {
-            if (fs3.existsSync(filepath)) {
+            if (fs6.existsSync(filepath)) {
               possibleVaultPath = filepath.endsWith(".vault") ? filepath : `${filepath}.vault`;
             }
           }
@@ -171,15 +171,15 @@ var require_main = __commonJS({
           possibleVaultPath = options.path.endsWith(".vault") ? options.path : `${options.path}.vault`;
         }
       } else {
-        possibleVaultPath = path3.resolve(process.cwd(), ".env.vault");
+        possibleVaultPath = path7.resolve(process.cwd(), ".env.vault");
       }
-      if (fs3.existsSync(possibleVaultPath)) {
+      if (fs6.existsSync(possibleVaultPath)) {
         return possibleVaultPath;
       }
       return null;
     }
     function _resolveHome(envPath) {
-      return envPath[0] === "~" ? path3.join(os2.homedir(), envPath.slice(1)) : envPath;
+      return envPath[0] === "~" ? path7.join(os3.homedir(), envPath.slice(1)) : envPath;
     }
     function _configVault(options) {
       const debug = parseBoolean(process.env.DOTENV_CONFIG_DEBUG || options && options.debug);
@@ -196,7 +196,7 @@ var require_main = __commonJS({
       return { parsed };
     }
     function configDotenv(options) {
-      const dotenvPath = path3.resolve(process.cwd(), ".env");
+      const dotenvPath = path7.resolve(process.cwd(), ".env");
       let encoding = "utf8";
       let processEnv = process.env;
       if (options && options.processEnv != null) {
@@ -224,13 +224,13 @@ var require_main = __commonJS({
       }
       let lastError;
       const parsedAll = {};
-      for (const path4 of optionPaths) {
+      for (const path8 of optionPaths) {
         try {
-          const parsed = DotenvModule.parse(fs3.readFileSync(path4, { encoding }));
+          const parsed = DotenvModule.parse(fs6.readFileSync(path8, { encoding }));
           DotenvModule.populate(parsedAll, parsed, options);
         } catch (e) {
           if (debug) {
-            _debug(`failed to load ${path4} ${e.message}`);
+            _debug(`failed to load ${path8} ${e.message}`);
           }
           lastError = e;
         }
@@ -243,7 +243,7 @@ var require_main = __commonJS({
         const shortPaths = [];
         for (const filePath of optionPaths) {
           try {
-            const relative = path3.relative(process.cwd(), filePath);
+            const relative = path7.relative(process.cwd(), filePath);
             shortPaths.push(relative);
           } catch (e) {
             if (debug) {
@@ -1607,8 +1607,8 @@ var require_node = __commonJS({
           }
           break;
         case "FILE":
-          var fs3 = require("fs");
-          stream2 = new fs3.SyncWriteStream(fd2, { autoClose: false });
+          var fs6 = require("fs");
+          stream2 = new fs6.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -14410,11 +14410,11 @@ var require_mime_types = __commonJS({
       }
       return exts[0];
     }
-    function lookup(path3) {
-      if (!path3 || typeof path3 !== "string") {
+    function lookup(path7) {
+      if (!path7 || typeof path7 !== "string") {
         return false;
       }
-      var extension2 = extname("x." + path3).toLowerCase().substr(1);
+      var extension2 = extname("x." + path7).toLowerCase().substr(1);
       if (!extension2) {
         return false;
       }
@@ -18574,7 +18574,7 @@ var require_path_to_regexp = __commonJS({
   "node_modules/path-to-regexp/index.js"(exports2, module2) {
     module2.exports = pathToRegexp;
     var MATCHING_GROUP_REGEXP = /\\.|\((?:\?<(.*?)>)?(?!\?)/g;
-    function pathToRegexp(path3, keys, options) {
+    function pathToRegexp(path7, keys, options) {
       options = options || {};
       keys = keys || [];
       var strict = options.strict;
@@ -18588,8 +18588,8 @@ var require_path_to_regexp = __commonJS({
       var pos = 0;
       var backtrack = "";
       var m;
-      if (path3 instanceof RegExp) {
-        while (m = MATCHING_GROUP_REGEXP.exec(path3.source)) {
+      if (path7 instanceof RegExp) {
+        while (m = MATCHING_GROUP_REGEXP.exec(path7.source)) {
           if (m[0][0] === "\\") continue;
           keys.push({
             name: m[1] || name++,
@@ -18597,18 +18597,18 @@ var require_path_to_regexp = __commonJS({
             offset: m.index
           });
         }
-        return path3;
+        return path7;
       }
-      if (Array.isArray(path3)) {
-        path3 = path3.map(function(value) {
+      if (Array.isArray(path7)) {
+        path7 = path7.map(function(value) {
           return pathToRegexp(value, keys, options).source;
         });
-        return new RegExp(path3.join("|"), flags);
+        return new RegExp(path7.join("|"), flags);
       }
-      if (typeof path3 !== "string") {
+      if (typeof path7 !== "string") {
         throw new TypeError("path must be a string, array of strings, or regular expression");
       }
-      path3 = path3.replace(
+      path7 = path7.replace(
         /\\.|(\/)?(\.)?:(\w+)(\(.*?\))?(\*)?(\?)?|[.*]|\/\(/g,
         function(match, slash, format, key, capture, star, optional, offset) {
           if (match[0] === "\\") {
@@ -18625,7 +18625,7 @@ var require_path_to_regexp = __commonJS({
           if (slash || format) {
             backtrack = "";
           } else {
-            backtrack += path3.slice(pos, offset);
+            backtrack += path7.slice(pos, offset);
           }
           pos = offset + match.length;
           if (match === "*") {
@@ -18655,7 +18655,7 @@ var require_path_to_regexp = __commonJS({
           return result;
         }
       );
-      while (m = MATCHING_GROUP_REGEXP.exec(path3)) {
+      while (m = MATCHING_GROUP_REGEXP.exec(path7)) {
         if (m[0][0] === "\\") continue;
         if (keysOffset + i === keys.length || keys[keysOffset + i].offset > m.index) {
           keys.splice(keysOffset + i, 0, {
@@ -18667,13 +18667,13 @@ var require_path_to_regexp = __commonJS({
         }
         i++;
       }
-      path3 += strict ? "" : path3[path3.length - 1] === "/" ? "?" : "/?";
+      path7 += strict ? "" : path7[path7.length - 1] === "/" ? "?" : "/?";
       if (end) {
-        path3 += "$";
-      } else if (path3[path3.length - 1] !== "/") {
-        path3 += lookahead ? "(?=/|$)" : "(?:/|$)";
+        path7 += "$";
+      } else if (path7[path7.length - 1] !== "/") {
+        path7 += lookahead ? "(?=/|$)" : "(?:/|$)";
       }
-      return new RegExp("^" + path3, flags);
+      return new RegExp("^" + path7, flags);
     }
   }
 });
@@ -18686,19 +18686,19 @@ var require_layer = __commonJS({
     var debug = require_src()("express:router:layer");
     var hasOwnProperty = Object.prototype.hasOwnProperty;
     module2.exports = Layer;
-    function Layer(path3, options, fn) {
+    function Layer(path7, options, fn) {
       if (!(this instanceof Layer)) {
-        return new Layer(path3, options, fn);
+        return new Layer(path7, options, fn);
       }
-      debug("new %o", path3);
+      debug("new %o", path7);
       var opts = options || {};
       this.handle = fn;
       this.name = fn.name || "<anonymous>";
       this.params = void 0;
       this.path = void 0;
-      this.regexp = pathRegexp(path3, this.keys = [], opts);
-      this.regexp.fast_star = path3 === "*";
-      this.regexp.fast_slash = path3 === "/" && opts.end === false;
+      this.regexp = pathRegexp(path7, this.keys = [], opts);
+      this.regexp.fast_star = path7 === "*";
+      this.regexp.fast_slash = path7 === "/" && opts.end === false;
     }
     Layer.prototype.handle_error = function handle_error(error, req, res, next) {
       var fn = this.handle;
@@ -18722,20 +18722,20 @@ var require_layer = __commonJS({
         next(err);
       }
     };
-    Layer.prototype.match = function match(path3) {
+    Layer.prototype.match = function match(path7) {
       var match2;
-      if (path3 != null) {
+      if (path7 != null) {
         if (this.regexp.fast_slash) {
           this.params = {};
           this.path = "";
           return true;
         }
         if (this.regexp.fast_star) {
-          this.params = { "0": decode_param(path3) };
-          this.path = path3;
+          this.params = { "0": decode_param(path7) };
+          this.path = path7;
           return true;
         }
-        match2 = this.regexp.exec(path3);
+        match2 = this.regexp.exec(path7);
       }
       if (!match2) {
         this.params = void 0;
@@ -18828,10 +18828,10 @@ var require_route = __commonJS({
     var slice = Array.prototype.slice;
     var toString = Object.prototype.toString;
     module2.exports = Route;
-    function Route(path3) {
-      this.path = path3;
+    function Route(path7) {
+      this.path = path7;
       this.stack = [];
-      debug("new %o", path3);
+      debug("new %o", path7);
       this.methods = {};
     }
     Route.prototype._handles_method = function _handles_method(method) {
@@ -19043,8 +19043,8 @@ var require_router = __commonJS({
         if (++sync > 100) {
           return setImmediate(next, err);
         }
-        var path3 = getPathname(req);
-        if (path3 == null) {
+        var path7 = getPathname(req);
+        if (path7 == null) {
           return done(layerError);
         }
         var layer;
@@ -19052,7 +19052,7 @@ var require_router = __commonJS({
         var route;
         while (match !== true && idx < stack.length) {
           layer = stack[idx++];
-          match = matchLayer(layer, path3);
+          match = matchLayer(layer, path7);
           route = layer.route;
           if (typeof match !== "boolean") {
             layerError = layerError || match;
@@ -19090,18 +19090,18 @@ var require_router = __commonJS({
           } else if (route) {
             layer.handle_request(req, res, next);
           } else {
-            trim_prefix(layer, layerError, layerPath, path3);
+            trim_prefix(layer, layerError, layerPath, path7);
           }
           sync = 0;
         });
       }
-      function trim_prefix(layer, layerError, layerPath, path3) {
+      function trim_prefix(layer, layerError, layerPath, path7) {
         if (layerPath.length !== 0) {
-          if (layerPath !== path3.slice(0, layerPath.length)) {
+          if (layerPath !== path7.slice(0, layerPath.length)) {
             next(layerError);
             return;
           }
-          var c = path3[layerPath.length];
+          var c = path7[layerPath.length];
           if (c && c !== "/" && c !== ".") return next(layerError);
           debug("trim prefix (%s) from url %s", layerPath, req.url);
           removed = layerPath;
@@ -19179,7 +19179,7 @@ var require_router = __commonJS({
     };
     proto.use = function use(fn) {
       var offset = 0;
-      var path3 = "/";
+      var path7 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -19187,7 +19187,7 @@ var require_router = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path3 = fn;
+          path7 = fn;
         }
       }
       var callbacks = flatten(slice.call(arguments, offset));
@@ -19199,8 +19199,8 @@ var require_router = __commonJS({
         if (typeof fn !== "function") {
           throw new TypeError("Router.use() requires a middleware function but got a " + gettype(fn));
         }
-        debug("use %o %s", path3, fn.name || "<anonymous>");
-        var layer = new Layer(path3, {
+        debug("use %o %s", path7, fn.name || "<anonymous>");
+        var layer = new Layer(path7, {
           sensitive: this.caseSensitive,
           strict: false,
           end: false
@@ -19210,9 +19210,9 @@ var require_router = __commonJS({
       }
       return this;
     };
-    proto.route = function route(path3) {
-      var route2 = new Route(path3);
-      var layer = new Layer(path3, {
+    proto.route = function route(path7) {
+      var route2 = new Route(path7);
+      var layer = new Layer(path7, {
         sensitive: this.caseSensitive,
         strict: this.strict,
         end: true
@@ -19222,8 +19222,8 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      proto[method] = function(path3) {
-        var route = this.route(path3);
+      proto[method] = function(path7) {
+        var route = this.route(path7);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
@@ -19259,9 +19259,9 @@ var require_router = __commonJS({
       }
       return toString.call(obj).replace(objectRegExp, "$1");
     }
-    function matchLayer(layer, path3) {
+    function matchLayer(layer, path7) {
       try {
-        return layer.match(path3);
+        return layer.match(path7);
       } catch (err) {
         return err;
       }
@@ -19379,13 +19379,13 @@ var require_view = __commonJS({
   "node_modules/express/lib/view.js"(exports2, module2) {
     "use strict";
     var debug = require_src()("express:view");
-    var path3 = require("path");
-    var fs3 = require("fs");
-    var dirname = path3.dirname;
-    var basename = path3.basename;
-    var extname = path3.extname;
-    var join = path3.join;
-    var resolve = path3.resolve;
+    var path7 = require("path");
+    var fs6 = require("fs");
+    var dirname = path7.dirname;
+    var basename = path7.basename;
+    var extname = path7.extname;
+    var join = path7.join;
+    var resolve = path7.resolve;
     module2.exports = View;
     function View(name, options) {
       var opts = options || {};
@@ -19414,17 +19414,17 @@ var require_view = __commonJS({
       this.path = this.lookup(fileName);
     }
     View.prototype.lookup = function lookup(name) {
-      var path4;
+      var path8;
       var roots = [].concat(this.root);
       debug('lookup "%s"', name);
-      for (var i = 0; i < roots.length && !path4; i++) {
+      for (var i = 0; i < roots.length && !path8; i++) {
         var root = roots[i];
         var loc = resolve(root, name);
         var dir = dirname(loc);
         var file = basename(loc);
-        path4 = this.resolve(dir, file);
+        path8 = this.resolve(dir, file);
       }
-      return path4;
+      return path8;
     };
     View.prototype.render = function render(options, callback) {
       debug('render "%s"', this.path);
@@ -19432,21 +19432,21 @@ var require_view = __commonJS({
     };
     View.prototype.resolve = function resolve2(dir, file) {
       var ext = this.ext;
-      var path4 = join(dir, file);
-      var stat = tryStat(path4);
+      var path8 = join(dir, file);
+      var stat = tryStat(path8);
       if (stat && stat.isFile()) {
-        return path4;
+        return path8;
       }
-      path4 = join(dir, basename(file, ext), "index" + ext);
-      stat = tryStat(path4);
+      path8 = join(dir, basename(file, ext), "index" + ext);
+      stat = tryStat(path8);
       if (stat && stat.isFile()) {
-        return path4;
+        return path8;
       }
     };
-    function tryStat(path4) {
-      debug('stat "%s"', path4);
+    function tryStat(path8) {
+      debug('stat "%s"', path8);
       try {
-        return fs3.statSync(path4);
+        return fs6.statSync(path8);
       } catch (e) {
         return void 0;
       }
@@ -19800,8 +19800,8 @@ var require_types = __commonJS({
 // node_modules/mime/mime.js
 var require_mime = __commonJS({
   "node_modules/mime/mime.js"(exports2, module2) {
-    var path3 = require("path");
-    var fs3 = require("fs");
+    var path7 = require("path");
+    var fs6 = require("fs");
     function Mime() {
       this.types = /* @__PURE__ */ Object.create(null);
       this.extensions = /* @__PURE__ */ Object.create(null);
@@ -19822,7 +19822,7 @@ var require_mime = __commonJS({
     };
     Mime.prototype.load = function(file) {
       this._loading = file;
-      var map = {}, content = fs3.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
+      var map = {}, content = fs6.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
       lines.forEach(function(line) {
         var fields = line.replace(/\s*#.*|^\s*|\s*$/g, "").split(/\s+/);
         map[fields.shift()] = fields;
@@ -19830,8 +19830,8 @@ var require_mime = __commonJS({
       this.define(map);
       this._loading = null;
     };
-    Mime.prototype.lookup = function(path4, fallback) {
-      var ext = path4.replace(/^.*[\.\/\\]/, "").toLowerCase();
+    Mime.prototype.lookup = function(path8, fallback) {
+      var ext = path8.replace(/^.*[\.\/\\]/, "").toLowerCase();
       return this.types[ext] || fallback || this.default_type;
     };
     Mime.prototype.extension = function(mimeType) {
@@ -20060,33 +20060,33 @@ var require_send = __commonJS({
     var escapeHtml = require_escape_html();
     var etag = require_etag();
     var fresh = require_fresh();
-    var fs3 = require("fs");
+    var fs6 = require("fs");
     var mime = require_mime();
     var ms = require_ms2();
     var onFinished = require_on_finished();
     var parseRange = require_range_parser();
-    var path3 = require("path");
+    var path7 = require("path");
     var statuses = require_statuses();
     var Stream = require("stream");
     var util = require("util");
-    var extname = path3.extname;
-    var join = path3.join;
-    var normalize = path3.normalize;
-    var resolve = path3.resolve;
-    var sep = path3.sep;
+    var extname = path7.extname;
+    var join = path7.join;
+    var normalize = path7.normalize;
+    var resolve = path7.resolve;
+    var sep = path7.sep;
     var BYTES_RANGE_REGEXP = /^ *bytes=/;
     var MAX_MAXAGE = 60 * 60 * 24 * 365 * 1e3;
     var UP_PATH_REGEXP = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
     module2.exports = send;
     module2.exports.mime = mime;
-    function send(req, path4, options) {
-      return new SendStream(req, path4, options);
+    function send(req, path8, options) {
+      return new SendStream(req, path8, options);
     }
-    function SendStream(req, path4, options) {
+    function SendStream(req, path8, options) {
       Stream.call(this);
       var opts = options || {};
       this.options = opts;
-      this.path = path4;
+      this.path = path8;
       this.req = req;
       this._acceptRanges = opts.acceptRanges !== void 0 ? Boolean(opts.acceptRanges) : true;
       this._cacheControl = opts.cacheControl !== void 0 ? Boolean(opts.cacheControl) : true;
@@ -20132,8 +20132,8 @@ var require_send = __commonJS({
       this._index = index2;
       return this;
     }, "send.index: pass index as option");
-    SendStream.prototype.root = function root(path4) {
-      this._root = resolve(String(path4));
+    SendStream.prototype.root = function root(path8) {
+      this._root = resolve(String(path8));
       debug("root %s", this._root);
       return this;
     };
@@ -20246,10 +20246,10 @@ var require_send = __commonJS({
       var lastModified = this.res.getHeader("Last-Modified");
       return parseHttpDate(lastModified) <= parseHttpDate(ifRange);
     };
-    SendStream.prototype.redirect = function redirect(path4) {
+    SendStream.prototype.redirect = function redirect(path8) {
       var res = this.res;
       if (hasListeners(this, "directory")) {
-        this.emit("directory", res, path4);
+        this.emit("directory", res, path8);
         return;
       }
       if (this.hasTrailingSlash()) {
@@ -20269,42 +20269,42 @@ var require_send = __commonJS({
     SendStream.prototype.pipe = function pipe(res) {
       var root = this._root;
       this.res = res;
-      var path4 = decode(this.path);
-      if (path4 === -1) {
+      var path8 = decode(this.path);
+      if (path8 === -1) {
         this.error(400);
         return res;
       }
-      if (~path4.indexOf("\0")) {
+      if (~path8.indexOf("\0")) {
         this.error(400);
         return res;
       }
       var parts;
       if (root !== null) {
-        if (path4) {
-          path4 = normalize("." + sep + path4);
+        if (path8) {
+          path8 = normalize("." + sep + path8);
         }
-        if (UP_PATH_REGEXP.test(path4)) {
-          debug('malicious path "%s"', path4);
+        if (UP_PATH_REGEXP.test(path8)) {
+          debug('malicious path "%s"', path8);
           this.error(403);
           return res;
         }
-        parts = path4.split(sep);
-        path4 = normalize(join(root, path4));
+        parts = path8.split(sep);
+        path8 = normalize(join(root, path8));
       } else {
-        if (UP_PATH_REGEXP.test(path4)) {
-          debug('malicious path "%s"', path4);
+        if (UP_PATH_REGEXP.test(path8)) {
+          debug('malicious path "%s"', path8);
           this.error(403);
           return res;
         }
-        parts = normalize(path4).split(sep);
-        path4 = resolve(path4);
+        parts = normalize(path8).split(sep);
+        path8 = resolve(path8);
       }
       if (containsDotFile(parts)) {
         var access = this._dotfiles;
         if (access === void 0) {
           access = parts[parts.length - 1][0] === "." ? this._hidden ? "allow" : "ignore" : "allow";
         }
-        debug('%s dotfile "%s"', access, path4);
+        debug('%s dotfile "%s"', access, path8);
         switch (access) {
           case "allow":
             break;
@@ -20318,13 +20318,13 @@ var require_send = __commonJS({
         }
       }
       if (this._index.length && this.hasTrailingSlash()) {
-        this.sendIndex(path4);
+        this.sendIndex(path8);
         return res;
       }
-      this.sendFile(path4);
+      this.sendFile(path8);
       return res;
     };
-    SendStream.prototype.send = function send2(path4, stat) {
+    SendStream.prototype.send = function send2(path8, stat) {
       var len = stat.size;
       var options = this.options;
       var opts = {};
@@ -20336,9 +20336,9 @@ var require_send = __commonJS({
         this.headersAlreadySent();
         return;
       }
-      debug('pipe "%s"', path4);
-      this.setHeader(path4, stat);
-      this.type(path4);
+      debug('pipe "%s"', path8);
+      this.setHeader(path8, stat);
+      this.type(path8);
       if (this.isConditionalGET()) {
         if (this.isPreconditionFailure()) {
           this.error(412);
@@ -20387,28 +20387,28 @@ var require_send = __commonJS({
         res.end();
         return;
       }
-      this.stream(path4, opts);
+      this.stream(path8, opts);
     };
-    SendStream.prototype.sendFile = function sendFile(path4) {
+    SendStream.prototype.sendFile = function sendFile(path8) {
       var i = 0;
       var self = this;
-      debug('stat "%s"', path4);
-      fs3.stat(path4, function onstat(err, stat) {
-        if (err && err.code === "ENOENT" && !extname(path4) && path4[path4.length - 1] !== sep) {
+      debug('stat "%s"', path8);
+      fs6.stat(path8, function onstat(err, stat) {
+        if (err && err.code === "ENOENT" && !extname(path8) && path8[path8.length - 1] !== sep) {
           return next(err);
         }
         if (err) return self.onStatError(err);
-        if (stat.isDirectory()) return self.redirect(path4);
-        self.emit("file", path4, stat);
-        self.send(path4, stat);
+        if (stat.isDirectory()) return self.redirect(path8);
+        self.emit("file", path8, stat);
+        self.send(path8, stat);
       });
       function next(err) {
         if (self._extensions.length <= i) {
           return err ? self.onStatError(err) : self.error(404);
         }
-        var p = path4 + "." + self._extensions[i++];
+        var p = path8 + "." + self._extensions[i++];
         debug('stat "%s"', p);
-        fs3.stat(p, function(err2, stat) {
+        fs6.stat(p, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self.emit("file", p, stat);
@@ -20416,7 +20416,7 @@ var require_send = __commonJS({
         });
       }
     };
-    SendStream.prototype.sendIndex = function sendIndex(path4) {
+    SendStream.prototype.sendIndex = function sendIndex(path8) {
       var i = -1;
       var self = this;
       function next(err) {
@@ -20424,9 +20424,9 @@ var require_send = __commonJS({
           if (err) return self.onStatError(err);
           return self.error(404);
         }
-        var p = join(path4, self._index[i]);
+        var p = join(path8, self._index[i]);
         debug('stat "%s"', p);
-        fs3.stat(p, function(err2, stat) {
+        fs6.stat(p, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self.emit("file", p, stat);
@@ -20435,10 +20435,10 @@ var require_send = __commonJS({
       }
       next();
     };
-    SendStream.prototype.stream = function stream(path4, options) {
+    SendStream.prototype.stream = function stream(path8, options) {
       var self = this;
       var res = this.res;
-      var stream2 = fs3.createReadStream(path4, options);
+      var stream2 = fs6.createReadStream(path8, options);
       this.emit("stream", stream2);
       stream2.pipe(res);
       function cleanup() {
@@ -20453,10 +20453,10 @@ var require_send = __commonJS({
         self.emit("end");
       });
     };
-    SendStream.prototype.type = function type(path4) {
+    SendStream.prototype.type = function type(path8) {
       var res = this.res;
       if (res.getHeader("Content-Type")) return;
-      var type2 = mime.lookup(path4);
+      var type2 = mime.lookup(path8);
       if (!type2) {
         debug("no content-type");
         return;
@@ -20465,9 +20465,9 @@ var require_send = __commonJS({
       debug("content-type %s", type2);
       res.setHeader("Content-Type", type2 + (charset ? "; charset=" + charset : ""));
     };
-    SendStream.prototype.setHeader = function setHeader(path4, stat) {
+    SendStream.prototype.setHeader = function setHeader(path8, stat) {
       var res = this.res;
-      this.emit("headers", res, path4, stat);
+      this.emit("headers", res, path8, stat);
       if (this._acceptRanges && !res.getHeader("Accept-Ranges")) {
         debug("accept ranges");
         res.setHeader("Accept-Ranges", "bytes");
@@ -20526,9 +20526,9 @@ var require_send = __commonJS({
       }
       return err instanceof Error ? createError(status, err, { expose: false }) : createError(status, err);
     }
-    function decode(path4) {
+    function decode(path8) {
       try {
-        return decodeURIComponent(path4);
+        return decodeURIComponent(path8);
       } catch (err) {
         return -1;
       }
@@ -21453,10 +21453,10 @@ var require_utils2 = __commonJS({
     var querystring = require("querystring");
     exports2.etag = createETagGenerator({ weak: false });
     exports2.wetag = createETagGenerator({ weak: true });
-    exports2.isAbsolute = function(path3) {
-      if ("/" === path3[0]) return true;
-      if (":" === path3[1] && ("\\" === path3[2] || "/" === path3[2])) return true;
-      if ("\\\\" === path3.substring(0, 2)) return true;
+    exports2.isAbsolute = function(path7) {
+      if ("/" === path7[0]) return true;
+      if (":" === path7[1] && ("\\" === path7[2] || "/" === path7[2])) return true;
+      if ("\\\\" === path7.substring(0, 2)) return true;
     };
     exports2.flatten = deprecate.function(
       flatten,
@@ -21668,7 +21668,7 @@ var require_application = __commonJS({
     };
     app.use = function use(fn) {
       var offset = 0;
-      var path3 = "/";
+      var path7 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -21676,7 +21676,7 @@ var require_application = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path3 = fn;
+          path7 = fn;
         }
       }
       var fns = flatten(slice.call(arguments, offset));
@@ -21687,12 +21687,12 @@ var require_application = __commonJS({
       var router = this._router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router.use(path3, fn2);
+          return router.use(path7, fn2);
         }
-        debug(".use app under %s", path3);
-        fn2.mountpath = path3;
+        debug(".use app under %s", path7);
+        fn2.mountpath = path7;
         fn2.parent = this;
-        router.use(path3, function mounted_app(req, res, next) {
+        router.use(path7, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             setPrototypeOf(req, orig.request);
@@ -21704,9 +21704,9 @@ var require_application = __commonJS({
       }, this);
       return this;
     };
-    app.route = function route(path3) {
+    app.route = function route(path7) {
       this.lazyrouter();
-      return this._router.route(path3);
+      return this._router.route(path7);
     };
     app.engine = function engine(ext, fn) {
       if (typeof fn !== "function") {
@@ -21757,7 +21757,7 @@ var require_application = __commonJS({
       }
       return this;
     };
-    app.path = function path3() {
+    app.path = function path7() {
       return this.parent ? this.parent.path() + this.mountpath : "";
     };
     app.enabled = function enabled(setting) {
@@ -21773,19 +21773,19 @@ var require_application = __commonJS({
       return this.set(setting, false);
     };
     methods.forEach(function(method) {
-      app[method] = function(path3) {
+      app[method] = function(path7) {
         if (method === "get" && arguments.length === 1) {
-          return this.set(path3);
+          return this.set(path7);
         }
         this.lazyrouter();
-        var route = this._router.route(path3);
+        var route = this._router.route(path7);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
     });
-    app.all = function all(path3) {
+    app.all = function all(path7) {
       this.lazyrouter();
-      var route = this._router.route(path3);
+      var route = this._router.route(path7);
       var args = slice.call(arguments, 1);
       for (var i = 0; i < methods.length; i++) {
         route[methods[i]].apply(route, args);
@@ -22544,7 +22544,7 @@ var require_request = __commonJS({
       var subdomains2 = !isIP(hostname) ? hostname.split(".").reverse() : [hostname];
       return subdomains2.slice(offset);
     });
-    defineGetter(req, "path", function path3() {
+    defineGetter(req, "path", function path7() {
       return parse(this).pathname;
     });
     defineGetter(req, "hostname", function hostname() {
@@ -22866,7 +22866,7 @@ var require_response = __commonJS({
     var http = require("http");
     var isAbsolute = require_utils2().isAbsolute;
     var onFinished = require_on_finished();
-    var path3 = require("path");
+    var path7 = require("path");
     var statuses = require_statuses();
     var merge = require_utils_merge();
     var sign = require_cookie_signature().sign;
@@ -22875,9 +22875,9 @@ var require_response = __commonJS({
     var setCharset = require_utils2().setCharset;
     var cookie = require_cookie();
     var send = require_send();
-    var extname = path3.extname;
+    var extname = path7.extname;
     var mime = send.mime;
-    var resolve = path3.resolve;
+    var resolve = path7.resolve;
     var vary = require_vary();
     var res = Object.create(http.ServerResponse.prototype);
     module2.exports = res;
@@ -23054,26 +23054,26 @@ var require_response = __commonJS({
       this.type("txt");
       return this.send(body);
     };
-    res.sendFile = function sendFile(path4, options, callback) {
+    res.sendFile = function sendFile(path8, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
       var next = req.next;
       var opts = options || {};
-      if (!path4) {
+      if (!path8) {
         throw new TypeError("path argument is required to res.sendFile");
       }
-      if (typeof path4 !== "string") {
+      if (typeof path8 !== "string") {
         throw new TypeError("path must be a string to res.sendFile");
       }
       if (typeof options === "function") {
         done = options;
         opts = {};
       }
-      if (!opts.root && !isAbsolute(path4)) {
+      if (!opts.root && !isAbsolute(path8)) {
         throw new TypeError("path must be absolute or specify root to res.sendFile");
       }
-      var pathname = encodeURI(path4);
+      var pathname = encodeURI(path8);
       var file = send(req, pathname, opts);
       sendfile(res2, file, opts, function(err) {
         if (done) return done(err);
@@ -23083,7 +23083,7 @@ var require_response = __commonJS({
         }
       });
     };
-    res.sendfile = function(path4, options, callback) {
+    res.sendfile = function(path8, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
@@ -23093,7 +23093,7 @@ var require_response = __commonJS({
         done = options;
         opts = {};
       }
-      var file = send(req, path4, opts);
+      var file = send(req, path8, opts);
       sendfile(res2, file, opts, function(err) {
         if (done) return done(err);
         if (err && err.code === "EISDIR") return next();
@@ -23106,7 +23106,7 @@ var require_response = __commonJS({
       res.sendfile,
       "res.sendfile: Use res.sendFile instead"
     );
-    res.download = function download(path4, filename, options, callback) {
+    res.download = function download(path8, filename, options, callback) {
       var done = callback;
       var name = filename;
       var opts = options || null;
@@ -23123,7 +23123,7 @@ var require_response = __commonJS({
         opts = filename;
       }
       var headers = {
-        "Content-Disposition": contentDisposition(name || path4)
+        "Content-Disposition": contentDisposition(name || path8)
       };
       if (opts && opts.headers) {
         var keys = Object.keys(opts.headers);
@@ -23136,7 +23136,7 @@ var require_response = __commonJS({
       }
       opts = Object.create(opts);
       opts.headers = headers;
-      var fullPath = !opts.root ? resolve(path4) : path4;
+      var fullPath = !opts.root ? resolve(path8) : path8;
       return this.sendFile(fullPath, opts, done);
     };
     res.contentType = res.type = function contentType(type) {
@@ -23437,11 +23437,11 @@ var require_serve_static = __commonJS({
         }
         var forwardError = !fallthrough;
         var originalUrl = parseUrl.original(req);
-        var path3 = parseUrl(req).pathname;
-        if (path3 === "/" && originalUrl.pathname.substr(-1) !== "/") {
-          path3 = "";
+        var path7 = parseUrl(req).pathname;
+        if (path7 === "/" && originalUrl.pathname.substr(-1) !== "/") {
+          path7 = "";
         }
-        var stream = send(req, path3, opts);
+        var stream = send(req, path7, opts);
         stream.on("directory", onDirectory);
         if (setHeaders) {
           stream.on("headers", setHeaders);
@@ -23580,13 +23580,15 @@ var require_express2 = __commonJS({
 // server.ts
 var import_node_child_process = require("node:child_process");
 var import_node_crypto2 = __toESM(require("node:crypto"), 1);
-var import_node_fs2 = __toESM(require("node:fs"), 1);
+var import_node_fs4 = __toESM(require("node:fs"), 1);
 var import_node_net = __toESM(require("node:net"), 1);
-var import_node_os = __toESM(require("node:os"), 1);
-var import_node_path2 = __toESM(require("node:path"), 1);
+var import_node_path6 = __toESM(require("node:path"), 1);
 var import_node_util = require("node:util");
 var import_node_zlib = __toESM(require("node:zlib"), 1);
 var import_dotenv = __toESM(require_main(), 1);
+var import_express7 = __toESM(require_express2(), 1);
+
+// src/server-routes/auth.ts
 var import_express = __toESM(require_express2(), 1);
 
 // server-store.ts
@@ -23595,20 +23597,35 @@ var import_node_fs = __toESM(require("node:fs"), 1);
 var import_node_path = __toESM(require("node:path"), 1);
 var DATA_DIR = import_node_path.default.resolve(process.cwd(), "data");
 var DB_FILE = import_node_path.default.join(DATA_DIR, "cybervault-db.json");
+var BACKUP_LOGS_FILE = import_node_path.default.join(DATA_DIR, "backup-logs.json");
+function writeJsonFile(filePath, data) {
+  const tempPath = `${filePath}.tmp.${process.pid}`;
+  import_node_fs.default.writeFileSync(tempPath, JSON.stringify(data, null, 2), { encoding: "utf8", mode: 384 });
+  import_node_fs.default.renameSync(tempPath, filePath);
+}
+function loadBackupLogs() {
+  if (!import_node_fs.default.existsSync(BACKUP_LOGS_FILE)) {
+    writeJsonFile(BACKUP_LOGS_FILE, {});
+    return {};
+  }
+  const parsed = JSON.parse(import_node_fs.default.readFileSync(BACKUP_LOGS_FILE, "utf8"));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("File data/backup-logs.json harus berisi object.");
+  }
+  return parsed;
+}
 function createDefaultStoreData() {
   const now = (/* @__PURE__ */ new Date()).toISOString();
   return {
     adminCredential: null,
     config: {
       id: "default-config",
-      serverName: "Server CyberPanel SMKN 1 Temon",
-      cyberpanelUrl: "https://smkn1temon.sch.id:8090",
+      serverName: "CyberPanel Server",
+      cyberpanelUrl: "",
       cyberpanelUsername: "admin",
       backupMode: "snapshot_and_drive",
-      domains: ["smkn1temon.sch.id"],
-      domainPaths: {
-        "smkn1temon.sch.id": "/home/smkn1temon.sch.id/public_html"
-      },
+      domains: [],
+      domainPaths: {},
       includeFiles: true,
       includeDatabases: true,
       includeEmails: true,
@@ -23622,7 +23639,7 @@ function createDefaultStoreData() {
     },
     schedule: {
       id: "default-schedule",
-      enabled: true,
+      enabled: false,
       frequency: "daily",
       timeOfDay: "02:00",
       dayOfWeek: 0,
@@ -23630,7 +23647,7 @@ function createDefaultStoreData() {
       timezone: "Asia/Jakarta",
       autoPruneDrive: true,
       maxRetentionFiles: 14,
-      notifyEmail: "datacenter2@smkn1temon.sch.id",
+      notifyEmail: "",
       lastTriggeredAt: "",
       updatedAt: now
     },
@@ -23659,28 +23676,1038 @@ function loadStore() {
     saveStore(initial);
     return initial;
   }
+  let parsed;
   try {
     const raw = import_node_fs.default.readFileSync(DB_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    const defaults = createDefaultStoreData();
-    return {
-      adminCredential: parsed.adminCredential ?? null,
-      config: { ...defaults.config, ...parsed.config || {} },
-      schedule: { ...defaults.schedule, ...parsed.schedule || {} },
-      runs: Array.isArray(parsed.runs) ? parsed.runs.slice(0, 100) : []
-    };
+    parsed = JSON.parse(raw);
   } catch {
     const fallback = createDefaultStoreData();
     saveStore(fallback);
     return fallback;
   }
+  const defaults = createDefaultStoreData();
+  const runs = Array.isArray(parsed.runs) ? parsed.runs.slice(0, 100) : [];
+  const backupLogs = loadBackupLogs();
+  let migratedLegacyLogs = false;
+  for (const run of runs) {
+    if (Array.isArray(backupLogs[run.id])) {
+      run.logs = backupLogs[run.id];
+    } else if (Array.isArray(run.logs)) {
+      backupLogs[run.id] = run.logs;
+      migratedLegacyLogs = true;
+    } else {
+      run.logs = [];
+    }
+  }
+  if (migratedLegacyLogs) writeJsonFile(BACKUP_LOGS_FILE, backupLogs);
+  return {
+    adminCredential: parsed.adminCredential ?? null,
+    config: { ...defaults.config, ...parsed.config || {} },
+    schedule: { ...defaults.schedule, ...parsed.schedule || {} },
+    runs
+  };
 }
 function saveStore(data) {
   import_node_fs.default.mkdirSync(DATA_DIR, { recursive: true });
-  const tempPath = `${DB_FILE}.tmp.${process.pid}`;
-  const serialized = JSON.stringify(data, null, 2);
-  import_node_fs.default.writeFileSync(tempPath, serialized, { encoding: "utf8", mode: 384 });
-  import_node_fs.default.renameSync(tempPath, DB_FILE);
+  const backupLogs = Object.fromEntries(data.runs.map(({ id, logs }) => [id, logs || []]));
+  const { runs, ...storeData } = data;
+  writeJsonFile(BACKUP_LOGS_FILE, backupLogs);
+  writeJsonFile(DB_FILE, {
+    ...storeData,
+    runs: runs.map(({ logs: _logs, ...run }) => run)
+  });
+}
+
+// src/server-routes/auth.ts
+function createAuthRouter(dependencies) {
+  const router = import_express.default.Router();
+  const {
+    requireAuth: requireAuth2,
+    getEnvAdminCredentials: getEnvAdminCredentials2,
+    getGoogleClientId: getGoogleClientId2,
+    signSessionToken: signSessionToken2,
+    timingSafeTextEqual: timingSafeTextEqual2,
+    isCyberPanelHost,
+    isRcloneRemoteReady: isRcloneRemoteReady2
+  } = dependencies;
+  router.get("/api/auth/status", async (_req, res) => {
+    const store = loadStore();
+    const envAdmin = getEnvAdminCredentials2();
+    const rcloneReady = await isRcloneRemoteReady2();
+    res.json({
+      needsFirstRunSetup: !envAdmin && !store.adminCredential,
+      envAdminConfigured: Boolean(envAdmin),
+      googleClientId: getGoogleClientId2(),
+      allowedEmailsConfigured: Boolean((process.env.ALLOWED_GOOGLE_EMAILS || "").trim()),
+      isCyberPanelHost: isCyberPanelHost(),
+      rcloneConfigured: rcloneReady
+    });
+  });
+  router.post("/api/auth/bootstrap", (req, res) => {
+    const envAdmin = getEnvAdminCredentials2();
+    const store = loadStore();
+    if (envAdmin || store.adminCredential) {
+      res.status(409).json({
+        error: "Akun admin lokal sudah dikonfigurasi. Silakan masuk menggunakan Login Lokal."
+      });
+      return;
+    }
+    const body = req.body || {};
+    const username = String(body.username || "").trim();
+    const password = String(body.password || "");
+    if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) {
+      res.status(400).json({ error: "Username harus 3\u201332 karakter (huruf, angka, titik, atau underscore)." });
+      return;
+    }
+    if (password.length < 8 || password.length > 128) {
+      res.status(400).json({ error: "Password minimal 8 karakter." });
+      return;
+    }
+    store.adminCredential = {
+      username,
+      passwordHash: hashPassword(password),
+      claimedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    saveStore(store);
+    const token = signSessionToken2({
+      sub: `local:${username}`,
+      authMethod: "local",
+      displayName: username
+    });
+    res.json({
+      token,
+      user: {
+        id: `local:${username}`,
+        username,
+        displayName: username,
+        authMethod: "local"
+      }
+    });
+  });
+  router.post("/api/auth/login", (req, res) => {
+    const body = req.body || {};
+    const username = String(body.username || "").trim();
+    const password = String(body.password || "");
+    if (!username || !password) {
+      res.status(400).json({ error: "Username dan password wajib diisi." });
+      return;
+    }
+    const envAdmin = getEnvAdminCredentials2();
+    const store = loadStore();
+    if (envAdmin) {
+      const userOk = timingSafeTextEqual2(username, envAdmin.username);
+      const passOk = timingSafeTextEqual2(password, envAdmin.password);
+      if (!userOk || !passOk) {
+        res.status(401).json({ error: "Username atau password salah." });
+        return;
+      }
+    } else if (store.adminCredential) {
+      const userOk = timingSafeTextEqual2(username, store.adminCredential.username);
+      const passOk = verifyPassword(password, store.adminCredential.passwordHash);
+      if (!userOk || !passOk) {
+        res.status(401).json({ error: "Username atau password salah." });
+        return;
+      }
+    } else {
+      res.status(409).json({ error: "Akun admin pertama belum dibuat." });
+      return;
+    }
+    const token = signSessionToken2({
+      sub: `local:${username}`,
+      authMethod: "local",
+      displayName: username
+    });
+    res.json({
+      token,
+      user: {
+        id: `local:${username}`,
+        username,
+        displayName: username,
+        authMethod: "local"
+      }
+    });
+  });
+  router.post("/api/auth/google", async (req, res) => {
+    const body = req.body || {};
+    const accessToken = String(body.accessToken || "").trim();
+    if (!accessToken) {
+      res.status(400).json({ error: "Token Google tidak tersedia." });
+      return;
+    }
+    try {
+      const infoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (!infoRes.ok) {
+        res.status(401).json({ error: "Token Google tidak valid atau kedaluwarsa." });
+        return;
+      }
+      const info = await infoRes.json();
+      if (!info.email || !info.email_verified) {
+        res.status(401).json({ error: "Akun Google belum memiliki email terverifikasi." });
+        return;
+      }
+      const allowRaw = (process.env.ALLOWED_GOOGLE_EMAILS || "").trim();
+      if (allowRaw) {
+        const allowed = allowRaw.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+        if (allowed.length > 0 && !allowed.includes(info.email.toLowerCase())) {
+          res.status(403).json({
+            error: `Akun ${info.email} tidak terdaftar dalam daftar operator yang diizinkan.`
+          });
+          return;
+        }
+      }
+      const token = signSessionToken2({
+        sub: `google:${info.sub || info.email}`,
+        authMethod: "google",
+        displayName: info.name || info.email,
+        email: info.email
+      });
+      res.json({
+        token,
+        user: {
+          id: `google:${info.sub || info.email}`,
+          email: info.email,
+          displayName: info.name || info.email,
+          authMethod: "google"
+        }
+      });
+    } catch {
+      res.status(500).json({ error: "Gagal memverifikasi sesi Google." });
+    }
+  });
+  router.get("/api/auth/me", requireAuth2, (req, res) => {
+    res.json({ user: req.sessionUser });
+  });
+  return router;
+}
+
+// src/server-routes/system.ts
+var import_node_fs2 = __toESM(require("node:fs"), 1);
+var import_node_os = __toESM(require("node:os"), 1);
+var import_node_path2 = __toESM(require("node:path"), 1);
+var import_express2 = __toESM(require_express2(), 1);
+function createSystemRouter(dependencies) {
+  const router = import_express2.default.Router();
+  const { requireAuth: requireAuth2, isRcloneRemoteReady: isRcloneRemoteReady2, getRcloneRemoteName: getRcloneRemoteName2, isCyberPanelHost } = dependencies;
+  const LOCAL_BACKUPS_DIR2 = import_node_path2.default.resolve(process.cwd(), "data", "backups");
+  router.get("/api/health", async (_req, res) => {
+    const rcloneReady = await isRcloneRemoteReady2();
+    res.json({
+      ok: true,
+      mode: "standalone",
+      service: "cybervault-backup-api",
+      isCyberPanelHost: isCyberPanelHost(),
+      rcloneConfigured: rcloneReady,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString()
+    });
+  });
+  router.get("/api/server-info", requireAuth2, (_req, res) => {
+    try {
+      let model = null;
+      if (process.platform === "linux") {
+        try {
+          model = import_node_fs2.default.readFileSync("/sys/devices/virtual/dmi/id/product_name", "utf8").trim() || null;
+        } catch {
+        }
+      }
+      const diskPath = import_node_fs2.default.existsSync(LOCAL_BACKUPS_DIR2) ? LOCAL_BACKUPS_DIR2 : import_node_fs2.default.existsSync(import_node_path2.default.dirname(LOCAL_BACKUPS_DIR2)) ? import_node_path2.default.dirname(LOCAL_BACKUPS_DIR2) : process.cwd();
+      let disk = null;
+      try {
+        const stats = import_node_fs2.default.statfsSync(diskPath);
+        disk = {
+          path: diskPath,
+          total: stats.blocks * stats.bsize,
+          used: (stats.blocks - stats.bfree) * stats.bsize,
+          available: stats.bavail * stats.bsize
+        };
+      } catch (error) {
+        console.error("Gagal membaca kapasitas disk backup:", error);
+      }
+      const cpus = import_node_os.default.cpus();
+      const addresses = Object.entries(import_node_os.default.networkInterfaces()).flatMap(
+        ([name, interfaces]) => (interfaces || []).filter((address) => !address.internal).map((address) => ({ interface: name, family: address.family, address: address.address }))
+      );
+      res.json({
+        application: {
+          name: "CyberVault",
+          environment: process.env.NODE_ENV === "production" ? "production" : "development",
+          runtime: `Node.js ${process.version}`,
+          uptime: process.uptime()
+        },
+        hostname: import_node_os.default.hostname(),
+        model,
+        cpuModel: cpus[0]?.model || null,
+        logicalCores: cpus.length,
+        memoryTotal: import_node_os.default.totalmem(),
+        memoryFree: import_node_os.default.freemem(),
+        uptime: import_node_os.default.uptime(),
+        disk,
+        addresses
+      });
+    } catch (error) {
+      console.error("Gagal membaca informasi server:", error);
+      res.status(500).json({ error: "Gagal membaca informasi server." });
+    }
+  });
+  router.get("/api/state", requireAuth2, async (_req, res) => {
+    const store = loadStore();
+    const rcloneReady = await isRcloneRemoteReady2();
+    res.json({
+      config: store.config,
+      schedule: store.schedule,
+      runs: store.runs.map(({ logs: _logs, ...run }) => run),
+      hostInfo: {
+        isCyberPanelHost: isCyberPanelHost(),
+        rcloneConfigured: rcloneReady,
+        rcloneRemote: getRcloneRemoteName2()
+      }
+    });
+  });
+  return router;
+}
+
+// src/server-routes/config.ts
+var import_express3 = __toESM(require_express2(), 1);
+function createConfigRouter(dependencies) {
+  const router = import_express3.default.Router();
+  const { requireAuth: requireAuth2, sanitizeDomainPathsMap: sanitizeDomainPathsMap2, DOMAIN_REGEX: DOMAIN_REGEX3, TIME_REGEX: TIME_REGEX2 } = dependencies;
+  router.put("/api/config", requireAuth2, (req, res) => {
+    const body = req.body || {};
+    const store = loadStore();
+    const domains = Array.isArray(body.domains) ? body.domains.map((d) => String(d).trim()).filter((d) => DOMAIN_REGEX3.test(d)).slice(0, 100) : store.config.domains;
+    const domainPaths = sanitizeDomainPathsMap2(
+      body.domainPaths,
+      domains,
+      store.config.domainPaths || {}
+    );
+    const updated = {
+      id: store.config.id,
+      serverName: String(body.serverName ?? store.config.serverName).trim().slice(0, 100) || "CyberPanel Server",
+      cyberpanelUrl: String(body.cyberpanelUrl ?? store.config.cyberpanelUrl).trim().slice(0, 256),
+      cyberpanelUsername: String(body.cyberpanelUsername ?? store.config.cyberpanelUsername).trim().slice(0, 64) || "admin",
+      backupMode: body.backupMode === "api_and_drive" ? "api_and_drive" : "snapshot_and_drive",
+      domains,
+      domainPaths,
+      includeFiles: Boolean(body.includeFiles ?? store.config.includeFiles),
+      includeDatabases: Boolean(body.includeDatabases ?? store.config.includeDatabases),
+      includeEmails: Boolean(body.includeEmails ?? store.config.includeEmails),
+      includeSslDns: Boolean(body.includeSslDns ?? store.config.includeSslDns),
+      excludeHeavyDeps: Boolean(body.excludeHeavyDeps ?? store.config.excludeHeavyDeps ?? true),
+      driveFolderName: String(body.driveFolderName ?? store.config.driveFolderName).trim().slice(0, 100) || "CyberPanel-Backups",
+      driveFolderId: String(body.driveFolderId ?? store.config.driveFolderId).trim().slice(0, 128),
+      compressionFormat: body.compressionFormat === "tar.zst" ? "tar.zst" : "tar.gz",
+      retentionCount: Math.min(365, Math.max(1, Number(body.retentionCount ?? store.config.retentionCount) || 14)),
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    store.config = updated;
+    saveStore(store);
+    res.json({ config: updated });
+  });
+  router.put("/api/schedule", requireAuth2, (req, res) => {
+    const body = req.body || {};
+    const store = loadStore();
+    const validFreqs = ["daily", "weekly", "monthly", "interval_6h", "interval_12h"];
+    const validTzs = ["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura", "UTC"];
+    const timeOfDay = String(body.timeOfDay ?? store.schedule.timeOfDay);
+    if (!TIME_REGEX2.test(timeOfDay)) {
+      res.status(400).json({ error: "Format jam eksekusi harus HH:MM (00:00\u201323:59)." });
+      return;
+    }
+    const updated = {
+      id: store.schedule.id,
+      enabled: Boolean(body.enabled ?? store.schedule.enabled),
+      frequency: validFreqs.includes(String(body.frequency)) ? body.frequency : store.schedule.frequency,
+      timeOfDay,
+      dayOfWeek: Math.min(6, Math.max(0, Number(body.dayOfWeek ?? store.schedule.dayOfWeek) || 0)),
+      dayOfMonth: Math.min(28, Math.max(1, Number(body.dayOfMonth ?? store.schedule.dayOfMonth) || 1)),
+      timezone: validTzs.includes(String(body.timezone)) ? body.timezone : store.schedule.timezone,
+      autoPruneDrive: Boolean(body.autoPruneDrive ?? store.schedule.autoPruneDrive),
+      maxRetentionFiles: Math.min(
+        100,
+        Math.max(1, Number(body.maxRetentionFiles ?? store.schedule.maxRetentionFiles) || 14)
+      ),
+      notifyEmail: String(body.notifyEmail ?? store.schedule.notifyEmail).trim().slice(0, 128),
+      lastTriggeredAt: store.schedule.lastTriggeredAt,
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    store.schedule = updated;
+    saveStore(store);
+    res.json({ schedule: updated });
+  });
+  return router;
+}
+
+// src/server-routes/integrations.ts
+var import_node_path3 = __toESM(require("node:path"), 1);
+var import_express4 = __toESM(require_express2(), 1);
+function createIntegrationsRouter(dependencies) {
+  const router = import_express4.default.Router();
+  const {
+    requireAuth: requireAuth2,
+    discoverLocalCyberPanelWebsites: discoverLocalCyberPanelWebsites2,
+    validateCyberPanelUrl: validateCyberPanelUrl2,
+    findRcloneBinary: findRcloneBinary2,
+    isRcloneRemoteReady: isRcloneRemoteReady2,
+    getRcloneRemoteName: getRcloneRemoteName2,
+    execFileAsync: execFileAsync2
+  } = dependencies;
+  router.post("/api/cyberpanel/websites", requireAuth2, async (_req, res) => {
+    try {
+      const discovery = await discoverLocalCyberPanelWebsites2();
+      res.json(discovery);
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : "Gagal mengambil daftar website CyberPanel."
+      });
+    }
+  });
+  router.post("/api/cyberpanel/probe", requireAuth2, async (req, res) => {
+    try {
+      const { cyberpanelUrl } = req.body;
+      const parsed = validateCyberPanelUrl2(cyberpanelUrl || "");
+      const started = Date.now();
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5e3);
+      try {
+        const probeRes = await fetch(parsed.origin, {
+          method: "GET",
+          signal: controller.signal,
+          redirect: "manual"
+        });
+        clearTimeout(timer);
+        const latencyMs = Date.now() - started;
+        res.json({
+          reachable: true,
+          statusCode: probeRes.status,
+          latencyMs,
+          serverHeader: probeRes.headers.get("server") || "CyberPanel / OpenLiteSpeed",
+          message: `Endpoint merespons HTTP ${probeRes.status} dalam ${latencyMs} ms.`
+        });
+      } catch (fetchErr) {
+        clearTimeout(timer);
+        const errMsg = fetchErr instanceof Error ? fetchErr.message : "Timeout / Connection Refused";
+        res.json({
+          reachable: false,
+          statusCode: 0,
+          latencyMs: Date.now() - started,
+          serverHeader: "",
+          message: `Host tidak terjangkau dari runner eksternal (${errMsg}). Mode lokal/Snapshot tetap siap digunakan.`
+        });
+      }
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : "Gagal memeriksa endpoint CyberPanel."
+      });
+    }
+  });
+  router.get("/api/rclone/files", requireAuth2, async (req, res) => {
+    const rcloneBin = findRcloneBinary2();
+    if (!rcloneBin || !await isRcloneRemoteReady2()) {
+      res.status(404).json({ error: "rclone belum terkonfigurasi di server ini." });
+      return;
+    }
+    const store = loadStore();
+    const folderName = String(req.query.folder || store.config.driveFolderName || "CyberPanel-Backups").replace(/[^a-zA-Z0-9_ -]/g, "").trim() || "CyberPanel-Backups";
+    const remotePath = `${getRcloneRemoteName2()}:${folderName}`;
+    try {
+      const { stdout } = await execFileAsync2(rcloneBin, ["lsjson", remotePath, "--files-only"], {
+        timeout: 15e3,
+        maxBuffer: 4 * 1024 * 1024
+      });
+      const items = JSON.parse(stdout || "[]");
+      const files = items.map((item) => ({
+        id: item.ID || item.Name,
+        name: item.Name,
+        mimeType: item.MimeType || "application/gzip",
+        size: Number(item.Size || 0),
+        createdTime: item.ModTime,
+        modifiedTime: item.ModTime,
+        description: `Folder ${folderName} (via rclone)`
+      }));
+      res.json({ files });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : "Gagal membaca file dari rclone."
+      });
+    }
+  });
+  router.delete("/api/rclone/files", requireAuth2, async (req, res) => {
+    const rcloneBin = findRcloneBinary2();
+    if (!rcloneBin || !await isRcloneRemoteReady2()) {
+      res.status(404).json({ error: "rclone belum terkonfigurasi di server ini." });
+      return;
+    }
+    const body = req.body || {};
+    const fileName = import_node_path3.default.basename(String(body.fileName || "").trim());
+    if (!fileName || fileName === "." || fileName === ".." || fileName.includes("/")) {
+      res.status(400).json({ error: "Nama file tidak valid." });
+      return;
+    }
+    const store = loadStore();
+    const folderName = String(body.folderName || store.config.driveFolderName || "CyberPanel-Backups").replace(/[^a-zA-Z0-9_ -]/g, "").trim() || "CyberPanel-Backups";
+    const targetFile = `${getRcloneRemoteName2()}:${folderName}/${fileName}`;
+    try {
+      await execFileAsync2(rcloneBin, ["deletefile", targetFile], { timeout: 15e3 });
+      res.json({ ok: true, deleted: fileName });
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : "Gagal menghapus file melalui rclone."
+      });
+    }
+  });
+  return router;
+}
+
+// src/server-routes/backup.ts
+var import_express5 = __toESM(require_express2(), 1);
+function createBackupRouter(dependencies) {
+  const router = import_express5.default.Router();
+  const {
+    requireAuth: requireAuth2,
+    isBackgroundJobRunning: isBackgroundJobRunning2,
+    setBackgroundJobRunning,
+    sanitizeDomainPathsMap: sanitizeDomainPathsMap2,
+    DOMAIN_REGEX: DOMAIN_REGEX3,
+    startBackupRecord: startBackupRecord2,
+    recordBackupProgress: recordBackupProgress2,
+    recordBackupLog: recordBackupLog2,
+    updateBackupRecord: updateBackupRecord2,
+    executeBackupPipeline: executeBackupPipeline2,
+    sendSse: sendSse2
+  } = dependencies;
+  router.get("/api/backup/status", requireAuth2, (_req, res) => {
+    const store = loadStore();
+    res.setHeader("Cache-Control", "no-store");
+    res.json({
+      run: store.runs[0] || null,
+      runs: store.runs.map(({ logs: _logs, ...run }) => run)
+    });
+  });
+  router.delete("/api/backup/logs", requireAuth2, (_req, res) => {
+    const store = loadStore();
+    const run = store.runs[0];
+    if (run?.status === "running") {
+      res.status(409).json({ error: "Log tidak dapat dibersihkan saat backup sedang berjalan." });
+      return;
+    }
+    if (run) {
+      run.logs = [];
+      saveStore(store);
+    }
+    res.status(204).end();
+  });
+  router.post("/api/backup/run", requireAuth2, async (req, res) => {
+    if (isBackgroundJobRunning2()) {
+      res.status(409).json({ error: "Backup lain sedang berjalan. Tunggu hingga selesai." });
+      return;
+    }
+    const driveToken = String(req.headers["x-drive-token"] || "").trim() || void 0;
+    const store = loadStore();
+    const body = req.body || {};
+    const domains = Array.isArray(body.domains) ? body.domains.map((d) => String(d).trim()).filter((d) => DOMAIN_REGEX3.test(d)).slice(0, 100) : store.config.domains;
+    const payload = {
+      serverName: String(body.serverName || store.config.serverName).slice(0, 100),
+      cyberpanelUrl: String(body.cyberpanelUrl ?? store.config.cyberpanelUrl).slice(0, 256),
+      cyberpanelUsername: String(body.cyberpanelUsername || store.config.cyberpanelUsername).slice(0, 64),
+      backupMode: body.backupMode === "api_and_drive" ? "api_and_drive" : store.config.backupMode,
+      domains,
+      domainPaths: sanitizeDomainPathsMap2(body.domainPaths, domains, store.config.domainPaths || {}),
+      includeFiles: Boolean(body.includeFiles ?? store.config.includeFiles),
+      includeDatabases: Boolean(body.includeDatabases ?? store.config.includeDatabases),
+      includeEmails: Boolean(body.includeEmails ?? store.config.includeEmails),
+      includeSslDns: Boolean(body.includeSslDns ?? store.config.includeSslDns),
+      excludeHeavyDeps: Boolean(body.excludeHeavyDeps ?? store.config.excludeHeavyDeps ?? true),
+      driveFolderName: String(body.driveFolderName || store.config.driveFolderName).trim().slice(0, 100) || "CyberPanel-Backups",
+      driveFolderId: String(body.driveFolderId ?? store.config.driveFolderId).trim().slice(0, 128),
+      compressionFormat: body.compressionFormat === "tar.zst" ? "tar.zst" : "tar.gz",
+      triggerType: body.triggerType === "scheduled" ? "scheduled" : "manual",
+      autoPruneDrive: Boolean(body.autoPruneDrive ?? store.schedule.autoPruneDrive),
+      maxRetentionFiles: Math.min(
+        100,
+        Math.max(1, Number(body.maxRetentionFiles ?? store.schedule.maxRetentionFiles) || 14)
+      )
+    };
+    setBackgroundJobRunning(true);
+    let runId = null;
+    let startedAt = Date.now();
+    const operatorLabel = req.sessionUser?.email || req.sessionUser?.displayName || "Operator";
+    try {
+      const run = startBackupRecord2(payload);
+      runId = run.id;
+      startedAt = Date.parse(run.createdAt);
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+      res.flushHeaders?.();
+      const result = await executeBackupPipeline2({
+        payload,
+        operatorLabel,
+        driveToken,
+        onProgress: (progress, stage) => {
+          recordBackupProgress2(run.id, progress, stage);
+          sendSse2(res, "progress", { progress, stage });
+        },
+        onLog: (level, message) => {
+          const entry = recordBackupLog2(run.id, level, message);
+          sendSse2(res, "log", entry);
+        }
+      });
+      const freshStore = loadStore();
+      if (result.driveFolderId && result.driveFolderId !== freshStore.config.driveFolderId) {
+        freshStore.config.driveFolderId = result.driveFolderId;
+        freshStore.config.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+      }
+      const runRecord = freshStore.runs.find((item) => item.id === run.id);
+      if (!runRecord) throw new Error("Catatan backup tidak ditemukan.");
+      Object.assign(runRecord, {
+        status: "completed",
+        progress: 100,
+        archiveName: result.archiveName,
+        archiveSizeBytes: result.archiveSizeBytes,
+        driveFileId: result.driveFileId,
+        summaryMessage: result.storageTarget === "google_drive_oauth" ? `${payload.domains.length} website terunggah ke Drive (${result.driveFolderName})` : result.storageTarget === "rclone" ? `${payload.domains.length} website tersinkron via rclone (${result.driveFolderName})` : `${payload.domains.length} website tersimpan di snapshot lokal server`,
+        durationMs: result.durationMs,
+        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
+      saveStore(freshStore);
+      sendSse2(res, "complete", {
+        ...result,
+        runRecord
+      });
+      res.end();
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : "Terjadi kesalahan saat memproses backup.";
+      console.error("Backup manual gagal:", err);
+      if (runId) {
+        const entry = recordBackupLog2(runId, "ERROR", errorMsg);
+        updateBackupRecord2(runId, (run) => {
+          run.status = "failed";
+          run.stage = "Eksekusi backup gagal";
+          run.summaryMessage = errorMsg.slice(0, 290);
+          run.durationMs = Date.now() - startedAt;
+        });
+        sendSse2(res, "log", entry);
+      }
+      if (!res.headersSent) {
+        res.status(500).json({ error: errorMsg });
+        return;
+      }
+      sendSse2(res, "error", { message: errorMsg });
+      res.end();
+    } finally {
+      setBackgroundJobRunning(false);
+    }
+  });
+  return router;
+}
+
+// src/server-routes/storage-usage.ts
+var import_promises = __toESM(require("node:fs/promises"), 1);
+var import_node_os2 = __toESM(require("node:os"), 1);
+var import_node_path4 = __toESM(require("node:path"), 1);
+var import_express6 = __toESM(require_express2(), 1);
+var DOMAIN_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9.-]{0,125}[a-zA-Z0-9]$/;
+var MAX_ENTRIES_PER_SCAN = 25e3;
+var MAX_CONCURRENT_TARGETS = 3;
+var SERVER_STORAGE_PATHS = [
+  { category: "Cache sistem", path: "/var/cache" },
+  { category: "Cache sementara", path: "/var/tmp" },
+  { category: "Cache sementara", path: "/tmp" },
+  { category: "Cache OpenLiteSpeed", path: "/usr/local/lsws/cachedata" },
+  { category: "Cache OpenLiteSpeed", path: "/usr/local/lsws/cache" },
+  { category: "Log sistem", path: "/var/log" },
+  { category: "Log OpenLiteSpeed", path: "/usr/local/lsws/logs" },
+  { category: "Log CyberPanel", path: "/usr/local/CyberCP/logs" }
+];
+var CACHE_PATHS = [
+  "storage/framework/cache",
+  "storage/framework/views",
+  "bootstrap/cache",
+  "application/cache",
+  "writable/cache",
+  "writable/debugbar",
+  "cache",
+  "localcache",
+  "tmp",
+  "temp",
+  "trashdir"
+];
+function isNodeError(error) {
+  return error instanceof Error && "code" in error;
+}
+async function safeScanDirectory(root, allowListedSystemPath = false) {
+  try {
+    return { scan: await scanDirectoryUsage(root, allowListedSystemPath) };
+  } catch (error) {
+    return {
+      scan: null,
+      error: error instanceof Error ? error.message : "Direktori tidak dapat diperiksa."
+    };
+  }
+}
+function isWithinBlockedSystemPath(target) {
+  if (process.platform !== "linux") return false;
+  const resolved = import_node_path4.default.resolve(target);
+  if (["/home", "/opt", "/root", "/tmp", "/var"].includes(resolved)) return true;
+  const blockedPaths = ["/bin", "/boot", "/dev", "/etc", "/proc", "/root", "/sbin", "/sys", "/usr"];
+  return blockedPaths.some((blockedPath) => {
+    const relative = import_node_path4.default.relative(blockedPath, resolved);
+    return relative === "" || !relative.startsWith("..") && !import_node_path4.default.isAbsolute(relative);
+  });
+}
+function isCacheFile(relativePath) {
+  const normalized = relativePath.split(import_node_path4.default.sep).join("/");
+  return CACHE_PATHS.some(
+    (cachePath) => normalized === cachePath || normalized.startsWith(`${cachePath}/`)
+  );
+}
+async function scanDirectoryUsage(root, allowListedSystemPath = false) {
+  let realRoot;
+  try {
+    realRoot = await import_promises.default.realpath(root);
+  } catch (error) {
+    if (isNodeError(error) && error.code === "ENOENT") return null;
+    throw error;
+  }
+  const rootStats = await import_promises.default.stat(realRoot);
+  if (!rootStats.isDirectory()) return null;
+  const isAllowedSystemPath = allowListedSystemPath && import_node_path4.default.resolve(realRoot) === import_node_path4.default.resolve(root);
+  if (realRoot === import_node_path4.default.parse(realRoot).root || !isAllowedSystemPath && isWithinBlockedSystemPath(realRoot)) {
+    throw new Error("Direktori terlalu luas atau termasuk direktori sistem.");
+  }
+  const result = {
+    sizeBytes: 0,
+    cacheBytes: 0,
+    entriesScanned: 0,
+    partial: false,
+    issues: []
+  };
+  const pendingDirectories = [realRoot];
+  while (pendingDirectories.length > 0) {
+    const currentDirectory = pendingDirectories.pop();
+    if (!currentDirectory) continue;
+    let entries;
+    try {
+      entries = await import_promises.default.readdir(currentDirectory, { withFileTypes: true });
+    } catch (error) {
+      result.partial = true;
+      if (result.issues.length < 5) {
+        result.issues.push(
+          isNodeError(error) && error.code ? `Tidak dapat membaca folder (${error.code}).` : "Tidak dapat membaca folder."
+        );
+      }
+      continue;
+    }
+    for (const entry of entries) {
+      result.entriesScanned += 1;
+      if (result.entriesScanned > MAX_ENTRIES_PER_SCAN) {
+        result.partial = true;
+        result.issues.push(`Pemindaian dibatasi pada ${MAX_ENTRIES_PER_SCAN} file/folder.`);
+        pendingDirectories.length = 0;
+        break;
+      }
+      const entryPath = import_node_path4.default.join(currentDirectory, entry.name);
+      if (entry.isDirectory()) {
+        pendingDirectories.push(entryPath);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      try {
+        const stats = await import_promises.default.lstat(entryPath);
+        if (!stats.isFile()) continue;
+        result.sizeBytes += stats.size;
+        if (isCacheFile(import_node_path4.default.relative(realRoot, entryPath))) {
+          result.cacheBytes += stats.size;
+        }
+      } catch (error) {
+        result.partial = true;
+        if (result.issues.length < 5) {
+          result.issues.push(
+            isNodeError(error) && error.code ? `Tidak dapat membaca sebagian file (${error.code}).` : "Tidak dapat membaca sebagian file."
+          );
+        }
+      }
+    }
+  }
+  return result;
+}
+async function mapWithConcurrency(items, concurrency, mapper) {
+  const results = new Array(items.length);
+  let nextIndex = 0;
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (nextIndex < items.length) {
+      const index = nextIndex++;
+      results[index] = await mapper(items[index]);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+function getOptimizationRecommendations(targets, serverPaths, disk) {
+  const recommendations = [];
+  const memoryTotal = import_node_os2.default.totalmem();
+  const memoryFree = import_node_os2.default.freemem();
+  if (memoryTotal > 0 && memoryFree / memoryTotal < 0.1) {
+    recommendations.push("RAM tersedia di bawah 10%; periksa proses yang menggunakan memori.");
+  }
+  if (disk && disk.total > 0 && disk.available / disk.total < 0.1) {
+    recommendations.push("Ruang disk tersedia di bawah 10%; tinjau retensi arsip dan penggunaan disk.");
+  }
+  if (targets.some((target) => target.partial)) {
+    recommendations.push("Sebagian pemindaian dibatasi atau tidak dapat dibaca; periksa izin/path website.");
+  }
+  if (targets.some((target) => target.database.status === "unavailable" || target.emailStatus === "unavailable")) {
+    recommendations.push("Sebagian ukuran database/email tidak dapat diakses; periksa layanan dan izin baca.");
+  }
+  if (targets.some((target) => (target.cacheBytes || 0) > 1024 ** 3)) {
+    recommendations.push("Cache lebih dari 1 GB terdeteksi; tinjau manual sebelum membersihkannya.");
+  }
+  if (serverPaths.some((target) => target.partial)) {
+    recommendations.push("Sebagian cache/log server dibatasi atau tidak dapat dibaca; periksa izin/path.");
+  }
+  if (serverPaths.some((target) => (target.sizeBytes || 0) > 1024 ** 3)) {
+    recommendations.push("Cache atau log server lebih dari 1 GB terdeteksi; tinjau rotasi log dan retensi.");
+  }
+  if (recommendations.length === 0) {
+    recommendations.push("Tidak ada ambang peringatan yang terlewati pada pemeriksaan ini.");
+  }
+  return recommendations;
+}
+function createStorageUsageRouter(dependencies) {
+  const router = import_express6.default.Router();
+  const { requireAuth: requireAuth2, getTargets, getDatabaseUsage } = dependencies;
+  router.get("/api/storage-usage", requireAuth2, async (_req, res) => {
+    try {
+      const targets = getTargets().filter(
+        (target) => DOMAIN_REGEX.test(target.domain) && import_node_path4.default.isAbsolute(target.path)
+      );
+      const websites = await mapWithConcurrency(targets, MAX_CONCURRENT_TARGETS, async (target) => {
+        const websitePromise = safeScanDirectory(target.path);
+        const emailPromise = safeScanDirectory(import_node_path4.default.join("/home", target.domain, "mail"));
+        const additionalPathPromises = (target.additionalPaths || []).filter((additionalPath) => import_node_path4.default.isAbsolute(additionalPath)).map((additionalPath) => safeScanDirectory(additionalPath));
+        const databasePromise = getDatabaseUsage(target.path);
+        const [websiteResult, emailResult, additionalPathResults, databaseResult] = await Promise.all([
+          websitePromise,
+          emailPromise,
+          Promise.all(additionalPathPromises),
+          databasePromise.catch(() => ({
+            status: "unavailable",
+            database: null,
+            sizeBytes: null,
+            message: "Gagal memeriksa ukuran database."
+          }))
+        ]);
+        const website = websiteResult.scan;
+        const email = emailResult.scan;
+        const additionalScans = additionalPathResults.map((result, index) => ({ ...result, path: target.additionalPaths?.[index] || "" }));
+        const scanIssues = [
+          ...website?.issues ?? [],
+          ...websiteResult.error ? [websiteResult.error] : [],
+          ...additionalScans.flatMap((result) => result.scan?.issues || []),
+          ...additionalScans.flatMap((result) => result.error ? [result.error] : [])
+        ];
+        if (!website && !websiteResult.error) {
+          scanIssues.push("Direktori website tidak ditemukan.");
+        }
+        const websiteStatus = website ? "available" : websiteResult.error ? "unavailable" : "not_found";
+        const emailStatus = emailResult.error ? "unavailable" : email ? "available" : "not_found";
+        return {
+          domain: target.domain,
+          path: target.path,
+          additionalPaths: additionalScans.filter((result) => result.scan).map((result) => result.path),
+          websiteStatus,
+          websiteBytes: website ? website.sizeBytes + additionalScans.reduce((sum, result) => sum + (result.scan?.sizeBytes || 0), 0) : null,
+          cacheBytes: website ? website.cacheBytes + additionalScans.reduce((sum, result) => sum + (result.scan?.cacheBytes || 0), 0) : null,
+          entriesScanned: (website?.entriesScanned ?? 0) + additionalScans.reduce((sum, result) => sum + (result.scan?.entriesScanned || 0), 0),
+          partial: (website?.partial ?? Boolean(websiteResult.error)) || additionalScans.some((result) => result.scan?.partial || result.error),
+          scanIssues,
+          database: databaseResult,
+          emailBytes: email?.sizeBytes ?? null,
+          emailStatus,
+          emailMessage: emailResult.error
+        };
+      });
+      const serverStorageLocations = process.platform === "linux" ? [
+        ...SERVER_STORAGE_PATHS,
+        ...targets.map((target) => ({
+          category: `Log website \xB7 ${target.domain}`,
+          path: import_node_path4.default.join("/home", target.domain, "logs")
+        }))
+      ] : [];
+      const serverPaths = await mapWithConcurrency(
+        serverStorageLocations,
+        MAX_CONCURRENT_TARGETS,
+        async (location) => {
+          const result = await safeScanDirectory(location.path, true);
+          return {
+            ...location,
+            sizeBytes: result.scan?.sizeBytes ?? null,
+            status: result.error ? "unavailable" : result.scan ? "available" : "not_found",
+            partial: result.scan?.partial ?? Boolean(result.error),
+            entriesScanned: result.scan?.entriesScanned ?? 0,
+            issues: [...result.scan?.issues ?? [], ...result.error ? [result.error] : []]
+          };
+        }
+      );
+      let disk = null;
+      try {
+        const stats = await import_promises.default.statfs(process.cwd());
+        disk = {
+          total: stats.blocks * stats.bsize,
+          available: stats.bavail * stats.bsize
+        };
+      } catch (error) {
+        console.error("Gagal membaca kapasitas disk untuk audit optimasi:", error);
+      }
+      res.setHeader("Cache-Control", "no-store");
+      res.json({
+        scannedAt: (/* @__PURE__ */ new Date()).toISOString(),
+        auditMode: "read-only",
+        websites,
+        serverPaths,
+        recommendations: getOptimizationRecommendations(websites, serverPaths, disk)
+      });
+    } catch (error) {
+      console.error("Gagal memindai penggunaan penyimpanan website:", error);
+      res.status(500).json({ error: "Gagal memindai penggunaan penyimpanan website." });
+    }
+  });
+  return router;
+}
+
+// src/lib/project-database.ts
+var import_node_fs3 = __toESM(require("node:fs"), 1);
+var import_node_path5 = __toESM(require("node:path"), 1);
+function stripQuotes(value) {
+  const trimmed = value.trim();
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') || trimmed.startsWith("'") && trimmed.endsWith("'")) {
+    return trimmed.slice(1, -1);
+  }
+  return trimmed;
+}
+function normalizeDriver(value) {
+  const driver = value.trim().toLowerCase();
+  if (["mysql", "mariadb", "mysqli"].includes(driver)) return "mysql";
+  if (["postgres", "postgresql", "pgsql", "postgre"].includes(driver)) return "postgres";
+  return null;
+}
+function createConfig(driver, values) {
+  if (!driver) return null;
+  const database = values.database.trim();
+  const username = values.username.trim();
+  const host = values.host.trim();
+  const port = Number(values.port || (driver === "postgres" ? "5432" : "3306"));
+  if (!/^[a-zA-Z0-9_$-]{1,64}$/.test(database)) return null;
+  if (!/^[a-zA-Z0-9_.@-]{1,64}$/.test(username)) return null;
+  if (!/^[a-zA-Z0-9.:-]{1,128}$/.test(host)) return null;
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
+  return { driver, host, port, database, username, password: values.password };
+}
+function parseEnvFile(filePath) {
+  let source;
+  try {
+    source = import_node_fs3.default.readFileSync(filePath, "utf8");
+  } catch {
+    return null;
+  }
+  const vars = {};
+  for (const line of source.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eqIndex = trimmed.indexOf("=");
+    if (eqIndex <= 0) continue;
+    vars[trimmed.slice(0, eqIndex).trim()] = stripQuotes(trimmed.slice(eqIndex + 1));
+  }
+  return createConfig(
+    normalizeDriver(
+      vars.DB_CONNECTION || vars.DB_DRIVER || vars.DB_TYPE || vars["database.default.DBDriver"] || "mysql"
+    ),
+    {
+      database: vars.DB_DATABASE || vars["database.default.database"] || "",
+      username: vars.DB_USERNAME || vars["database.default.username"] || "",
+      host: vars.DB_HOST || vars.DB_HOSTNAME || vars["database.default.hostname"] || "127.0.0.1",
+      port: vars.DB_PORT || vars["database.default.port"] || "",
+      password: vars.DB_PASSWORD ?? vars["database.default.password"] ?? ""
+    }
+  );
+}
+function extractPhpString(source, expression) {
+  return source.match(expression)?.[2]?.trim() || "";
+}
+function readPhpFile(filePath) {
+  try {
+    return import_node_fs3.default.readFileSync(filePath, "utf8");
+  } catch {
+    return null;
+  }
+}
+function parseMoodleConfig(projectPath) {
+  const roots = [projectPath, import_node_path5.default.dirname(projectPath)];
+  for (const root of roots) {
+    const source = readPhpFile(import_node_path5.default.join(root, "config.php"));
+    if (!source) continue;
+    const readConfig = (key) => extractPhpString(
+      source,
+      new RegExp(`^\\s*\\$CFG\\s*->\\s*${key}\\s*=\\s*(['"])(.*?)\\1\\s*;`, "im")
+    );
+    const portMatch = source.match(/['"]dbport['"]\s*=>\s*['"]?(\d+)['"]?/i);
+    const config = createConfig(normalizeDriver(readConfig("dbtype")), {
+      host: readConfig("dbhost"),
+      database: readConfig("dbname"),
+      username: readConfig("dbuser"),
+      password: readConfig("dbpass"),
+      port: portMatch?.[1] || ""
+    });
+    if (config) return config;
+  }
+  return null;
+}
+function parseCodeIgniter3Config(projectPath) {
+  const roots = [projectPath, import_node_path5.default.dirname(projectPath)];
+  for (const root of roots) {
+    const source = readPhpFile(import_node_path5.default.join(root, "application", "config", "database.php"));
+    if (!source) continue;
+    const readSetting = (key) => {
+      const directValue = extractPhpString(
+        source,
+        new RegExp(
+          `^\\s*\\$db\\s*\\[\\s*['"]default['"]\\s*\\]\\s*\\[\\s*['"]${key}['"]\\s*\\]\\s*=\\s*(['"])(.*?)\\1\\s*;`,
+          "im"
+        )
+      );
+      if (directValue) return directValue;
+      return extractPhpString(source, new RegExp(`['"]${key}['"]\\s*=>\\s*(['"])(.*?)\\1`, "i"));
+    };
+    const portMatch = source.match(/['"]port['"]\s*=>\s*['"]?(\d+)['"]?/i);
+    const config = createConfig(normalizeDriver(readSetting("dbdriver")), {
+      host: readSetting("hostname"),
+      database: readSetting("database"),
+      username: readSetting("username"),
+      password: readSetting("password"),
+      port: portMatch?.[1] || ""
+    });
+    if (config) return config;
+  }
+  return null;
+}
+function parseProjectDatabaseConfig(projectPath) {
+  const roots = [projectPath, import_node_path5.default.dirname(projectPath)];
+  for (const root of roots) {
+    const envConfig = parseEnvFile(import_node_path5.default.join(root, ".env"));
+    if (envConfig) return envConfig;
+  }
+  return parseMoodleConfig(projectPath) || parseCodeIgniter3Config(projectPath);
+}
+function getMoodleDataPath(projectPath) {
+  for (const root of [projectPath, import_node_path5.default.dirname(projectPath)]) {
+    const source = readPhpFile(import_node_path5.default.join(root, "config.php"));
+    if (!source) continue;
+    const match = source.match(/^\s*\$CFG\s*->\s*dataroot\s*=\s*(['"])(.*?)\1\s*;/m);
+    const dataPath = match?.[2]?.trim();
+    if (dataPath && import_node_path5.default.isAbsolute(dataPath)) return dataPath;
+  }
+  return null;
 }
 
 // server.ts
@@ -23688,11 +24715,11 @@ import_dotenv.default.config();
 var execFileAsync = (0, import_node_util.promisify)(import_node_child_process.execFile);
 var PORT = Number(process.env.PORT || 3e3);
 var IS_PRODUCTION = process.env.NODE_ENV === "production";
-var DOMAIN_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9.-]{0,125}[a-zA-Z0-9]$/;
+var DOMAIN_REGEX2 = /^[a-zA-Z0-9][a-zA-Z0-9.-]{0,125}[a-zA-Z0-9]$/;
 var TIME_REGEX = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 var IN_MEMORY_SESSION_SECRET = import_node_crypto2.default.randomBytes(32).toString("hex");
 var SESSION_TTL_MS = 12 * 60 * 60 * 1e3;
-var LOCAL_BACKUPS_DIR = import_node_path2.default.resolve(process.cwd(), "data", "backups");
+var LOCAL_BACKUPS_DIR = import_node_path6.default.resolve(process.cwd(), "data", "backups");
 function getSessionSecret() {
   return (process.env.SESSION_SECRET || "").trim() || IN_MEMORY_SESSION_SECRET;
 }
@@ -23799,7 +24826,7 @@ function findCyberPanelCliBinary() {
     "/usr/local/CyberCP/bin/cyberpanel"
   ];
   for (const candidate of candidates) {
-    if (import_node_fs2.default.existsSync(candidate)) {
+    if (import_node_fs4.default.existsSync(candidate)) {
       return candidate;
     }
   }
@@ -23808,7 +24835,7 @@ function findCyberPanelCliBinary() {
 function findRcloneBinary() {
   const candidates = ["/usr/bin/rclone", "/usr/local/bin/rclone"];
   for (const candidate of candidates) {
-    if (import_node_fs2.default.existsSync(candidate)) {
+    if (import_node_fs4.default.existsSync(candidate)) {
       return candidate;
     }
   }
@@ -23822,57 +24849,112 @@ function findMysqlDumpBinary() {
     "/usr/local/bin/mysqldump"
   ];
   for (const candidate of candidates) {
-    if (import_node_fs2.default.existsSync(candidate)) {
+    if (import_node_fs4.default.existsSync(candidate)) {
       return candidate;
     }
   }
   return process.platform === "win32" ? "mysqldump.exe" : "mysqldump";
 }
-function stripEnvQuotes(val) {
-  const trimmed = val.trim();
-  if (trimmed.startsWith('"') && trimmed.endsWith('"') || trimmed.startsWith("'") && trimmed.endsWith("'")) {
-    return trimmed.slice(1, -1);
-  }
-  return trimmed;
-}
-function parseProjectEnvDatabase(projectPath) {
-  const candidateEnvFiles = [
-    import_node_path2.default.join(projectPath, ".env"),
-    import_node_path2.default.join(import_node_path2.default.dirname(projectPath), ".env")
+function findMysqlClientBinary() {
+  const candidates = [
+    "/usr/bin/mariadb",
+    "/usr/bin/mysql",
+    "/usr/local/bin/mariadb",
+    "/usr/local/bin/mysql"
   ];
-  const envFile = candidateEnvFiles.find((p) => import_node_fs2.default.existsSync(p));
-  if (!envFile) return null;
+  return candidates.find((candidate) => import_node_fs4.default.existsSync(candidate)) || (process.platform === "win32" ? "mysql.exe" : "mysql");
+}
+function findPostgresClientBinary() {
+  const candidates = ["/usr/bin/psql", "/usr/local/bin/psql"];
+  return candidates.find((candidate) => import_node_fs4.default.existsSync(candidate)) || (process.platform === "win32" ? "psql.exe" : "psql");
+}
+function findPostgresDumpBinary() {
+  const candidates = ["/usr/bin/pg_dump", "/usr/local/bin/pg_dump"];
+  return candidates.find((candidate) => import_node_fs4.default.existsSync(candidate)) || (process.platform === "win32" ? "pg_dump.exe" : "pg_dump");
+}
+async function getProjectDatabaseUsage(projectPath) {
+  const db = parseProjectDatabaseConfig(projectPath);
+  if (!db) {
+    return {
+      status: "not_detected",
+      database: null,
+      sizeBytes: null,
+      message: "Konfigurasi database MySQL/PostgreSQL tidak ditemukan atau tidak didukung."
+    };
+  }
   try {
-    const raw = import_node_fs2.default.readFileSync(envFile, "utf8");
-    const vars = {};
-    for (const line of raw.split(/\r?\n/)) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("#")) continue;
-      const eqIdx = trimmed.indexOf("=");
-      if (eqIdx <= 0) continue;
-      const key = trimmed.slice(0, eqIdx).trim();
-      const val = stripEnvQuotes(trimmed.slice(eqIdx + 1));
-      vars[key] = val;
-    }
-    const conn = (vars.DB_CONNECTION || "mysql").toLowerCase();
-    if (conn !== "mysql" && conn !== "mariadb") return null;
-    const database = (vars.DB_DATABASE || "").trim();
-    const username = (vars.DB_USERNAME || "").trim();
-    const host = (vars.DB_HOST || "127.0.0.1").trim();
-    const port = Number(vars.DB_PORT || "3306");
-    const password = vars.DB_PASSWORD ?? "";
-    if (!/^[a-zA-Z0-9_$-]{1,64}$/.test(database)) return null;
-    if (!/^[a-zA-Z0-9_.@-]{1,64}$/.test(username)) return null;
-    if (!/^[a-zA-Z0-9.-]{1,128}$/.test(host)) return null;
-    if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
-    return { host, port, database, username, password };
+    const query = db.driver === "postgres" ? "SELECT pg_database_size(current_database());" : "SELECT COALESCE(SUM(data_length + index_length), 0) FROM information_schema.tables WHERE table_schema = DATABASE();";
+    const args = db.driver === "postgres" ? [
+      "--no-psqlrc",
+      "--tuples-only",
+      "--no-align",
+      "--set=ON_ERROR_STOP=1",
+      "--connect-timeout=5",
+      "-h",
+      db.host,
+      "-p",
+      String(db.port),
+      "-U",
+      db.username,
+      "-d",
+      db.database,
+      "-c",
+      query
+    ] : [
+      "--batch",
+      "--skip-column-names",
+      "--connect-timeout=5",
+      "-h",
+      db.host,
+      "-P",
+      String(db.port),
+      "-u",
+      db.username,
+      "-D",
+      db.database,
+      "-e",
+      query
+    ];
+    const { stdout } = await execFileAsync(
+      db.driver === "postgres" ? findPostgresClientBinary() : findMysqlClientBinary(),
+      args,
+      {
+        env: {
+          ...process.env,
+          MYSQL_PWD: db.driver === "mysql" ? db.password : "",
+          PGPASSWORD: db.driver === "postgres" ? db.password : ""
+        },
+        timeout: 1e4,
+        maxBuffer: 1024 * 1024
+      }
+    );
+    const sizeBytes = Number(stdout.trim());
+    if (!Number.isFinite(sizeBytes) || sizeBytes < 0) throw new Error("Ukuran database tidak valid.");
+    return { status: "available", database: db.database, sizeBytes };
   } catch {
-    return null;
+    return {
+      status: "unavailable",
+      database: db.database,
+      sizeBytes: null,
+      message: "Database tidak dapat diukur; periksa koneksi, klien, dan izin akun."
+    };
   }
 }
 async function dumpDatabaseToBuffer(db) {
-  const bin = findMysqlDumpBinary();
-  const args = [
+  const isPostgres = db.driver === "postgres";
+  const bin = isPostgres ? findPostgresDumpBinary() : findMysqlDumpBinary();
+  const args = isPostgres ? [
+    "--no-owner",
+    "--no-acl",
+    "--host",
+    db.host,
+    "--port",
+    String(db.port),
+    "--username",
+    db.username,
+    "--dbname",
+    db.database
+  ] : [
     "--single-transaction",
     "--quick",
     "--routines",
@@ -23886,7 +24968,11 @@ async function dumpDatabaseToBuffer(db) {
     db.database
   ];
   const { stdout } = await execFileAsync(bin, args, {
-    env: { ...process.env, MYSQL_PWD: db.password },
+    env: {
+      ...process.env,
+      MYSQL_PWD: isPostgres ? "" : db.password,
+      PGPASSWORD: isPostgres ? db.password : ""
+    },
     timeout: 12e4,
     maxBuffer: 40 * 1024 * 1024,
     encoding: "buffer"
@@ -23921,7 +25007,7 @@ function sanitizeDomainPathsMap(rawMap, allowedDomains, fallbackMap) {
   const result = {};
   const source = rawMap && typeof rawMap === "object" && !Array.isArray(rawMap) ? rawMap : fallbackMap;
   for (const domain of allowedDomains) {
-    if (!DOMAIN_REGEX.test(domain)) continue;
+    if (!DOMAIN_REGEX2.test(domain)) continue;
     const candidate = sanitizeProjectPath(source[domain] ?? fallbackMap[domain]);
     if (candidate) {
       result[domain] = candidate;
@@ -23929,16 +25015,35 @@ function sanitizeDomainPathsMap(rawMap, allowedDomains, fallbackMap) {
   }
   return result;
 }
+function getStorageTargets() {
+  const { config } = loadStore();
+  return config.domains.map((domain) => {
+    const configuredPath = sanitizeProjectPath(config.domainPaths?.[domain]);
+    const inspected = inspectDomainVhost(domain);
+    const projectPath = configuredPath || inspected.projectRoot || `/home/${domain}/public_html`;
+    const moodleDataPath = sanitizeProjectPath(getMoodleDataPath(projectPath));
+    const projectResolved = import_node_path6.default.resolve(projectPath);
+    const dataResolved = moodleDataPath ? import_node_path6.default.resolve(moodleDataPath) : "";
+    const pathsOverlap = Boolean(
+      dataResolved && [import_node_path6.default.relative(projectResolved, dataResolved), import_node_path6.default.relative(dataResolved, projectResolved)].some((relative) => relative === "" || !relative.startsWith("..") && !import_node_path6.default.isAbsolute(relative))
+    );
+    return {
+      domain,
+      path: projectPath,
+      additionalPaths: moodleDataPath && !pathsOverlap ? [moodleDataPath] : []
+    };
+  });
+}
 function inspectDomainVhost(domain) {
-  if (!DOMAIN_REGEX.test(domain)) {
+  if (!DOMAIN_REGEX2.test(domain)) {
     return { framework: "unknown" };
   }
-  const vhostFile = import_node_path2.default.resolve("/usr/local/lsws/conf/vhosts", domain, "vhost.conf");
-  if (!import_node_fs2.default.existsSync(vhostFile)) {
+  const vhostFile = import_node_path6.default.resolve("/usr/local/lsws/conf/vhosts", domain, "vhost.conf");
+  if (!import_node_fs4.default.existsSync(vhostFile)) {
     return { framework: "unknown" };
   }
   try {
-    const content = import_node_fs2.default.readFileSync(vhostFile, "utf8");
+    const content = import_node_fs4.default.readFileSync(vhostFile, "utf8");
     const vhRootMatch = content.match(/^\s*vhRoot\s+([^\s#]+)/m);
     const docRootMatch = content.match(/^\s*docRoot\s+([^\s#]+)/m);
     const vhRoot = (vhRootMatch?.[1] || `/home/${domain}`).replace(/\/+$/, "");
@@ -23948,22 +25053,16 @@ function inspectDomainVhost(domain) {
     if (!cleanDocRoot) {
       return { framework: "unknown" };
     }
-    if (cleanDocRoot.endsWith("/public")) {
-      const parentDir = import_node_path2.default.posix.dirname(cleanDocRoot);
-      if (import_node_fs2.default.existsSync(import_node_path2.default.posix.join(parentDir, "artisan")) || import_node_fs2.default.existsSync(import_node_path2.default.posix.join(parentDir, "composer.json"))) {
-        return {
-          docRoot: cleanDocRoot,
-          projectRoot: parentDir,
-          framework: "laravel"
-        };
+    const projectCandidates = cleanDocRoot.endsWith("/public") ? [import_node_path6.default.posix.dirname(cleanDocRoot), cleanDocRoot] : [cleanDocRoot];
+    for (const projectRoot of projectCandidates) {
+      if (!import_node_fs4.default.existsSync(projectRoot)) continue;
+      const hasLaravel = import_node_fs4.default.existsSync(import_node_path6.default.posix.join(projectRoot, "artisan"));
+      const hasCodeIgniter = import_node_fs4.default.existsSync(import_node_path6.default.posix.join(projectRoot, "spark")) || import_node_fs4.default.existsSync(import_node_path6.default.posix.join(projectRoot, "application", "config", "database.php")) && import_node_fs4.default.existsSync(import_node_path6.default.posix.join(projectRoot, "system", "core", "CodeIgniter.php")) || import_node_fs4.default.existsSync(import_node_path6.default.posix.join(projectRoot, "app", "Config", "Paths.php"));
+      const hasMoodle = import_node_fs4.default.existsSync(import_node_path6.default.posix.join(projectRoot, "version.php")) && import_node_fs4.default.existsSync(import_node_path6.default.posix.join(projectRoot, "lib", "moodlelib.php"));
+      const framework = hasMoodle ? "moodle" : hasCodeIgniter ? "codeigniter" : hasLaravel ? "laravel" : "php";
+      if (framework !== "php") {
+        return { docRoot: cleanDocRoot, projectRoot, framework };
       }
-    }
-    if (import_node_fs2.default.existsSync(import_node_path2.default.posix.join(cleanDocRoot, "artisan")) || import_node_fs2.default.existsSync(import_node_path2.default.posix.join(cleanDocRoot, "composer.json"))) {
-      return {
-        docRoot: cleanDocRoot,
-        projectRoot: cleanDocRoot,
-        framework: "laravel"
-      };
     }
     return {
       docRoot: cleanDocRoot,
@@ -23984,7 +25083,7 @@ async function discoverLocalCyberPanelWebsites() {
       });
       const parsed = JSON.parse(stdout.trim());
       if (Array.isArray(parsed)) {
-        const websites = parsed.filter((item) => item.domain && DOMAIN_REGEX.test(item.domain)).map((item) => {
+        const websites = parsed.filter((item) => item.domain && DOMAIN_REGEX2.test(item.domain)).map((item) => {
           const domain = String(item.domain);
           const inspected = inspectDomainVhost(domain);
           return {
@@ -23996,23 +25095,25 @@ async function discoverLocalCyberPanelWebsites() {
             framework: inspected.framework
           };
         });
-        const laravelCount = websites.filter((w) => w.framework === "laravel").length;
+        const frameworkCount = websites.filter(
+          (w) => ["laravel", "codeigniter", "moodle"].includes(w.framework || "")
+        ).length;
         return {
           isCyberPanelHost: true,
           source: "cyberpanel_cli",
           websites,
-          message: laravelCount > 0 ? `Berhasil mengambil ${websites.length} website dari CyberPanel CLI (${laravelCount} proyek Laravel terdeteksi dari vhost.conf).` : `Berhasil mengambil ${websites.length} website langsung dari CyberPanel CLI.`
+          message: frameworkCount > 0 ? `Berhasil mengambil ${websites.length} website dari CyberPanel CLI (${frameworkCount} proyek framework terdeteksi dari vhost.conf).` : `Berhasil mengambil ${websites.length} website langsung dari CyberPanel CLI.`
         };
       }
     } catch {
     }
   }
   const vhostDir = "/usr/local/lsws/conf/vhosts";
-  if (import_node_fs2.default.existsSync(vhostDir)) {
+  if (import_node_fs4.default.existsSync(vhostDir)) {
     try {
-      const entries = import_node_fs2.default.readdirSync(vhostDir, { withFileTypes: true });
+      const entries = import_node_fs4.default.readdirSync(vhostDir, { withFileTypes: true });
       const excluded = /* @__PURE__ */ new Set(["example", "cyberpanel", "default", "localhost"]);
-      const websites = entries.filter((e) => e.isDirectory() && !e.name.startsWith(".") && !excluded.has(e.name.toLowerCase())).filter((e) => DOMAIN_REGEX.test(e.name)).map((e) => {
+      const websites = entries.filter((e) => e.isDirectory() && !e.name.startsWith(".") && !excluded.has(e.name.toLowerCase())).filter((e) => DOMAIN_REGEX2.test(e.name)).map((e) => {
         const inspected = inspectDomainVhost(e.name);
         return {
           domain: e.name,
@@ -24045,18 +25146,18 @@ async function discoverLocalCyberPanelWebsites() {
   };
 }
 function findNewestLocalCyberPanelArchive(domain) {
-  if (!DOMAIN_REGEX.test(domain)) return null;
-  const candidateDirs = [import_node_path2.default.resolve("/home", domain, "backup"), import_node_path2.default.resolve("/home/backup")];
+  if (!DOMAIN_REGEX2.test(domain)) return null;
+  const candidateDirs = [import_node_path6.default.resolve("/home", domain, "backup"), import_node_path6.default.resolve("/home/backup")];
   let newestFile = null;
   for (const baseDir of candidateDirs) {
-    if (!import_node_fs2.default.existsSync(baseDir)) continue;
+    if (!import_node_fs4.default.existsSync(baseDir)) continue;
     try {
-      const files = import_node_fs2.default.readdirSync(baseDir);
+      const files = import_node_fs4.default.readdirSync(baseDir);
       for (const file of files) {
         if (!file.endsWith(".tar.gz") || !file.includes(domain)) continue;
-        const resolved = import_node_path2.default.resolve(baseDir, file);
-        if (!resolved.startsWith(baseDir + import_node_path2.default.sep)) continue;
-        const stat = import_node_fs2.default.statSync(resolved);
+        const resolved = import_node_path6.default.resolve(baseDir, file);
+        if (!resolved.startsWith(baseDir + import_node_path6.default.sep)) continue;
+        const stat = import_node_fs4.default.statSync(resolved);
         if (!stat.isFile()) continue;
         if (!newestFile || stat.mtimeMs > newestFile.mtimeMs) {
           newestFile = { fullPath: resolved, mtimeMs: stat.mtimeMs };
@@ -24068,34 +25169,34 @@ function findNewestLocalCyberPanelArchive(domain) {
   return newestFile ? newestFile.fullPath : null;
 }
 function cleanupLocalCyberPanelArchives(domain) {
-  if (!DOMAIN_REGEX.test(domain)) {
+  if (!DOMAIN_REGEX2.test(domain)) {
     throw new Error(`Domain tidak valid untuk pembersihan arsip lokal: ${domain}`);
   }
-  const candidateDirs = [import_node_path2.default.resolve("/home", domain, "backup"), import_node_path2.default.resolve("/home/backup")];
+  const candidateDirs = [import_node_path6.default.resolve("/home", domain, "backup"), import_node_path6.default.resolve("/home/backup")];
   const archivePrefix = `backup-${domain}-`;
   let deletedCount = 0;
   let freedBytes = 0;
   for (const baseDir of candidateDirs) {
     let files;
     try {
-      files = import_node_fs2.default.readdirSync(baseDir);
+      files = import_node_fs4.default.readdirSync(baseDir);
     } catch (err) {
       if (err.code === "ENOENT") continue;
       throw err;
     }
     for (const file of files) {
       if (!file.startsWith(archivePrefix) || !file.endsWith(".tar.gz")) continue;
-      const resolved = import_node_path2.default.resolve(baseDir, file);
-      if (import_node_path2.default.dirname(resolved) !== baseDir) continue;
+      const resolved = import_node_path6.default.resolve(baseDir, file);
+      if (import_node_path6.default.dirname(resolved) !== baseDir) continue;
       let stat;
       try {
-        stat = import_node_fs2.default.lstatSync(resolved);
+        stat = import_node_fs4.default.lstatSync(resolved);
       } catch (err) {
         if (err.code === "ENOENT") continue;
         throw err;
       }
       if (!stat.isFile()) continue;
-      import_node_fs2.default.unlinkSync(resolved);
+      import_node_fs4.default.unlinkSync(resolved);
       deletedCount += 1;
       freedBytes += stat.size;
     }
@@ -24120,15 +25221,15 @@ function cleanupUploadedCyberPanelArchives(domain, emitLog) {
 }
 function cleanupUploadedLocalArchive(filePath, description, emitLog) {
   try {
-    const stat = import_node_fs2.default.lstatSync(filePath);
+    const stat = import_node_fs4.default.lstatSync(filePath);
     if (!stat.isFile()) return;
-    import_node_fs2.default.unlinkSync(filePath);
-    emitLog("INFO", `${description} ${import_node_path2.default.basename(filePath)} dihapus setelah upload berhasil (${stat.size} bytes).`);
+    import_node_fs4.default.unlinkSync(filePath);
+    emitLog("INFO", `${description} ${import_node_path6.default.basename(filePath)} dihapus setelah upload berhasil (${stat.size} bytes).`);
   } catch (err) {
     if (err.code === "ENOENT") return;
     emitLog(
       "WARN",
-      `Upload berhasil, tetapi ${description.toLowerCase()} ${import_node_path2.default.basename(filePath)} tidak dapat dihapus: ${err instanceof Error ? err.message : "unknown error"}`
+      `Upload berhasil, tetapi ${description.toLowerCase()} ${import_node_path6.default.basename(filePath)} tidak dapat dihapus: ${err instanceof Error ? err.message : "unknown error"}`
     );
   }
 }
@@ -24282,7 +25383,7 @@ async function pruneOldBackupsInDrive(driveToken, folderId, maxRetentionFiles) {
   return { deletedCount: deletedNames.length, deletedNames };
 }
 function buildCyberPanelCronScript(payload, folderName) {
-  const domains = payload.domains.length > 0 ? payload.domains : ["smkn1temon.sch.id"];
+  const domains = payload.domains;
   const domainLines = domains.map((d) => `  "${d.replace(/[^a-zA-Z0-9.-]/g, "")}"`).join("\n");
   const externalPathBlocks = domains.map((d) => ({ domain: d, customPath: sanitizeProjectPath(payload.domainPaths?.[d]) })).filter(({ domain, customPath }) => customPath && !customPath.startsWith(`/home/${domain}/`) && customPath !== `/home/${domain}`).map(({ domain, customPath }) => {
     const excludeFlags = payload.excludeHeavyDeps ? '--exclude="vendor" --exclude="node_modules" --exclude=".git"' : "";
@@ -24355,7 +25456,7 @@ async function executeBackupPipeline(options) {
   if (localCli && payload.domains.length > 0) {
     emitLog("OK", `CyberPanel CLI lokal terdeteksi (${localCli}). Menjalankan createBackup...`);
     for (const [index, domain] of payload.domains.entries()) {
-      if (!DOMAIN_REGEX.test(domain)) continue;
+      if (!DOMAIN_REGEX2.test(domain)) continue;
       emitProgress(
         15 + Math.floor(20 * index / payload.domains.length),
         `Menunggu perintah CyberPanel untuk ${domain} (${index + 1}/${payload.domains.length})`
@@ -24369,7 +25470,7 @@ async function executeBackupPipeline(options) {
         const foundPath = findNewestLocalCyberPanelArchive(domain);
         if (foundPath) {
           nativeArchives.push({ domain, filePath: foundPath });
-          emitLog("OK", `Arsip native CyberPanel siap: ${import_node_path2.default.basename(foundPath)}`);
+          emitLog("OK", `Arsip native CyberPanel siap: ${import_node_path6.default.basename(foundPath)}`);
         } else {
           emitLog("WARN", `Backup selesai untuk ${domain}, file .tar.gz berada di direktori root/terlindungi.`);
         }
@@ -24421,7 +25522,7 @@ async function executeBackupPipeline(options) {
   ].filter(Boolean);
   emitLog("INFO", `Cakupan komponen: ${scopeList.length > 0 ? scopeList.join(", ") : "manifest_only"}`);
   const resolvedDomainPaths = {};
-  const targetDomains = payload.domains.length > 0 ? payload.domains : ["smkn1temon.sch.id"];
+  const targetDomains = payload.domains;
   for (const domain of targetDomains) {
     const inspected = inspectDomainVhost(domain);
     const configured = sanitizeProjectPath(payload.domainPaths?.[domain]);
@@ -24451,7 +25552,7 @@ async function executeBackupPipeline(options) {
     name: "cyberpanel-manifest.json",
     content: Buffer.from(JSON.stringify(manifest, null, 2), "utf8")
   });
-  import_node_fs2.default.mkdirSync(LOCAL_BACKUPS_DIR, { recursive: true });
+  import_node_fs4.default.mkdirSync(LOCAL_BACKUPS_DIR, { recursive: true });
   for (const [index, domain] of targetDomains.entries()) {
     emitProgress(
       35 + Math.floor(20 * index / targetDomains.length),
@@ -24477,11 +25578,11 @@ virtualHost ${domain} {
       name: `vhosts/${domain}/vhost.conf`,
       content: Buffer.from(vhostConf, "utf8")
     });
-    if (payload.includeFiles && isExternalPath && import_node_fs2.default.existsSync(projectPath)) {
+    if (payload.includeFiles && isExternalPath && import_node_fs4.default.existsSync(projectPath)) {
       try {
         const customArchiveName = `custom-${domain}-${stamp}.tar.gz`;
-        const customArchivePath = import_node_path2.default.resolve(LOCAL_BACKUPS_DIR, customArchiveName);
-        if (customArchivePath.startsWith(LOCAL_BACKUPS_DIR + import_node_path2.default.sep)) {
+        const customArchivePath = import_node_path6.default.resolve(LOCAL_BACKUPS_DIR, customArchiveName);
+        if (customArchivePath.startsWith(LOCAL_BACKUPS_DIR + import_node_path6.default.sep)) {
           const tarArgs = [];
           if (payload.excludeHeavyDeps) {
             tarArgs.push("--exclude=vendor", "--exclude=node_modules", "--exclude=.git");
@@ -24490,8 +25591,8 @@ virtualHost ${domain} {
             "-czf",
             customArchivePath,
             "-C",
-            import_node_path2.default.dirname(projectPath),
-            import_node_path2.default.basename(projectPath)
+            import_node_path6.default.dirname(projectPath),
+            import_node_path6.default.basename(projectPath)
           );
           emitLog("INFO", `Mengarsipkan direktori proyek kustom di luar /home/${domain}: ${projectPath}...`);
           await execFileAsync("tar", tarArgs, { timeout: 18e4 });
@@ -24506,7 +25607,7 @@ virtualHost ${domain} {
       }
     }
     if (payload.includeDatabases) {
-      const envDb = parseProjectEnvDatabase(projectPath);
+      const envDb = parseProjectDatabaseConfig(projectPath);
       let dumpedSql = false;
       if (envDb) {
         try {
@@ -24559,10 +25660,10 @@ CREATE DATABASE IF NOT EXISTS \`${domain.replace(/[^a-zA-Z0-9]/g, "_")}\`;
     "OK",
     `Arsip ${archiveName} dikompresi (${tarBuffer.length} B -> ${gzBuffer.length} B) \xB7 SHA-256: ${sha256.slice(0, 16)}...`
   );
-  import_node_fs2.default.mkdirSync(LOCAL_BACKUPS_DIR, { recursive: true });
-  const localArchivePath = import_node_path2.default.resolve(LOCAL_BACKUPS_DIR, archiveName);
-  if (localArchivePath.startsWith(LOCAL_BACKUPS_DIR + import_node_path2.default.sep)) {
-    import_node_fs2.default.writeFileSync(localArchivePath, gzBuffer);
+  import_node_fs4.default.mkdirSync(LOCAL_BACKUPS_DIR, { recursive: true });
+  const localArchivePath = import_node_path6.default.resolve(LOCAL_BACKUPS_DIR, archiveName);
+  if (localArchivePath.startsWith(LOCAL_BACKUPS_DIR + import_node_path6.default.sep)) {
+    import_node_fs4.default.writeFileSync(localArchivePath, gzBuffer);
   }
   if (driveToken) {
     emitProgress(70, "Menyiapkan folder tujuan di Google Drive");
@@ -24592,10 +25693,10 @@ CREATE DATABASE IF NOT EXISTS \`${domain.replace(/[^a-zA-Z0-9]/g, "_")}\`;
         `Memproses unggahan arsip ${item.domain} (${index + 1}/${nativeArchives.length})`
       );
       try {
-        const stat = import_node_fs2.default.statSync(item.filePath);
+        const stat = import_node_fs4.default.statSync(item.filePath);
         if (stat.size <= 45 * 1024 * 1024) {
-          const rawArchive = import_node_fs2.default.readFileSync(item.filePath);
-          const nativeName = import_node_path2.default.basename(item.filePath);
+          const rawArchive = import_node_fs4.default.readFileSync(item.filePath);
+          const nativeName = import_node_path6.default.basename(item.filePath);
           emitLog("INFO", `Mengunggah arsip native ${nativeName} (${stat.size} bytes) ke Google Drive...`);
           const nativeUploaded = await uploadArchiveToGoogleDrive(
             driveToken,
@@ -24609,7 +25710,7 @@ CREATE DATABASE IF NOT EXISTS \`${domain.replace(/[^a-zA-Z0-9]/g, "_")}\`;
         } else {
           emitLog(
             "WARN",
-            `Arsip native ${import_node_path2.default.basename(item.filePath)} berukuran ${stat.size} bytes; gunakan rclone untuk upload file >45 MB.`
+            `Arsip native ${import_node_path6.default.basename(item.filePath)} berukuran ${stat.size} bytes; gunakan rclone untuk upload file >45 MB.`
           );
         }
       } catch (upErr) {
@@ -24685,11 +25786,11 @@ CREATE DATABASE IF NOT EXISTS \`${domain.replace(/[^a-zA-Z0-9]/g, "_")}\`;
         `Mengunggah arsip ${item.domain} melalui rclone (${index + 1}/${nativeArchives.length})`
       );
       await execFileAsync(rcloneBin, ["copy", item.filePath, remoteTarget], { timeout: 3e5 });
-      emitLog("OK", `Arsip native ${import_node_path2.default.basename(item.filePath)} disinkronkan via rclone.`);
+      emitLog("OK", `Arsip native ${import_node_path6.default.basename(item.filePath)} disinkronkan via rclone.`);
     }
     for (const item of nativeArchives) {
       cleanupUploadedLocalArchive(item.filePath, "Arsip lokal", emitLog);
-      if (import_node_path2.default.basename(item.filePath).startsWith(`backup-${item.domain}-`)) {
+      if (import_node_path6.default.basename(item.filePath).startsWith(`backup-${item.domain}-`)) {
         cleanupUploadedCyberPanelArchives(item.domain, emitLog);
       }
     }
@@ -24897,514 +25998,54 @@ function startBackendSchedulerLoop() {
   }, 3e4);
 }
 async function startServer() {
-  const app = (0, import_express.default)();
-  app.use(import_express.default.json({ limit: "1mb" }));
-  app.get("/api/health", async (_req, res) => {
-    const rcloneReady = await isRcloneRemoteReady();
-    res.json({
-      ok: true,
-      mode: "standalone",
-      service: "cybervault-backup-api",
-      isCyberPanelHost: Boolean(findCyberPanelCliBinary() || import_node_fs2.default.existsSync("/usr/local/lsws/conf/vhosts")),
-      rcloneConfigured: rcloneReady,
-      timestamp: (/* @__PURE__ */ new Date()).toISOString()
-    });
-  });
-  app.get("/api/auth/status", async (_req, res) => {
-    const store = loadStore();
-    const envAdmin = getEnvAdminCredentials();
-    const rcloneReady = await isRcloneRemoteReady();
-    res.json({
-      needsFirstRunSetup: !envAdmin && !store.adminCredential,
-      envAdminConfigured: Boolean(envAdmin),
-      googleClientId: getGoogleClientId(),
-      allowedEmailsConfigured: Boolean((process.env.ALLOWED_GOOGLE_EMAILS || "").trim()),
-      isCyberPanelHost: Boolean(findCyberPanelCliBinary() || import_node_fs2.default.existsSync("/usr/local/lsws/conf/vhosts")),
-      rcloneConfigured: rcloneReady
-    });
-  });
-  app.post("/api/auth/bootstrap", (req, res) => {
-    const envAdmin = getEnvAdminCredentials();
-    const store = loadStore();
-    if (envAdmin || store.adminCredential) {
-      res.status(409).json({
-        error: "Akun admin lokal sudah dikonfigurasi. Silakan masuk menggunakan Login Lokal."
-      });
-      return;
-    }
-    const body = req.body || {};
-    const username = String(body.username || "").trim();
-    const password = String(body.password || "");
-    if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) {
-      res.status(400).json({ error: "Username harus 3\u201332 karakter (huruf, angka, titik, atau underscore)." });
-      return;
-    }
-    if (password.length < 8 || password.length > 128) {
-      res.status(400).json({ error: "Password minimal 8 karakter." });
-      return;
-    }
-    store.adminCredential = {
-      username,
-      passwordHash: hashPassword(password),
-      claimedAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    saveStore(store);
-    const token = signSessionToken({
-      sub: `local:${username}`,
-      authMethod: "local",
-      displayName: username
-    });
-    res.json({
-      token,
-      user: {
-        id: `local:${username}`,
-        username,
-        displayName: username,
-        authMethod: "local"
-      }
-    });
-  });
-  app.post("/api/auth/login", (req, res) => {
-    const body = req.body || {};
-    const username = String(body.username || "").trim();
-    const password = String(body.password || "");
-    if (!username || !password) {
-      res.status(400).json({ error: "Username dan password wajib diisi." });
-      return;
-    }
-    const envAdmin = getEnvAdminCredentials();
-    const store = loadStore();
-    if (envAdmin) {
-      const userOk = timingSafeTextEqual(username, envAdmin.username);
-      const passOk = timingSafeTextEqual(password, envAdmin.password);
-      if (!userOk || !passOk) {
-        res.status(401).json({ error: "Username atau password salah." });
-        return;
-      }
-    } else if (store.adminCredential) {
-      const userOk = timingSafeTextEqual(username, store.adminCredential.username);
-      const passOk = verifyPassword(password, store.adminCredential.passwordHash);
-      if (!userOk || !passOk) {
-        res.status(401).json({ error: "Username atau password salah." });
-        return;
-      }
-    } else {
-      res.status(409).json({ error: "Akun admin pertama belum dibuat." });
-      return;
-    }
-    const token = signSessionToken({
-      sub: `local:${username}`,
-      authMethod: "local",
-      displayName: username
-    });
-    res.json({
-      token,
-      user: {
-        id: `local:${username}`,
-        username,
-        displayName: username,
-        authMethod: "local"
-      }
-    });
-  });
-  app.post("/api/auth/google", async (req, res) => {
-    const body = req.body || {};
-    const accessToken = String(body.accessToken || "").trim();
-    if (!accessToken) {
-      res.status(400).json({ error: "Token Google tidak tersedia." });
-      return;
-    }
-    try {
-      const infoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-        headers: { Authorization: `Bearer ${accessToken}` }
-      });
-      if (!infoRes.ok) {
-        res.status(401).json({ error: "Token Google tidak valid atau kedaluwarsa." });
-        return;
-      }
-      const info = await infoRes.json();
-      if (!info.email || !info.email_verified) {
-        res.status(401).json({ error: "Akun Google belum memiliki email terverifikasi." });
-        return;
-      }
-      const allowRaw = (process.env.ALLOWED_GOOGLE_EMAILS || "").trim();
-      if (allowRaw) {
-        const allowed = allowRaw.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
-        if (allowed.length > 0 && !allowed.includes(info.email.toLowerCase())) {
-          res.status(403).json({
-            error: `Akun ${info.email} tidak terdaftar dalam daftar operator yang diizinkan.`
-          });
-          return;
-        }
-      }
-      const token = signSessionToken({
-        sub: `google:${info.sub || info.email}`,
-        authMethod: "google",
-        displayName: info.name || info.email,
-        email: info.email
-      });
-      res.json({
-        token,
-        user: {
-          id: `google:${info.sub || info.email}`,
-          email: info.email,
-          displayName: info.name || info.email,
-          authMethod: "google"
-        }
-      });
-    } catch {
-      res.status(500).json({ error: "Gagal memverifikasi sesi Google." });
-    }
-  });
-  app.get("/api/auth/me", requireAuth, (req, res) => {
-    res.json({ user: req.sessionUser });
-  });
-  app.get("/api/server-info", requireAuth, (_req, res) => {
-    try {
-      let model = null;
-      if (process.platform === "linux") {
-        try {
-          model = import_node_fs2.default.readFileSync("/sys/devices/virtual/dmi/id/product_name", "utf8").trim() || null;
-        } catch {
-        }
-      }
-      const diskPath = import_node_fs2.default.existsSync(LOCAL_BACKUPS_DIR) ? LOCAL_BACKUPS_DIR : import_node_fs2.default.existsSync(import_node_path2.default.dirname(LOCAL_BACKUPS_DIR)) ? import_node_path2.default.dirname(LOCAL_BACKUPS_DIR) : process.cwd();
-      let disk = null;
-      try {
-        const stats = import_node_fs2.default.statfsSync(diskPath);
-        disk = {
-          path: diskPath,
-          total: stats.blocks * stats.bsize,
-          used: (stats.blocks - stats.bfree) * stats.bsize,
-          available: stats.bavail * stats.bsize
-        };
-      } catch (error) {
-        console.error("Gagal membaca kapasitas disk backup:", error);
-      }
-      const cpus = import_node_os.default.cpus();
-      const addresses = Object.entries(import_node_os.default.networkInterfaces()).flatMap(
-        ([name, interfaces]) => (interfaces || []).filter((address) => !address.internal).map((address) => ({ interface: name, family: address.family, address: address.address }))
-      );
-      res.json({
-        hostname: import_node_os.default.hostname(),
-        model,
-        cpuModel: cpus[0]?.model || null,
-        logicalCores: cpus.length,
-        memoryTotal: import_node_os.default.totalmem(),
-        memoryFree: import_node_os.default.freemem(),
-        uptime: import_node_os.default.uptime(),
-        disk,
-        addresses
-      });
-    } catch (error) {
-      console.error("Gagal membaca informasi server:", error);
-      res.status(500).json({ error: "Gagal membaca informasi server." });
-    }
-  });
-  app.get("/api/state", requireAuth, async (_req, res) => {
-    const store = loadStore();
-    const rcloneReady = await isRcloneRemoteReady();
-    res.json({
-      config: store.config,
-      schedule: store.schedule,
-      runs: store.runs.map(({ logs: _logs, ...run }) => run),
-      hostInfo: {
-        isCyberPanelHost: Boolean(findCyberPanelCliBinary() || import_node_fs2.default.existsSync("/usr/local/lsws/conf/vhosts")),
-        rcloneConfigured: rcloneReady,
-        rcloneRemote: getRcloneRemoteName()
-      }
-    });
-  });
-  app.get("/api/backup/status", requireAuth, (_req, res) => {
-    const store = loadStore();
-    res.setHeader("Cache-Control", "no-store");
-    res.json({
-      run: store.runs[0] || null,
-      runs: store.runs.map(({ logs: _logs, ...run }) => run)
-    });
-  });
-  app.delete("/api/backup/logs", requireAuth, (_req, res) => {
-    const store = loadStore();
-    const run = store.runs[0];
-    if (run?.status === "running") {
-      res.status(409).json({ error: "Log tidak dapat dibersihkan saat backup sedang berjalan." });
-      return;
-    }
-    if (run) {
-      run.logs = [];
-      saveStore(store);
-    }
-    res.status(204).end();
-  });
-  app.put("/api/config", requireAuth, (req, res) => {
-    const body = req.body || {};
-    const store = loadStore();
-    const domains = Array.isArray(body.domains) ? body.domains.map((d) => String(d).trim()).filter((d) => DOMAIN_REGEX.test(d)).slice(0, 100) : store.config.domains;
-    const domainPaths = sanitizeDomainPathsMap(
-      body.domainPaths,
-      domains,
-      store.config.domainPaths || {}
-    );
-    const updated = {
-      id: store.config.id,
-      serverName: String(body.serverName ?? store.config.serverName).trim().slice(0, 100) || "CyberPanel Server",
-      cyberpanelUrl: String(body.cyberpanelUrl ?? store.config.cyberpanelUrl).trim().slice(0, 256),
-      cyberpanelUsername: String(body.cyberpanelUsername ?? store.config.cyberpanelUsername).trim().slice(0, 64) || "admin",
-      backupMode: body.backupMode === "api_and_drive" ? "api_and_drive" : "snapshot_and_drive",
-      domains,
-      domainPaths,
-      includeFiles: Boolean(body.includeFiles ?? store.config.includeFiles),
-      includeDatabases: Boolean(body.includeDatabases ?? store.config.includeDatabases),
-      includeEmails: Boolean(body.includeEmails ?? store.config.includeEmails),
-      includeSslDns: Boolean(body.includeSslDns ?? store.config.includeSslDns),
-      excludeHeavyDeps: Boolean(body.excludeHeavyDeps ?? store.config.excludeHeavyDeps ?? true),
-      driveFolderName: String(body.driveFolderName ?? store.config.driveFolderName).trim().slice(0, 100) || "CyberPanel-Backups",
-      driveFolderId: String(body.driveFolderId ?? store.config.driveFolderId).trim().slice(0, 128),
-      compressionFormat: body.compressionFormat === "tar.zst" ? "tar.zst" : "tar.gz",
-      retentionCount: Math.min(365, Math.max(1, Number(body.retentionCount ?? store.config.retentionCount) || 14)),
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    store.config = updated;
-    saveStore(store);
-    res.json({ config: updated });
-  });
-  app.put("/api/schedule", requireAuth, (req, res) => {
-    const body = req.body || {};
-    const store = loadStore();
-    const validFreqs = ["daily", "weekly", "monthly", "interval_6h", "interval_12h"];
-    const validTzs = ["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura", "UTC"];
-    const timeOfDay = String(body.timeOfDay ?? store.schedule.timeOfDay);
-    if (!TIME_REGEX.test(timeOfDay)) {
-      res.status(400).json({ error: "Format jam eksekusi harus HH:MM (00:00\u201323:59)." });
-      return;
-    }
-    const updated = {
-      id: store.schedule.id,
-      enabled: Boolean(body.enabled ?? store.schedule.enabled),
-      frequency: validFreqs.includes(String(body.frequency)) ? body.frequency : store.schedule.frequency,
-      timeOfDay,
-      dayOfWeek: Math.min(6, Math.max(0, Number(body.dayOfWeek ?? store.schedule.dayOfWeek) || 0)),
-      dayOfMonth: Math.min(28, Math.max(1, Number(body.dayOfMonth ?? store.schedule.dayOfMonth) || 1)),
-      timezone: validTzs.includes(String(body.timezone)) ? body.timezone : store.schedule.timezone,
-      autoPruneDrive: Boolean(body.autoPruneDrive ?? store.schedule.autoPruneDrive),
-      maxRetentionFiles: Math.min(
-        100,
-        Math.max(1, Number(body.maxRetentionFiles ?? store.schedule.maxRetentionFiles) || 14)
-      ),
-      notifyEmail: String(body.notifyEmail ?? store.schedule.notifyEmail).trim().slice(0, 128),
-      lastTriggeredAt: store.schedule.lastTriggeredAt,
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    store.schedule = updated;
-    saveStore(store);
-    res.json({ schedule: updated });
-  });
-  app.post("/api/cyberpanel/websites", requireAuth, async (_req, res) => {
-    try {
-      const discovery = await discoverLocalCyberPanelWebsites();
-      res.json(discovery);
-    } catch (err) {
-      res.status(400).json({
-        error: err instanceof Error ? err.message : "Gagal mengambil daftar website CyberPanel."
-      });
-    }
-  });
-  app.post("/api/cyberpanel/probe", requireAuth, async (req, res) => {
-    try {
-      const { cyberpanelUrl } = req.body;
-      const parsed = validateCyberPanelUrl(cyberpanelUrl || "");
-      const started = Date.now();
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5e3);
-      try {
-        const probeRes = await fetch(parsed.origin, {
-          method: "GET",
-          signal: controller.signal,
-          redirect: "manual"
-        });
-        clearTimeout(timer);
-        const latencyMs = Date.now() - started;
-        res.json({
-          reachable: true,
-          statusCode: probeRes.status,
-          latencyMs,
-          serverHeader: probeRes.headers.get("server") || "CyberPanel / OpenLiteSpeed",
-          message: `Endpoint merespons HTTP ${probeRes.status} dalam ${latencyMs} ms.`
-        });
-      } catch (fetchErr) {
-        clearTimeout(timer);
-        const errMsg = fetchErr instanceof Error ? fetchErr.message : "Timeout / Connection Refused";
-        res.json({
-          reachable: false,
-          statusCode: 0,
-          latencyMs: Date.now() - started,
-          serverHeader: "",
-          message: `Host tidak terjangkau dari runner eksternal (${errMsg}). Mode lokal/Snapshot tetap siap digunakan.`
-        });
-      }
-    } catch (err) {
-      res.status(400).json({
-        error: err instanceof Error ? err.message : "Gagal memeriksa endpoint CyberPanel."
-      });
-    }
-  });
-  app.get("/api/rclone/files", requireAuth, async (req, res) => {
-    const rcloneBin = findRcloneBinary();
-    if (!rcloneBin || !await isRcloneRemoteReady()) {
-      res.status(404).json({ error: "rclone belum terkonfigurasi di server ini." });
-      return;
-    }
-    const store = loadStore();
-    const folderName = String(req.query.folder || store.config.driveFolderName || "CyberPanel-Backups").replace(/[^a-zA-Z0-9_ -]/g, "").trim() || "CyberPanel-Backups";
-    const remotePath = `${getRcloneRemoteName()}:${folderName}`;
-    try {
-      const { stdout } = await execFileAsync(rcloneBin, ["lsjson", remotePath, "--files-only"], {
-        timeout: 15e3,
-        maxBuffer: 4 * 1024 * 1024
-      });
-      const items = JSON.parse(stdout || "[]");
-      const files = items.map((item) => ({
-        id: item.ID || item.Name,
-        name: item.Name,
-        mimeType: item.MimeType || "application/gzip",
-        size: Number(item.Size || 0),
-        createdTime: item.ModTime,
-        modifiedTime: item.ModTime,
-        description: `Folder ${folderName} (via rclone)`
-      }));
-      res.json({ files });
-    } catch (err) {
-      res.status(500).json({
-        error: err instanceof Error ? err.message : "Gagal membaca file dari rclone."
-      });
-    }
-  });
-  app.delete("/api/rclone/files", requireAuth, async (req, res) => {
-    const rcloneBin = findRcloneBinary();
-    if (!rcloneBin || !await isRcloneRemoteReady()) {
-      res.status(404).json({ error: "rclone belum terkonfigurasi di server ini." });
-      return;
-    }
-    const body = req.body || {};
-    const fileName = import_node_path2.default.basename(String(body.fileName || "").trim());
-    if (!fileName || fileName === "." || fileName === ".." || fileName.includes("/")) {
-      res.status(400).json({ error: "Nama file tidak valid." });
-      return;
-    }
-    const store = loadStore();
-    const folderName = String(body.folderName || store.config.driveFolderName || "CyberPanel-Backups").replace(/[^a-zA-Z0-9_ -]/g, "").trim() || "CyberPanel-Backups";
-    const targetFile = `${getRcloneRemoteName()}:${folderName}/${fileName}`;
-    try {
-      await execFileAsync(rcloneBin, ["deletefile", targetFile], { timeout: 15e3 });
-      res.json({ ok: true, deleted: fileName });
-    } catch (err) {
-      res.status(500).json({
-        error: err instanceof Error ? err.message : "Gagal menghapus file melalui rclone."
-      });
-    }
-  });
-  app.post("/api/backup/run", requireAuth, async (req, res) => {
-    if (isBackgroundJobRunning) {
-      res.status(409).json({ error: "Backup lain sedang berjalan. Tunggu hingga selesai." });
-      return;
-    }
-    const driveToken = String(req.headers["x-drive-token"] || "").trim() || void 0;
-    const store = loadStore();
-    const body = req.body || {};
-    const domains = Array.isArray(body.domains) ? body.domains.map((d) => String(d).trim()).filter((d) => DOMAIN_REGEX.test(d)).slice(0, 100) : store.config.domains;
-    const payload = {
-      serverName: String(body.serverName || store.config.serverName).slice(0, 100),
-      cyberpanelUrl: String(body.cyberpanelUrl ?? store.config.cyberpanelUrl).slice(0, 256),
-      cyberpanelUsername: String(body.cyberpanelUsername || store.config.cyberpanelUsername).slice(0, 64),
-      backupMode: body.backupMode === "api_and_drive" ? "api_and_drive" : store.config.backupMode,
-      domains,
-      domainPaths: sanitizeDomainPathsMap(body.domainPaths, domains, store.config.domainPaths || {}),
-      includeFiles: Boolean(body.includeFiles ?? store.config.includeFiles),
-      includeDatabases: Boolean(body.includeDatabases ?? store.config.includeDatabases),
-      includeEmails: Boolean(body.includeEmails ?? store.config.includeEmails),
-      includeSslDns: Boolean(body.includeSslDns ?? store.config.includeSslDns),
-      excludeHeavyDeps: Boolean(body.excludeHeavyDeps ?? store.config.excludeHeavyDeps ?? true),
-      driveFolderName: String(body.driveFolderName || store.config.driveFolderName).trim().slice(0, 100) || "CyberPanel-Backups",
-      driveFolderId: String(body.driveFolderId ?? store.config.driveFolderId).trim().slice(0, 128),
-      compressionFormat: body.compressionFormat === "tar.zst" ? "tar.zst" : "tar.gz",
-      triggerType: body.triggerType === "scheduled" ? "scheduled" : "manual",
-      autoPruneDrive: Boolean(body.autoPruneDrive ?? store.schedule.autoPruneDrive),
-      maxRetentionFiles: Math.min(
-        100,
-        Math.max(1, Number(body.maxRetentionFiles ?? store.schedule.maxRetentionFiles) || 14)
-      )
-    };
-    isBackgroundJobRunning = true;
-    let runId = null;
-    let startedAt = Date.now();
-    const operatorLabel = req.sessionUser?.email || req.sessionUser?.displayName || "Operator";
-    try {
-      const run = startBackupRecord(payload);
-      runId = run.id;
-      startedAt = Date.parse(run.createdAt);
-      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-      res.setHeader("Cache-Control", "no-cache, no-transform");
-      res.setHeader("Connection", "keep-alive");
-      res.flushHeaders?.();
-      const result = await executeBackupPipeline({
-        payload,
-        operatorLabel,
-        driveToken,
-        onProgress: (progress, stage) => {
-          recordBackupProgress(run.id, progress, stage);
-          sendSse(res, "progress", { progress, stage });
-        },
-        onLog: (level, message) => {
-          const entry = recordBackupLog(run.id, level, message);
-          sendSse(res, "log", entry);
-        }
-      });
-      const freshStore = loadStore();
-      if (result.driveFolderId && result.driveFolderId !== freshStore.config.driveFolderId) {
-        freshStore.config.driveFolderId = result.driveFolderId;
-        freshStore.config.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-      }
-      const runRecord = freshStore.runs.find((item) => item.id === run.id);
-      if (!runRecord) throw new Error("Catatan backup tidak ditemukan.");
-      Object.assign(runRecord, {
-        status: "completed",
-        progress: 100,
-        archiveName: result.archiveName,
-        archiveSizeBytes: result.archiveSizeBytes,
-        driveFileId: result.driveFileId,
-        summaryMessage: result.storageTarget === "google_drive_oauth" ? `${payload.domains.length} website terunggah ke Drive (${result.driveFolderName})` : result.storageTarget === "rclone" ? `${payload.domains.length} website tersinkron via rclone (${result.driveFolderName})` : `${payload.domains.length} website tersimpan di snapshot lokal server`,
-        durationMs: result.durationMs,
-        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-      });
-      saveStore(freshStore);
-      sendSse(res, "complete", {
-        ...result,
-        runRecord
-      });
-      res.end();
-    } catch (err) {
-      const errorMsg = err instanceof Error ? err.message : "Terjadi kesalahan saat memproses backup.";
-      console.error("Backup manual gagal:", err);
-      if (runId) {
-        const entry = recordBackupLog(runId, "ERROR", errorMsg);
-        updateBackupRecord(runId, (run) => {
-          run.status = "failed";
-          run.stage = "Eksekusi backup gagal";
-          run.summaryMessage = errorMsg.slice(0, 290);
-          run.durationMs = Date.now() - startedAt;
-        });
-        sendSse(res, "log", entry);
-      }
-      if (!res.headersSent) {
-        res.status(500).json({ error: errorMsg });
-        return;
-      }
-      sendSse(res, "error", { message: errorMsg });
-      res.end();
-    } finally {
-      isBackgroundJobRunning = false;
-    }
-  });
+  const app = (0, import_express7.default)();
+  app.use(import_express7.default.json({ limit: "1mb" }));
+  const isCyberPanelHost = () => Boolean(findCyberPanelCliBinary() || import_node_fs4.default.existsSync("/usr/local/lsws/conf/vhosts"));
+  app.use(createAuthRouter({
+    requireAuth,
+    getEnvAdminCredentials,
+    getGoogleClientId,
+    signSessionToken,
+    timingSafeTextEqual,
+    isCyberPanelHost,
+    isRcloneRemoteReady
+  }));
+  app.use(createSystemRouter({
+    requireAuth,
+    isRcloneRemoteReady,
+    getRcloneRemoteName,
+    isCyberPanelHost
+  }));
+  app.use(createStorageUsageRouter({
+    requireAuth,
+    getTargets: getStorageTargets,
+    getDatabaseUsage: getProjectDatabaseUsage
+  }));
+  app.use(createConfigRouter({ requireAuth, sanitizeDomainPathsMap, DOMAIN_REGEX: DOMAIN_REGEX2, TIME_REGEX }));
+  app.use(createIntegrationsRouter({
+    requireAuth,
+    discoverLocalCyberPanelWebsites,
+    validateCyberPanelUrl,
+    findRcloneBinary,
+    isRcloneRemoteReady,
+    getRcloneRemoteName,
+    execFileAsync
+  }));
+  app.use(createBackupRouter({
+    requireAuth,
+    isBackgroundJobRunning: () => isBackgroundJobRunning,
+    setBackgroundJobRunning: (value) => {
+      isBackgroundJobRunning = value;
+    },
+    sanitizeDomainPathsMap,
+    DOMAIN_REGEX: DOMAIN_REGEX2,
+    startBackupRecord,
+    recordBackupProgress,
+    recordBackupLog,
+    updateBackupRecord,
+    executeBackupPipeline,
+    sendSse
+  }));
   if (!IS_PRODUCTION) {
     const viteModule = await import("vite");
     const vite = await viteModule.createServer({
@@ -25413,11 +26054,11 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = import_node_path2.default.resolve(process.cwd(), "dist");
-    app.use(import_express.default.static(distDir));
+    const distDir = import_node_path6.default.resolve(process.cwd(), "dist");
+    app.use(import_express7.default.static(distDir));
     app.use((_req, res, next) => {
-      const indexFile = import_node_path2.default.join(distDir, "index.html");
-      if (import_node_fs2.default.existsSync(indexFile)) {
+      const indexFile = import_node_path6.default.join(distDir, "index.html");
+      if (import_node_fs4.default.existsSync(indexFile)) {
         res.sendFile(indexFile);
       } else {
         next();
