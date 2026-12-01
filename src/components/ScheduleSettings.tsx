@@ -256,6 +256,9 @@ export function ScheduleSettings({ schedule, onSaveSchedule }: ScheduleSettingsP
                 onChange={(e) => setNotifyEmail(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm bg-slate-50/70 dark:bg-slate-800/70 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-[#1d63ed] focus:ring-2 focus:ring-blue-500/15"
               />
+              <p className="mt-1.5 text-[11px] text-amber-700 dark:text-amber-300">
+                Notifikasi email sedang dalam pengembangan dan belum mengirim laporan.
+              </p>
             </div>
           </div>
 
