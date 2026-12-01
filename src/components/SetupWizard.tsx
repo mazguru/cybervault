@@ -157,7 +157,7 @@ export function SetupWizard({
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
                     {isCyberPanelHost
                       ? 'Server CyberPanel lokal terdeteksi. Klik tombol di bawah untuk mengambil seluruh domain dan path docRoot (termasuk Laravel kustom) secara otomatis.'
-                      : 'Saat dipasang di VPS CyberPanel (smkn1temon.sch.id), klik "Ambil dari CyberPanel" untuk mendeteksi domain otomatis, atau atur daftar domain dan path proyek Laravel secara manual.'}
+                      : 'Saat dipasang di VPS CyberPanel, klik "Ambil dari CyberPanel" untuk mendeteksi domain otomatis, atau atur daftar domain dan path proyek Laravel secara manual.'}
                   </p>
                 </div>
               </div>
@@ -369,7 +369,7 @@ export function SetupWizard({
                     4. Checklist Pemasangan Mandiri di VPS CyberPanel
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                    Anda dapat memasang hasil pre-build dari branch <span className="font-mono">production</span> langsung di VPS <span className="font-mono">smkn1temon.sch.id</span> (detail lengkap ada di <span className="font-mono">docs/PANDUAN_CYBERPANEL.md</span>):
+                    Anda dapat memasang hasil pre-build dari branch <span className="font-mono">production</span> langsung di VPS <span className="font-mono">/home/backup/app</span> (detail lengkap ada di <span className="font-mono">docs/PANDUAN_CYBERPANEL.md</span>):
                   </p>
                 </div>
               </div>
@@ -386,7 +386,7 @@ export function SetupWizard({
                   <strong>Reverse Proxy OpenLiteSpeed</strong>: Di CyberPanel &rarr; <em>Websites &rarr; Manage &rarr; vHost Conf</em>, pasang proxy ke <code className="font-mono">127.0.0.1:3000</code> + SSL Let&apos;s Encrypt.
                 </li>
                 <li>
-                  <strong>Opsi Google Drive OAuth (Opsional)</strong>: Jika ingin tombol <em>Sign in with Google Drive</em> aktif di domain sekolah, tambahkan <code className="font-mono">https://backup.smkn1temon.sch.id</code> di Google Cloud OAuth Client.
+                  <strong>Opsi Google Drive OAuth (Opsional)</strong>: Tambahkan URL produksi aplikasi Anda di Google Cloud OAuth Client.
                 </li>
                 <li>
                   <strong>Pasang <code className="font-mono">rclone</code> Remote <code className="font-mono">gdrive</code></strong>: Agar scheduler otomatis malam hari dapat mengunggah arsip penuh CyberPanel &amp; Laravel ke Google Drive tanpa browser terbuka.

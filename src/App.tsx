@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CalendarClock,
+  Database,
   FolderOpen,
+  Globe,
+  HardDrive,
   HelpCircle,
+  History,
   LayoutDashboard,
   Link2,
   LogOut,
   Menu,
   Moon,
-  Play,
   Server,
   Settings,
   Sun,
@@ -19,6 +22,7 @@ import { DriveFileManager } from './components/DriveFileManager';
 import { LoginPage } from './components/LoginPage';
 import { ScheduleSettings } from './components/ScheduleSettings';
 import { ServerConfigPanel } from './components/ServerConfigPanel';
+import { StorageUsageCard } from './components/StorageUsageCard';
 import { SetupWizard } from './components/SetupWizard';
 import {
   clearAllTokens,
@@ -36,6 +40,7 @@ import {
   getDriveStorageQuota,
   listBackupFiles,
 } from './lib/driveApi';
+import { getViewFromPath, VIEW_PATHS } from './lib/navigation';
 import type {
   ActiveView,
   AuthStatus,
@@ -60,14 +65,12 @@ const DEFAULT_AUTH_STATUS: AuthStatus = {
 
 const DEFAULT_CONFIG: BackupConfig = {
   id: 'default-config',
-  serverName: 'Server CyberPanel SMKN 1 Temon',
-  cyberpanelUrl: 'https://smkn1temon.sch.id:8090',
+  serverName: 'CyberPanel Server',
+  cyberpanelUrl: '',
   cyberpanelUsername: 'admin',
   backupMode: 'snapshot_and_drive',
-  domains: ['smkn1temon.sch.id'],
-  domainPaths: {
-    'smkn1temon.sch.id': '/home/smkn1temon.sch.id/public_html',
-  },
+  domains: [],
+  domainPaths: {},
   includeFiles: true,
   includeDatabases: true,
   includeEmails: true,
@@ -81,7 +84,7 @@ const DEFAULT_CONFIG: BackupConfig = {
 
 const DEFAULT_SCHEDULE: BackupSchedule = {
   id: 'default-schedule',
-  enabled: true,
+  enabled: false,
   frequency: 'daily',
   timeOfDay: '02:00',
   dayOfWeek: 0,
@@ -89,15 +92,19 @@ const DEFAULT_SCHEDULE: BackupSchedule = {
   timezone: 'Asia/Jakarta',
   autoPruneDrive: true,
   maxRetentionFiles: 14,
-  notifyEmail: 'datacenter2@smkn1temon.sch.id',
+  notifyEmail: '',
   lastTriggeredAt: '',
 };
 
 const NAV_ITEMS: Array<{ id: ActiveView; label: string; icon: typeof LayoutDashboard }> = [
   { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'schedule', label: 'Jadwal Otomatis', icon: CalendarClock },
-  { id: 'drive', label: 'File Google Drive', icon: FolderOpen },
-  { id: 'config', label: 'Konfigurasi Server', icon: Settings },
+  { id: 'backup', label: 'Backup', icon: Database },
+  { id: 'targets', label: 'Target Sync', icon: Globe },
+  { id: 'storage', label: 'Penyimpanan', icon: HardDrive },
+  { id: 'history', label: 'Riwayat', icon: History },
+  { id: 'schedule', label: 'Jadwal', icon: CalendarClock },
+  { id: 'drive', label: 'Google Drive', icon: FolderOpen },
+  { id: 'config', label: 'Pengaturan', icon: Settings },
 ];
 
 const SETUP_DONE_STORAGE_KEY = 'cybervault_setup_done_v2';
@@ -134,8 +141,36 @@ export default function App() {
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [driveToken, setDriveToken] = useState<string | null>(() => getDriveToken());
 
-  const [activeView, setActiveView] = useState<ActiveView>('overview');
+  const [activeView, setActiveView] = useState<ActiveView>(() => getViewFromPath(window.location.pathname));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigateToView = useCallback((view: ActiveView) => {
+    setActiveView(view);
+    setMobileMenuOpen(false);
+    const path = VIEW_PATHS[view];
+    if (window.location.pathname !== path) {
+      window.history.pushState({ view }, '', path);
+    }
+  }, []);
+
+  useEffect(() => {
+    const currentView = getViewFromPath(window.location.pathname);
+    const canonicalPath = VIEW_PATHS[currentView];
+    if (window.location.pathname !== canonicalPath) {
+      window.history.replaceState({ view: currentView }, '', canonicalPath);
+    }
+    setActiveView(currentView);
+
+    const handlePopState = () => {
+      const view = getViewFromPath(window.location.pathname);
+      setActiveView(view);
+      const path = VIEW_PATHS[view];
+      if (window.location.pathname !== path) {
+        window.history.replaceState({ view }, '', path);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const [config, setConfig] = useState<BackupConfig>(DEFAULT_CONFIG);
   const [schedule, setSchedule] = useState<BackupSchedule>(DEFAULT_SCHEDULE);
@@ -618,8 +653,6 @@ export default function App() {
 
       setIsStartingBackup(true);
       setBackupActionError(null);
-      setActiveView('overview');
-
       try {
         const headers: Record<string, string> = {
           'Content-Type': 'application/json',
@@ -951,78 +984,78 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f4f7fb] dark:bg-slate-950 flex transition-colors">
-      {/* Desktop Royal-Blue Gradient Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-gradient-to-b from-[#0b43b8] via-[#0a3aa0] to-[#062b7d] text-white shrink-0 shadow-lg shadow-blue-950/15">
+      <aside className="hidden lg:flex lg:w-60 lg:flex-col h-screen sticky top-0 z-40 bg-[#123b91] text-white shrink-0">
         <div className="px-5 py-5 flex items-center gap-3 border-b border-white/10">
-          <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
             <Server className="w-4 h-4 text-white" />
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-bold text-white tracking-tight truncate">
-              CyberVault SMKN 1
-            </div>
-            <div className="text-[11px] text-blue-200/80 font-mono truncate">
-              {config.domains.length} Domain · {schedule.enabled ? 'Auto 24/7' : 'Dijeda'}
-            </div>
+            <div className="text-sm font-bold tracking-tight truncate">CyberVault</div>
+            <div className="text-[11px] text-blue-200/80 truncate">Backup Console</div>
           </div>
         </div>
 
-        <nav className="flex-1 p-3.5 space-y-1">
-          {NAV_ITEMS.map((item) => {
+        <nav className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-1">
+          {NAV_ITEMS.map((item, index) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
             return (
-              <button
+              <div
                 key={item.id}
-                type="button"
-                onClick={() => setActiveView(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'bg-white text-[#0b43b8] font-semibold shadow-sm'
-                    : 'text-blue-100/85 hover:text-white hover:bg-white/10 font-medium'
-                }`}
+                className={index === 3 ? 'mt-4 border-t border-white/10 pt-4' : ''}
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToView(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-white text-blue-800 font-semibold shadow-sm'
+                      : 'text-blue-100 hover:bg-white/10 hover:text-white font-medium'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-blue-600 dark:text-blue-400' : ''}`} />
+                  <span>{item.label}</span>
+                </button>
+              </div>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-white/10 space-y-2.5">
+        <div className="shrink-0 p-3.5 border-t border-white/10 space-y-2">
           {!driveToken && Boolean(authStatus.googleClientId) && (
             <button
               type="button"
               onClick={() => void handleConnectGoogleDrive()}
-              className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-300/30 rounded-xl transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-white bg-emerald-500/20 hover:bg-emerald-500/30 rounded-lg transition-colors cursor-pointer"
             >
               <Link2 className="w-3.5 h-3.5 shrink-0" />
-              Hubungkan Google Drive
+              Hubungkan Drive
             </button>
           )}
           <button
             type="button"
             onClick={() => setShowSetupWizard(true)}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-blue-50 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-blue-100 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-            Panduan Setup Awal
+            Panduan Setup
           </button>
 
-          <div className="px-1.5 pt-1.5">
+          <div className="mt-2 p-3 rounded-xl bg-white/10 border border-white/10">
             <div className="text-xs font-semibold text-white truncate">{operatorDisplayName}</div>
             <div className="text-[11px] text-blue-200/80 truncate">
-              {user.authMethod === 'google' ? user.email : `Admin Lokal (${user.username})`}
+              {user.authMethod === 'google' ? user.email : `Admin Lokal · ${user.username}`}
             </div>
           </div>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-blue-100 hover:text-white hover:bg-white/10 border border-white/15 rounded-xl transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-blue-100 hover:bg-white/10 hover:text-white rounded-lg transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
-            Keluar Panel
+            Keluar
           </button>
         </div>
       </aside>
@@ -1034,13 +1067,13 @@ export default function App() {
             className="fixed inset-0 bg-slate-950/60"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-64 max-w-[80vw] bg-gradient-to-b from-[#0b43b8] via-[#0a3aa0] to-[#062b7d] text-white h-full flex flex-col z-10 shadow-xl">
+          <aside className="relative w-64 max-w-[80vw] bg-[#123b91] text-white h-full flex flex-col z-10 shadow-xl">
             <div className="px-5 py-4 flex items-center justify-between border-b border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center">
                   <Server className="w-4 h-4 text-white" />
                 </div>
-                <span className="text-sm font-bold text-white">CyberVault SMKN 1</span>
+                <span className="text-sm font-bold">CyberVault</span>
               </div>
               <button
                 type="button"
@@ -1051,7 +1084,7 @@ export default function App() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 p-3.5 space-y-1">
+            <nav className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-1">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeView === item.id;
@@ -1059,14 +1092,12 @@ export default function App() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => {
-                      setActiveView(item.id);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all ${
+                    onClick={() => navigateToView(item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
                       isActive
-                        ? 'bg-white text-[#0b43b8] font-semibold shadow-sm'
-                        : 'text-blue-100/85 hover:text-white hover:bg-white/10 font-medium'
+                        ? 'bg-white text-blue-800 font-semibold shadow-sm'
+                        : 'text-blue-100 hover:bg-white/10 hover:text-white font-medium'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -1075,7 +1106,7 @@ export default function App() {
                 );
               })}
             </nav>
-            <div className="p-4 border-t border-white/10 space-y-2.5">
+            <div className="shrink-0 p-4 border-t border-white/10 space-y-2.5">
               {!driveToken && Boolean(authStatus.googleClientId) && (
                 <button
                   type="button"
@@ -1083,7 +1114,7 @@ export default function App() {
                     setMobileMenuOpen(false);
                     void handleConnectGoogleDrive();
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-white bg-emerald-500/20 border border-emerald-300/30 rounded-xl"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-white bg-emerald-500/20 rounded-lg"
                 >
                   <Link2 className="w-3.5 h-3.5" />
                   Hubungkan Google Drive
@@ -1095,19 +1126,19 @@ export default function App() {
                   setMobileMenuOpen(false);
                   setShowSetupWizard(true);
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-blue-50 bg-white/10 border border-white/15 rounded-xl"
+                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-blue-100 hover:bg-white/10 hover:text-white rounded-lg"
               >
                 <HelpCircle className="w-3.5 h-3.5" />
-                Panduan Setup Awal
+                Panduan Setup
               </button>
-              <div className="text-xs text-blue-100/80 truncate">{operatorLabel}</div>
+              <div className="text-xs text-blue-200/80 truncate">{operatorLabel}</div>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-white bg-white/10 border border-white/15 rounded-xl"
+                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-blue-100 hover:bg-white/10 hover:text-white rounded-lg"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                Keluar Panel
+                Keluar
               </button>
             </div>
           </aside>
@@ -1152,21 +1183,9 @@ export default function App() {
               )}
             </button>
 
-            {activeView !== 'overview' && (
-              <button
-                type="button"
-                onClick={() => void runBackupJob('manual')}
-                disabled={!backupStatusReady || isStartingBackup || isBackingUp}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#1d63ed] to-[#0c45b6] hover:from-[#1755d1] hover:to-[#0a3a99] disabled:opacity-60 rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                {isBackingUp ? `Proses (${backupProgress}%)` : 'Backup Sekarang'}
-              </button>
-            )}
-
             <button
               type="button"
-              onClick={() => setActiveView('config')}
+              onClick={() => navigateToView('config')}
               aria-label="Konfigurasi Server"
               title="Konfigurasi Server"
               className="hidden sm:flex w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 items-center justify-center transition-colors cursor-pointer"
@@ -1195,9 +1214,9 @@ export default function App() {
         </header>
 
         <main className="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto">
-          {activeView === 'overview' && sessionToken && (
+          {(activeView === 'overview' || activeView === 'backup' || activeView === 'targets' || activeView === 'history') && sessionToken && (
             <BackupConsole
-              operatorName={operatorDisplayName}
+              page={activeView === 'overview' ? 'dashboard' : activeView}
               sessionToken={sessionToken}
               config={config}
               schedule={schedule}
@@ -1218,12 +1237,16 @@ export default function App() {
               onSyncWebsites={() => void handleSyncCyberPanelWebsites()}
               onStartBackup={() => void runBackupJob('manual')}
               onClearLogs={() => void handleClearBackupLogs()}
-              onNavigate={setActiveView}
+              onNavigate={navigateToView}
             />
           )}
 
           {activeView === 'schedule' && (
             <ScheduleSettings schedule={schedule} onSaveSchedule={handleSaveSchedule} />
+          )}
+
+          {activeView === 'storage' && sessionToken && (
+            <StorageUsageCard sessionToken={sessionToken} />
           )}
 
           {activeView === 'drive' && (
@@ -1250,9 +1273,6 @@ export default function App() {
             <ServerConfigPanel
               config={config}
               schedule={schedule}
-              isSyncingWebsites={isSyncingWebsites}
-              syncStatusMsg={syncStatusMsg}
-              onSyncWebsites={handleSyncCyberPanelWebsites}
               onSaveConfig={handleSaveConfig}
               onProbeEndpoint={handleProbeEndpoint}
               onVerifyDriveFolder={handleVerifyDriveFolder}
@@ -1278,7 +1298,7 @@ export default function App() {
         }}
         onVerifyDriveFolder={handleVerifyDriveFolder}
         onSaveFolderToConfig={handleSaveFolderFromWizard}
-        onNavigate={setActiveView}
+        onNavigate={navigateToView}
         onComplete={handleCompleteSetup}
       />
     </div>

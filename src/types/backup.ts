@@ -1,4 +1,4 @@
-export type ActiveView = 'overview' | 'schedule' | 'drive' | 'config';
+export type ActiveView = 'overview' | 'backup' | 'targets' | 'storage' | 'history' | 'schedule' | 'drive' | 'config';
 
 export type BackupFrequency = 'daily' | 'weekly' | 'monthly' | 'interval_6h' | 'interval_12h';
 
@@ -28,6 +28,12 @@ export interface HostInfo {
 }
 
 export interface ServerInfo {
+  application?: {
+    name: string;
+    environment: 'production' | 'development';
+    runtime: string;
+    uptime: number;
+  } | null;
   hostname: string;
   model: string | null;
   cpuModel: string | null;
@@ -37,6 +43,41 @@ export interface ServerInfo {
   uptime: number;
   disk: { path: string; total: number; used: number; available: number } | null;
   addresses: Array<{ interface: string; family: string; address: string }>;
+}
+
+export interface StorageUsageReport {
+  scannedAt: string;
+  auditMode: 'read-only';
+  websites: Array<{
+    domain: string;
+    path: string;
+    additionalPaths: string[];
+    websiteStatus: 'available' | 'not_found' | 'unavailable';
+    websiteBytes: number | null;
+    cacheBytes: number | null;
+    entriesScanned: number;
+    partial: boolean;
+    scanIssues: string[];
+    database: {
+      status: 'available' | 'not_detected' | 'unavailable';
+      database: string | null;
+      sizeBytes: number | null;
+      message?: string;
+    };
+    emailBytes: number | null;
+    emailStatus: 'available' | 'not_found' | 'unavailable';
+    emailMessage?: string;
+  }>;
+  serverPaths: Array<{
+    category: string;
+    path: string;
+    sizeBytes: number | null;
+    status: 'available' | 'not_found' | 'unavailable';
+    partial: boolean;
+    entriesScanned: number;
+    issues: string[];
+  }>;
+  recommendations: string[];
 }
 
 export interface BackupConfig {

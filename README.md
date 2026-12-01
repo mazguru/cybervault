@@ -1,4 +1,4 @@
-# CyberVault — Panel Konfigurasi Backup CyberPanel Mandiri (`smkn1temon.sch.id`)
+# CyberVault — Panel Konfigurasi Backup CyberPanel Mandiri
 
 CyberVault adalah aplikasi web full-stack **100% mandiri di VPS CyberPanel** (React + Vite + Express + Penyimpanan Permanen Server + Google Drive API / `rclone`) untuk mengelola backup server **CyberPanel** secara terpusat tanpa ketergantungan Firebase.
 
@@ -17,8 +17,9 @@ CyberVault adalah aplikasi web full-stack **100% mandiri di VPS CyberPanel** (Re
 
 ## Panduan Pengembangan & Pemasangan
 
+- **Dokumentasi API dan data**: [`docs/API_DAN_DATA.md`](docs/API_DAN_DATA.md)
 - **Pengembangan Lokal di Laragon (Windows)**: [`docs/PANDUAN_LARAGON.md`](docs/PANDUAN_LARAGON.md)
-- **Pemasangan di VPS CyberPanel (`smkn1temon.sch.id`)**: [`docs/PANDUAN_CYBERPANEL.md`](docs/PANDUAN_CYBERPANEL.md)
+- **Pemasangan di VPS CyberPanel**: [`docs/PANDUAN_CYBERPANEL.md`](docs/PANDUAN_CYBERPANEL.md)
 
 ## Menjalankan Secara Lokal (Development)
 

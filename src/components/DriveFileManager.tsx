@@ -129,14 +129,14 @@ export function DriveFileManager({
         </div>
         <div className="max-w-lg mx-auto space-y-2">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            Hubungkan Google Drive untuk Mengelola File Backup
+            Hubungkan penyimpanan
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Anda masuk menggunakan <strong>Login Lokal</strong>. Hubungkan akun Google Drive Anda (atau konfigurasikan{' '}
+            Hubungkan Google Drive atau konfigurasikan{' '}
             <code className="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
               rclone
             </code>{' '}
-            di VPS) untuk melihat daftar file backup, ukuran file, waktu upload, serta menghapus arsip langsung dari UI.
+            di server untuk mengelola arsip backup.
           </p>
         </div>
 

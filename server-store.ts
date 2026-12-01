@@ -70,6 +70,28 @@ export interface CyberVaultStoreData {
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'cybervault-db.json');
+const BACKUP_LOGS_FILE = path.join(DATA_DIR, 'backup-logs.json');
+
+type StoredBackupLogEntry = NonNullable<StoredBackupRun['logs']>[number];
+
+function writeJsonFile(filePath: string, data: unknown): void {
+  const tempPath = `${filePath}.tmp.${process.pid}`;
+  fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), { encoding: 'utf8', mode: 0o600 });
+  fs.renameSync(tempPath, filePath);
+}
+
+function loadBackupLogs(): Record<string, StoredBackupLogEntry[]> {
+  if (!fs.existsSync(BACKUP_LOGS_FILE)) {
+    writeJsonFile(BACKUP_LOGS_FILE, {});
+    return {};
+  }
+
+  const parsed = JSON.parse(fs.readFileSync(BACKUP_LOGS_FILE, 'utf8')) as unknown;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('File data/backup-logs.json harus berisi object.');
+  }
+  return parsed as Record<string, StoredBackupLogEntry[]>;
+}
 
 function createDefaultStoreData(): CyberVaultStoreData {
   const now = new Date().toISOString();
@@ -77,14 +99,12 @@ function createDefaultStoreData(): CyberVaultStoreData {
     adminCredential: null,
     config: {
       id: 'default-config',
-      serverName: 'Server CyberPanel SMKN 1 Temon',
-      cyberpanelUrl: 'https://smkn1temon.sch.id:8090',
+      serverName: 'CyberPanel Server',
+      cyberpanelUrl: '',
       cyberpanelUsername: 'admin',
       backupMode: 'snapshot_and_drive',
-      domains: ['smkn1temon.sch.id'],
-      domainPaths: {
-        'smkn1temon.sch.id': '/home/smkn1temon.sch.id/public_html',
-      },
+      domains: [],
+      domainPaths: {},
       includeFiles: true,
       includeDatabases: true,
       includeEmails: true,
@@ -98,7 +118,7 @@ function createDefaultStoreData(): CyberVaultStoreData {
     },
     schedule: {
       id: 'default-schedule',
-      enabled: true,
+      enabled: false,
       frequency: 'daily',
       timeOfDay: '02:00',
       dayOfWeek: 0,
@@ -106,7 +126,7 @@ function createDefaultStoreData(): CyberVaultStoreData {
       timezone: 'Asia/Jakarta',
       autoPruneDrive: true,
       maxRetentionFiles: 14,
-      notifyEmail: 'datacenter2@smkn1temon.sch.id',
+      notifyEmail: '',
       lastTriggeredAt: '',
       updatedAt: now,
     },
@@ -139,27 +159,49 @@ export function loadStore(): CyberVaultStoreData {
     return initial;
   }
 
+  let parsed: Partial<CyberVaultStoreData>;
   try {
     const raw = fs.readFileSync(DB_FILE, 'utf8');
-    const parsed = JSON.parse(raw) as Partial<CyberVaultStoreData>;
-    const defaults = createDefaultStoreData();
-    return {
-      adminCredential: parsed.adminCredential ?? null,
-      config: { ...defaults.config, ...(parsed.config || {}) },
-      schedule: { ...defaults.schedule, ...(parsed.schedule || {}) },
-      runs: Array.isArray(parsed.runs) ? parsed.runs.slice(0, 100) : [],
-    };
+    parsed = JSON.parse(raw) as Partial<CyberVaultStoreData>;
   } catch {
     const fallback = createDefaultStoreData();
     saveStore(fallback);
     return fallback;
   }
+
+  const defaults = createDefaultStoreData();
+  const runs = Array.isArray(parsed.runs) ? parsed.runs.slice(0, 100) : [];
+  const backupLogs = loadBackupLogs();
+  let migratedLegacyLogs = false;
+
+  for (const run of runs) {
+    if (Array.isArray(backupLogs[run.id])) {
+      run.logs = backupLogs[run.id];
+    } else if (Array.isArray(run.logs)) {
+      backupLogs[run.id] = run.logs;
+      migratedLegacyLogs = true;
+    } else {
+      run.logs = [];
+    }
+  }
+
+  if (migratedLegacyLogs) writeJsonFile(BACKUP_LOGS_FILE, backupLogs);
+
+  return {
+    adminCredential: parsed.adminCredential ?? null,
+    config: { ...defaults.config, ...(parsed.config || {}) },
+    schedule: { ...defaults.schedule, ...(parsed.schedule || {}) },
+    runs,
+  };
 }
 
 export function saveStore(data: CyberVaultStoreData): void {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tempPath = `${DB_FILE}.tmp.${process.pid}`;
-  const serialized = JSON.stringify(data, null, 2);
-  fs.writeFileSync(tempPath, serialized, { encoding: 'utf8', mode: 0o600 });
-  fs.renameSync(tempPath, DB_FILE);
+  const backupLogs = Object.fromEntries(data.runs.map(({ id, logs }) => [id, logs || []]));
+  const { runs, ...storeData } = data;
+  writeJsonFile(BACKUP_LOGS_FILE, backupLogs);
+  writeJsonFile(DB_FILE, {
+    ...storeData,
+    runs: runs.map(({ logs: _logs, ...run }) => run),
+  });
 }

@@ -92,8 +92,15 @@ test('backup status survives disconnect and interrupted runs are recorded on res
     assert.equal(completed.status, 'completed');
     assert(completed.logs.length > 0);
 
-    await stop();
     const dbPath = path.join(dir, 'data', 'cybervault-db.json');
+    const logsPath = path.join(dir, 'data', 'backup-logs.json');
+    const persistedDb = JSON.parse(fs.readFileSync(dbPath, 'utf8'));
+    assert.equal(persistedDb.runs[0].id, completed.id);
+    assert.equal('logs' in persistedDb.runs[0], false);
+    const persistedLogs = JSON.parse(fs.readFileSync(logsPath, 'utf8'));
+    assert.deepEqual(persistedLogs[completed.id], completed.logs);
+
+    await stop();
     const db = JSON.parse(fs.readFileSync(dbPath, 'utf8'));
     db.runs[0].status = 'running';
     fs.writeFileSync(dbPath, JSON.stringify(db));
@@ -104,6 +111,10 @@ test('backup status survives disconnect and interrupted runs are recorded on res
     assert.equal((await fetch(`${base}/api/backup/logs`, { method: 'DELETE', headers })).status, 204);
     const cleared = await (await fetch(`${base}/api/backup/status`, { headers })).json() as { run: typeof running.run };
     assert.equal(cleared.run.logs.length, 0);
+    const clearedDb = JSON.parse(fs.readFileSync(dbPath, 'utf8'));
+    assert.equal('logs' in clearedDb.runs[0], false);
+    const clearedLogs = JSON.parse(fs.readFileSync(logsPath, 'utf8'));
+    assert.deepEqual(clearedLogs[restored.run.id], []);
   } finally {
     await stop();
     fs.rmSync(dir, { recursive: true, force: true });

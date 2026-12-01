@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import {
-  Clock,
   Eye,
   EyeOff,
-  FolderGit2,
   HardDrive,
   KeyRound,
   Lock,
@@ -32,7 +30,7 @@ export function LoginPage({
   onBootstrapComplete,
 }: LoginPageProps) {
   const [loginTab, setLoginTab] = useState<'local' | 'google'>('local');
-  const [username, setUsername] = useState('admin');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -143,7 +141,7 @@ export function LoginPage({
           </div>
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-100/85">
-              SMKN 1 TEMON
+              CYBERVAULT
             </div>
             <div className="text-base font-bold tracking-tight text-white">
               CyberVault Backup
@@ -151,44 +149,22 @@ export function LoginPage({
           </div>
         </div>
 
-        {/* Hero Copy & 3 Key Capabilities */}
-        <div className="relative z-10 max-w-lg my-auto py-10 space-y-6">
+        <div className="relative z-10 max-w-lg my-auto py-10 space-y-5">
           <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-blue-200/90">
-            DATA CENTER · CYBERPANEL
+            BACKUP SERVER
           </div>
 
           <h1 className="text-4xl xl:text-[42px] font-bold leading-[1.12] tracking-tight text-white">
-            Server sekolah, tercadangkan dalam satu layar.
+            Kelola backup dengan mudah.
           </h1>
 
-          <p className="text-blue-100/85 text-[15px] leading-relaxed">
-            Kelola arsip website CyberPanel, proyek Laravel di luar <span className="font-mono text-white/95">public_html</span>, database MariaDB, dan unggahan Google Drive dari satu konsol VPS yang mandiri.
+          <p className="text-blue-100/85 text-sm leading-relaxed">
+            Satu panel untuk server, jadwal, dan arsip CyberPanel.
           </p>
-
-          <div className="pt-6 border-t border-white/15 space-y-3.5">
-            <div className="flex items-center gap-3.5 text-sm text-blue-50">
-              <span className="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-                <Clock className="w-4 h-4 text-blue-100" />
-              </span>
-              <span>Jadwal backup otomatis 24/7 langsung di server VPS</span>
-            </div>
-            <div className="flex items-center gap-3.5 text-sm text-blue-50">
-              <span className="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-                <FolderGit2 className="w-4 h-4 text-blue-100" />
-              </span>
-              <span>Deteksi root proyek Laravel &amp; domain CyberPanel kustom</span>
-            </div>
-            <div className="flex items-center gap-3.5 text-sm text-blue-50">
-              <span className="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4 text-blue-100" />
-              </span>
-              <span>Akses aman via Admin Lokal VPS atau otorisasi Google Drive</span>
-            </div>
-          </div>
         </div>
 
         <div className="relative z-10 text-xs text-blue-200/75 font-mono">
-          smkn1temon.sch.id · Standalone VPS Console
+          Standalone VPS Console
         </div>
       </div>
 
@@ -202,7 +178,7 @@ export function LoginPage({
             </div>
             <div>
               <div className="text-[10px] font-bold uppercase tracking-widest text-[#1d63ed] dark:text-blue-400">
-                SMKN 1 TEMON
+                CYBERVAULT
               </div>
               <div className="text-sm font-bold text-slate-900 dark:text-white leading-none">
                 CyberVault
@@ -233,15 +209,9 @@ export function LoginPage({
         {/* Centered Header + Card */}
         <div className="w-full max-w-md mx-auto my-auto py-8">
           <div className="text-center mb-6">
-            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#1d63ed] dark:text-blue-400">
-              DATA CENTER SMKN 1 TEMON
-            </div>
-            <h2 className="text-2xl sm:text-[26px] font-bold text-slate-900 dark:text-white tracking-tight mt-1.5">
-              Masuk ke akun
+            <h2 className="text-2xl sm:text-[26px] font-bold text-slate-900 dark:text-white tracking-tight">
+              Masuk
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-              Gunakan akun administrator lokal server atau akun Google Drive Anda.
-            </p>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl shadow-slate-200/60 dark:shadow-none p-7 sm:p-8">
@@ -292,7 +262,7 @@ export function LoginPage({
               authStatus.needsFirstRunSetup ? (
                 <form onSubmit={handleLocalBootstrap} className="mt-6 space-y-4">
                   <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 text-xs text-blue-900 dark:text-blue-200 leading-relaxed">
-                    <strong>Setup Admin Pertama:</strong> Buat username dan password administrator lokal. Kredensial di-hash aman di server VPS Anda.
+                    Buat akun administrator untuk memulai.
                   </div>
 
                   <div>
@@ -401,7 +371,7 @@ export function LoginPage({
                       autoComplete="username"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder="admin"
+                      placeholder="Masukkan username"
                       className="w-full px-3.5 py-2.5 text-sm bg-slate-50/70 dark:bg-slate-800/70 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-[#1d63ed] focus:ring-2 focus:ring-blue-500/15"
                     />
                   </div>
@@ -447,10 +417,6 @@ export function LoginPage({
               )
             ) : (
               <div className="mt-6 space-y-4">
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Masuk sekaligus menghubungkan izin Google Drive untuk melihat daftar arsip, ukuran file, waktu upload, dan mengunggah hasil backup secara langsung.
-                </p>
-
                 <button
                   type="button"
                   onClick={() => void handleGoogleDriveLogin()}
@@ -502,13 +468,13 @@ export function LoginPage({
             <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               <span>
-                Konfigurasi, jadwal 24/7, dan riwayat tersimpan permanen di VPS sekolah. Setelah masuk, panel akan memandu setup awal CyberPanel &amp; Drive.
+                Data tersimpan aman di server Anda.
               </span>
             </div>
           </div>
 
           <p className="text-center text-xs text-slate-400 dark:text-slate-500 mt-6">
-            © 2026 Tim IT SMKN 1 Temon. All rights reserved.
+            © 2026 CyberVault. All rights reserved.
           </p>
         </div>
 

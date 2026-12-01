@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, Server } from 'lucide-react';
 import { formatBytes } from '../lib/format';
+import { getIpScope } from '../lib/ip-scope';
 import type { ServerInfo } from '../types/backup';
 
 function formatUptime(seconds: number): string {
@@ -44,9 +45,6 @@ export function ServerInfoCard({ sessionToken }: { sessionToken: string }) {
           <h3 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
             <Server className="w-5 h-5 text-[#1d63ed]" /> Informasi Server
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Server tempat CyberVault berjalan · diperbarui setiap 60 detik
-          </p>
         </div>
         <button type="button" onClick={() => void refresh()} disabled={loading}
           aria-label="Perbarui informasi server"
@@ -58,6 +56,11 @@ export function ServerInfoCard({ sessionToken }: { sessionToken: string }) {
       {!info && !error && <p className="text-sm text-slate-500 mt-4">Memuat informasi server...</p>}
       {info && (
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-5 text-sm">
+          {info.application && (
+            <div><dt className="text-slate-500 dark:text-slate-400">Aplikasi</dt>
+              <dd className="mt-1 text-slate-900 dark:text-white">{info.application.name} · {info.application.environment === 'production' ? 'Produksi' : 'Pengembangan'}</dd>
+              <dd className="text-xs text-slate-500 dark:text-slate-400">{info.application.runtime} · aktif {formatUptime(info.application.uptime)}</dd></div>
+          )}
           <div><dt className="text-slate-500 dark:text-slate-400">Hostname / model server</dt>
             <dd className="mt-1 text-slate-900 dark:text-white break-words">{info.hostname} · {info.model || 'Model tidak tersedia'}</dd></div>
           <div><dt className="text-slate-500 dark:text-slate-400">CPU</dt>
@@ -71,9 +74,31 @@ export function ServerInfoCard({ sessionToken }: { sessionToken: string }) {
             <dd className="mt-1 text-slate-900 dark:text-white">{formatUptime(info.uptime)}</dd></div>
           <div><dt className="text-slate-500 dark:text-slate-400">IPv4 / IPv6 interface</dt>
             <dd className="mt-1 text-slate-900 dark:text-white break-all">
-              {info.addresses.length ? info.addresses.map((item) => (
-                <div key={`${item.interface}-${item.address}`}>{item.interface} ({item.family}): {item.address}</div>
-              )) : 'Tidak ada alamat non-loopback'}
+              {info.addresses.length
+                ? info.addresses.map((item) => {
+                    const scope = getIpScope(item.address, item.family);
+                    const scopeLabel =
+                      scope === 'public' ? 'Publik' : scope === 'local' ? 'Lokal' : 'Tidak diketahui';
+                    const scopeClass =
+                      scope === 'public'
+                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                        : scope === 'local'
+                          ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
+                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+
+                    return (
+                      <div
+                        key={`${item.interface}-${item.address}`}
+                        className="flex flex-wrap items-center gap-x-1.5"
+                      >
+                        <span>{item.interface} ({item.family}): {item.address}</span>
+                        <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${scopeClass}`}>
+                          {scopeLabel}
+                        </span>
+                      </div>
+                    );
+                  })
+                : 'Tidak ada alamat non-loopback'}
             </dd></div>
         </dl>
       )}

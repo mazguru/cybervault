@@ -1,14 +1,12 @@
 import { useEffect, useRef } from 'react';
 import {
   AlertCircle,
-  CalendarClock,
   CheckCircle2,
   Clock,
   Copy,
   Database,
   FolderOpen,
   Globe,
-  HardDrive,
   Pencil,
   Play,
   RefreshCw,
@@ -33,7 +31,7 @@ import type {
 import { ServerInfoCard } from './ServerInfoCard';
 
 interface BackupConsoleProps {
-  operatorName: string;
+  page: 'dashboard' | 'backup' | 'targets' | 'history';
   sessionToken: string;
   config: BackupConfig;
   schedule: BackupSchedule;
@@ -57,16 +55,8 @@ interface BackupConsoleProps {
   onNavigate: (view: ActiveView) => void;
 }
 
-function getGreetingPrefix(): string {
-  const hour = new Date().getHours();
-  if (hour < 11) return 'Selamat pagi';
-  if (hour < 15) return 'Selamat siang';
-  if (hour < 18) return 'Selamat sore';
-  return 'Selamat malam';
-}
-
 export function BackupConsole({
-  operatorName,
+  page,
   sessionToken,
   config,
   schedule,
@@ -124,10 +114,11 @@ export function BackupConsole({
     activeScopeParts.length > 0 ? activeScopeParts.join(' · ') : 'Manifest saja';
 
   const cleanHostLabel = config.cyberpanelUrl.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-  const greetingPrefix = getGreetingPrefix();
 
   return (
     <div className="space-y-6">
+      {page === 'dashboard' && (
+        <>
       {/* Royal-Blue Hero Banner Card with 4 Glass Metric Tiles */}
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1557d6] via-[#0e47b8] to-[#1a67e8] text-white p-6 sm:p-7 shadow-lg shadow-blue-900/10">
         <div
@@ -135,25 +126,19 @@ export function BackupConsole({
           className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full bg-white/10 blur-3xl"
         />
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
-          <div className="space-y-1.5 min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-100/90">
-              DATA CENTER · BACKUP CYBERPANEL
-            </div>
-            <p className="text-sm font-medium text-blue-100 pt-1">
-              {greetingPrefix}, <span className="font-semibold text-white">{operatorName}</span>
-            </p>
+          <div className="space-y-2 min-w-0">
             <h2 className="text-2xl sm:text-[30px] font-bold tracking-tight text-white leading-tight">
-              SMK Negeri 1 Temon
+              {config.serverName || 'Backup Console'}
             </h2>
             <p className="text-xs sm:text-sm text-blue-100/85 truncate">
-              {config.serverName} · Jadwal otomatis {schedule.enabled ? 'aktif 24/7' : 'dijeda'}
+              {schedule.enabled ? 'Jadwal aktif' : 'Jadwal dijeda'} · {selectedDomains.length} target dipilih
             </p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 xl:min-w-[500px] shrink-0">
             <button
               type="button"
-              onClick={() => onNavigate('config')}
+              onClick={() => onNavigate('targets')}
               className="text-left bg-white/12 hover:bg-white/18 border border-white/20 rounded-xl px-4 py-3.5 backdrop-blur-xs transition-colors cursor-pointer"
             >
               <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white leading-tight">
@@ -201,7 +186,46 @@ export function BackupConsole({
       </section>
 
       <ServerInfoCard sessionToken={sessionToken} />
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">Monitoring Backup</h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {isBackingUp ? stageLabel : runs[0]?.summaryMessage || 'Tidak ada backup yang sedang berjalan'}
+            </p>
+          </div>
+          <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+            isBackingUp
+              ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300'
+              : runs[0]?.status === 'failed'
+                ? 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300'
+                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+          }`}>
+            {isBackingUp && <RefreshCw className="mr-1.5 inline h-3 w-3 animate-spin" />}
+            {isBackingUp ? 'Berjalan' : runs[0]?.status === 'failed' ? 'Gagal' : 'Siaga'}
+          </span>
+        </div>
+        <div className="mt-4 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div
+            className={`h-full transition-all ${isBackingUp ? 'bg-blue-600' : runs[0]?.status === 'completed' ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'}`}
+            style={{ width: `${isBackingUp ? Math.max(progress, 4) : runs[0]?.status === 'completed' ? 100 : 0}%` }}
+          />
+        </div>
+        <div className="mt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span>{runs[0] ? `Backup terakhir · ${formatDateTimeId(runs[0].createdAt)}` : 'Belum ada riwayat backup'}</span>
+          <span className="font-mono tabular-nums">{isBackingUp ? `${progress}%` : runs[0]?.status === 'completed' ? '100%' : '—'}</span>
+        </div>
+      </section>
+        </>
+      )}
 
+      {page === 'backup' && (
+        <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">Target dan Eksekusi</h2>
+        </div>
+      </div>
       {/* Unified Server Gateway & Backup Execution Card */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden transition-colors">
         <div className="p-6 border-b border-slate-100 dark:border-slate-800">
@@ -229,11 +253,11 @@ export function BackupConsole({
 
               <div className="flex flex-wrap items-center gap-3 pt-0.5">
                 <span className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white tracking-tight truncate">
-                  {cleanHostLabel || 'smkn1temon.sch.id:8090'}
+                  {cleanHostLabel || 'cyberpanel.example.com:8090'}
                 </span>
                 <button
                   type="button"
-                  onClick={() => onNavigate('config')}
+                  onClick={() => onNavigate('targets')}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Pencil className="w-3 h-3" />
@@ -249,44 +273,21 @@ export function BackupConsole({
                 disabled={!backupStatusReady || isBackingUp || selectedDomains.length === 0}
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#1d63ed] to-[#0c45b6] hover:from-[#1755d1] hover:to-[#0a3a99] disabled:opacity-55 rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
               >
-                <Play className="w-4 h-4 fill-current" />
-                {isBackingUp ? `Memproses (${progress}%)` : 'Backup Sekarang'}
+                {isBackingUp ? (
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Play className="w-4 h-4 fill-current" />
+                )}
+                {isBackingUp ? (progress > 0 ? `Backup ${progress}%` : 'Menyiapkan...') : 'Backup Sekarang'}
               </button>
 
-              <button
-                type="button"
-                onClick={onSyncWebsites}
-                disabled={isSyncingWebsites}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isSyncingWebsites ? 'animate-spin' : ''}`} />
-                {isSyncingWebsites ? 'Menyinkronkan...' : 'Sinkronkan CyberPanel'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('schedule')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <CalendarClock className="w-3.5 h-3.5 text-[#1d63ed] dark:text-blue-400" />
-                Jadwal
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('drive')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <HardDrive className="w-3.5 h-3.5 text-[#1d63ed] dark:text-blue-400" />
-                Drive
-              </button>
             </div>
           </div>
 
           {/* Structured 5-Column Server & Policy Specs */}
           <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
             <div className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-3.5">
-              Kebijakan &amp; Spesifikasi Backup
+              Konfigurasi Backup
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 text-xs">
               <div>
@@ -339,12 +340,18 @@ export function BackupConsole({
         {/* Progress Bar */}
         <div className="px-6 py-4 bg-slate-50/80 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between text-xs mb-2">
-            <span className="font-medium text-slate-700 dark:text-slate-300">{stageLabel}</span>
+            <span className="inline-flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300">
+              {isBackingUp && <RefreshCw className="w-3.5 h-3.5 animate-spin text-blue-600 dark:text-blue-400" />}
+              {stageLabel}
+            </span>
             <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
               {progress}%
             </span>
           </div>
-          <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div
+            className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"
+            title="Progres menunjukkan tahap proses, bukan ukuran data."
+          >
             <div
               className={`h-full transition-all duration-300 ease-out rounded-full ${
                 progress === 100
@@ -353,12 +360,9 @@ export function BackupConsole({
                     ? 'bg-[#1d63ed]'
                     : 'bg-slate-400 dark:bg-slate-600'
               }`}
-              style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
+              style={{ width: `${Math.max(isBackingUp ? 6 : 0, Math.min(100, progress))}%` }}
             />
           </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            Persentase menunjukkan tahapan, bukan ukuran data atau jaminan semua arsip berhasil. Periksa log untuk peringatan.
-          </p>
         </div>
 
         {backupStatusError && (
@@ -402,9 +406,14 @@ export function BackupConsole({
             className="h-64 overflow-y-auto p-5 font-mono text-[12.5px] leading-relaxed space-y-1.5"
           >
             {logs.length === 0 ? (
-              <div className="text-slate-500">
-                Siap menjalankan backup. Klik tombol &ldquo;Backup Sekarang&rdquo; untuk memulai pengemasan arsip CyberPanel &amp; Laravel dan mengunggahnya ke Google Drive secara real-time.
-              </div>
+              isBackingUp ? (
+                <div role="status" aria-live="polite" className="flex items-center gap-3 text-slate-300">
+                  <RefreshCw className="w-4 h-4 animate-spin text-blue-400" />
+                  Menyiapkan proses backup...
+                </div>
+              ) : (
+                <div className="text-slate-500">Belum ada aktivitas backup.</div>
+              )
             ) : (
               logs.map((entry) => {
                 const levelColor =
@@ -433,6 +442,11 @@ export function BackupConsole({
         </div>
       </section>
 
+        </>
+      )}
+
+      {page === 'targets' && (
+        <>
       {/* Daftar Website yang Di-Backup */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden transition-colors">
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -442,11 +456,8 @@ export function BackupConsole({
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Daftar Website yang Di-Backup ({selectedDomains.length}/{config.domains.length})
+                Target Website ({selectedDomains.length}/{config.domains.length})
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Centang website CyberPanel atau proyek Laravel kustom yang disertakan pada eksekusi backup.
-              </p>
             </div>
           </div>
 
@@ -480,14 +491,11 @@ export function BackupConsole({
           <div className="p-10 text-center">
             <Globe className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
             <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-              Belum ada website terdaftar untuk di-backup
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Klik &ldquo;Sinkronkan CyberPanel&rdquo; saat berjalan di server CyberPanel atau tambahkan domain di Konfigurasi Server.
+              Belum ada website
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-h-80 overflow-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -568,16 +576,18 @@ export function BackupConsole({
         )}
       </section>
 
+        </>
+      )}
+
+      {page === 'history' && (
+        <>
       {/* Recent Runs History */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden transition-colors">
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Riwayat Eksekusi Backup
+              Riwayat Backup
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Catatan permanen aktivitas backup manual dan terjadwal di server VPS
-            </p>
           </div>
           <button
             type="button"
@@ -585,7 +595,7 @@ export function BackupConsole({
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1d63ed] dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
             <FolderOpen className="w-4 h-4" />
-            Lihat File di Google Drive
+            Google Drive
           </button>
         </div>
 
@@ -593,14 +603,11 @@ export function BackupConsole({
           <div className="p-10 text-center">
             <Database className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
             <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-              Belum ada riwayat eksekusi backup
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Jalankan backup pertama Anda dengan menekan tombol &ldquo;Backup Sekarang&rdquo; di atas.
+              Belum ada riwayat backup
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-h-[65vh] overflow-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -663,6 +670,8 @@ export function BackupConsole({
           </div>
         )}
       </section>
+        </>
+      )}
     </div>
   );
 }

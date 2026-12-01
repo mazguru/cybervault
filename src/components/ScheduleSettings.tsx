@@ -103,11 +103,8 @@ export function ScheduleSettings({ schedule, onSaveSchedule }: ScheduleSettingsP
         <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              Pengaturan Jadwal Backup Otomatis
+              Jadwal Backup
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Semua perubahan jadwal disimpan permanen ke database VPS dan dijalankan 24/7 oleh scheduler server.
-            </p>
           </div>
 
           <button
