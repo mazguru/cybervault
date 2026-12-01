@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LoaderCircle, RefreshCw, Server, Users } from 'lucide-react';
 import { TableControls } from './TableControls';
+import { SortableTableHeader } from './SortableTableHeader';
 
 interface ServerUser {
   username: string;
@@ -97,12 +98,12 @@ export function ServerUsersPage({ sessionToken }: ServerUsersPageProps) {
         !query || `${account.username} ${account.email || ''} ${account.websites.join(' ')}`.toLowerCase().includes(query)
       )
       .sort((left, right) => {
-        const order = cyberPanelSort === 'email-asc'
+        const order = cyberPanelSort.startsWith('email-')
           ? (left.email || '').localeCompare(right.email || '')
-          : cyberPanelSort === 'websites-desc'
-            ? right.websites.length - left.websites.length
+          : cyberPanelSort.startsWith('websites-')
+            ? left.websites.length - right.websites.length
             : left.username.localeCompare(right.username);
-        return cyberPanelSort.endsWith('-desc') && cyberPanelSort !== 'websites-desc' ? -order : order;
+        return cyberPanelSort.endsWith('-desc') ? -order : order;
       });
   }, [cyberPanelAccounts, cyberPanelQuery, cyberPanelSort]);
   const filteredLinuxUsers = useMemo(() => {
@@ -110,11 +111,13 @@ export function ServerUsersPage({ sessionToken }: ServerUsersPageProps) {
     return users
       .filter((user) => !query || `${user.username} ${user.uid} ${user.gid} ${user.home} ${user.shell}`.toLowerCase().includes(query))
       .sort((left, right) => {
-        const order = linuxSort === 'uid-asc'
+        const order = linuxSort.startsWith('uid-')
           ? left.uid - right.uid
-          : linuxSort === 'home-asc'
+          : linuxSort.startsWith('home-')
             ? left.home.localeCompare(right.home)
-            : left.username.localeCompare(right.username);
+            : linuxSort.startsWith('shell-')
+              ? left.shell.localeCompare(right.shell)
+              : left.username.localeCompare(right.username);
         return linuxSort.endsWith('-desc') ? -order : order;
       });
   }, [users, linuxQuery, linuxSort]);
@@ -180,13 +183,19 @@ export function ServerUsersPage({ sessionToken }: ServerUsersPageProps) {
                   { value: 'username-asc', label: 'Pengguna A–Z' },
                   { value: 'username-desc', label: 'Pengguna Z–A' },
                   { value: 'email-asc', label: 'Email A–Z' },
+                  { value: 'email-desc', label: 'Email Z–A' },
                   { value: 'websites-desc', label: 'Website terbanyak' },
+                  { value: 'websites-asc', label: 'Website tersedikit' },
                 ]}
               />
             </div>
             <table className="w-full min-w-[620px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800/60">
-                <tr><th className="px-4 py-3 font-semibold">Nama pengguna</th><th className="px-4 py-3 font-semibold">Email</th><th className="px-4 py-3 font-semibold">Website</th></tr>
+                <tr>
+                  <SortableTableHeader className="px-4 py-3 font-semibold" label="Nama pengguna" sortBy={cyberPanelSort} ascendingValue="username-asc" descendingValue="username-desc" onSortChange={setCyberPanelSort} />
+                  <SortableTableHeader className="px-4 py-3 font-semibold" label="Email" sortBy={cyberPanelSort} ascendingValue="email-asc" descendingValue="email-desc" onSortChange={setCyberPanelSort} />
+                  <SortableTableHeader className="px-4 py-3 font-semibold" label="Website" sortBy={cyberPanelSort} ascendingValue="websites-asc" descendingValue="websites-desc" onSortChange={setCyberPanelSort} />
+                </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredCyberPanelAccounts.map((account) => (
@@ -229,12 +238,20 @@ export function ServerUsersPage({ sessionToken }: ServerUsersPageProps) {
                   { value: 'uid-asc', label: 'UID terkecil' },
                   { value: 'uid-desc', label: 'UID terbesar' },
                   { value: 'home-asc', label: 'Home A–Z' },
+                  { value: 'home-desc', label: 'Home Z–A' },
+                  { value: 'shell-asc', label: 'Shell A–Z' },
+                  { value: 'shell-desc', label: 'Shell Z–A' },
                 ]}
               />
             </div>
             <table className="w-full min-w-[700px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800/60">
-                <tr><th className="px-4 py-3 font-semibold">Nama pengguna</th><th className="px-4 py-3 font-semibold">UID / GID</th><th className="px-4 py-3 font-semibold">Direktori home</th><th className="px-4 py-3 font-semibold">Shell</th></tr>
+                <tr>
+                  <SortableTableHeader className="px-4 py-3 font-semibold" label="Nama pengguna" sortBy={linuxSort} ascendingValue="username-asc" descendingValue="username-desc" onSortChange={setLinuxSort} />
+                  <SortableTableHeader className="px-4 py-3 font-semibold" label="UID / GID" sortBy={linuxSort} ascendingValue="uid-asc" descendingValue="uid-desc" onSortChange={setLinuxSort} />
+                  <SortableTableHeader className="px-4 py-3 font-semibold" label="Direktori home" sortBy={linuxSort} ascendingValue="home-asc" descendingValue="home-desc" onSortChange={setLinuxSort} />
+                  <SortableTableHeader className="px-4 py-3 font-semibold" label="Shell" sortBy={linuxSort} ascendingValue="shell-asc" descendingValue="shell-desc" onSortChange={setLinuxSort} />
+                </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredLinuxUsers.map((user) => (

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw, ScrollText } from 'lucide-react';
 import type { ApplicationLogEntry } from '../types/backup';
 import { TableControls } from './TableControls';
+import { SortableTableHeader } from './SortableTableHeader';
 
 function formatDateTime(value: string): string {
   const date = new Date(value);
@@ -21,7 +22,10 @@ export function ApplicationLogsPage({ sessionToken }: { sessionToken: string }) 
     return logs
       .filter((entry) => !search || `${entry.timestamp} ${entry.level} ${entry.message}`.toLowerCase().includes(search))
       .sort((left, right) => {
-        if (sortBy === 'level') return left.level.localeCompare(right.level);
+        if (sortBy.startsWith('level')) {
+          const order = left.level.localeCompare(right.level);
+          return sortBy === 'level-desc' ? -order : order;
+        }
         const order = new Date(left.timestamp).getTime() - new Date(right.timestamp).getTime();
         return sortBy === 'oldest' ? order : -order;
       });
@@ -90,6 +94,7 @@ export function ApplicationLogsPage({ sessionToken }: { sessionToken: string }) 
                 { value: 'newest', label: 'Terbaru' },
                 { value: 'oldest', label: 'Terlama' },
                 { value: 'level', label: 'Level A–Z' },
+                { value: 'level-desc', label: 'Level Z–A' },
               ]}
             />
           </div>
@@ -97,8 +102,8 @@ export function ApplicationLogsPage({ sessionToken }: { sessionToken: string }) 
             <table className="w-full min-w-[600px] text-left text-xs">
               <thead className="sticky top-0 bg-slate-50 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Waktu</th>
-                  <th className="px-4 py-3 font-semibold">Level</th>
+                  <SortableTableHeader className="px-4 py-3 font-semibold" label="Waktu" sortBy={sortBy} ascendingValue="oldest" descendingValue="newest" onSortChange={setSortBy} />
+                  <SortableTableHeader className="px-4 py-3 font-semibold" label="Level" sortBy={sortBy} ascendingValue="level" descendingValue="level-desc" onSortChange={setSortBy} />
                   <th className="px-4 py-3 font-semibold">Aktivitas</th>
                 </tr>
               </thead>

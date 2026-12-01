@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, LoaderCircle, Plus, Trash2, X } from 'lucide-react';
 import type { ManagedUser, UserRole } from '../types/backup';
 import { TableControls } from './TableControls';
+import { SortableTableHeader } from './SortableTableHeader';
 
 interface UsersPageProps {
   sessionToken: string;
@@ -44,9 +45,9 @@ export function UsersPage({ sessionToken, currentUserId }: UsersPageProps) {
         `${user.displayName} ${user.username} ${user.email || ''} ${user.role} ${user.status} ${user.accountSource}`.toLowerCase().includes(search)
       )
       .sort((left, right) => {
-        const order = sortBy === 'role-asc'
+        const order = sortBy.startsWith('role-')
           ? left.role.localeCompare(right.role)
-          : sortBy === 'status-asc'
+          : sortBy.startsWith('status-')
             ? left.status.localeCompare(right.status)
             : (left.username || '').localeCompare(right.username || '');
         return sortBy.endsWith('-desc') ? -order : order;
@@ -173,13 +174,21 @@ export function UsersPage({ sessionToken, currentUserId }: UsersPageProps) {
                 { value: 'username-asc', label: 'Username A–Z' },
                 { value: 'username-desc', label: 'Username Z–A' },
                 { value: 'role-asc', label: 'Role' },
+                { value: 'role-desc', label: 'Role Z–A' },
                 { value: 'status-asc', label: 'Status' },
+                { value: 'status-desc', label: 'Status Z–A' },
               ]}
             />
           </div>
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800/60">
-              <tr><th className="px-4 py-3 font-semibold">Akun</th><th className="px-4 py-3 font-semibold">Metode</th><th className="px-4 py-3 font-semibold">Status</th><th className="px-4 py-3 font-semibold">Role</th><th className="px-4 py-3 font-semibold">Tindakan</th></tr>
+              <tr>
+                <SortableTableHeader className="px-4 py-3 font-semibold" label="Akun" sortBy={sortBy} ascendingValue="username-asc" descendingValue="username-desc" onSortChange={setSortBy} />
+                <th className="px-4 py-3 font-semibold">Metode</th>
+                <SortableTableHeader className="px-4 py-3 font-semibold" label="Status" sortBy={sortBy} ascendingValue="status-asc" descendingValue="status-desc" onSortChange={setSortBy} />
+                <SortableTableHeader className="px-4 py-3 font-semibold" label="Role" sortBy={sortBy} ascendingValue="role-asc" descendingValue="role-desc" onSortChange={setSortBy} />
+                <th className="px-4 py-3 font-semibold">Tindakan</th>
+              </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {filteredUsers.map((user) => (

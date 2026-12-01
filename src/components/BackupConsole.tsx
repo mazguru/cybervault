@@ -30,6 +30,7 @@ import type {
 } from '../types/backup';
 import { ServerInfoCard } from './ServerInfoCard';
 import { TableControls } from './TableControls';
+import { SortableTableHeader } from './SortableTableHeader';
 
 interface BackupConsoleProps {
   page: 'dashboard' | 'backup' | 'targets' | 'history';
@@ -107,7 +108,22 @@ export function BackupConsole({
       .sort((left, right) => {
         if (runSort === 'largest') return right.archiveSizeBytes - left.archiveSizeBytes;
         if (runSort === 'smallest') return left.archiveSizeBytes - right.archiveSizeBytes;
-        if (runSort === 'name-asc') return (left.archiveName || left.serverName).localeCompare(right.archiveName || right.serverName);
+        if (runSort.startsWith('name-')) {
+          const order = (left.archiveName || left.serverName).localeCompare(right.archiveName || right.serverName);
+          return runSort === 'name-desc' ? -order : order;
+        }
+        if (runSort.startsWith('trigger-')) {
+          const order = left.triggerType.localeCompare(right.triggerType);
+          return runSort === 'trigger-desc' ? -order : order;
+        }
+        if (runSort.startsWith('duration-')) {
+          const order = left.durationMs - right.durationMs;
+          return runSort === 'duration-desc' ? -order : order;
+        }
+        if (runSort.startsWith('status-')) {
+          const order = left.status.localeCompare(right.status);
+          return runSort === 'status-desc' ? -order : order;
+        }
         const order = new Date(left.createdAt || 0).getTime() - new Date(right.createdAt || 0).getTime();
         return runSort === 'oldest' ? order : -order;
       });
@@ -557,7 +573,7 @@ export function BackupConsole({
                       className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-[#1d63ed]"
                     />
                   </th>
-                  <th className="py-3 px-4">Domain Website</th>
+                  <SortableTableHeader className="py-3 px-4" label="Domain Website" sortBy={targetSort} ascendingValue="domain-asc" descendingValue="domain-desc" onSortChange={setTargetSort} />
                   <th className="py-3 px-4">Direktori Proyek / DocRoot</th>
                   <th className="py-3 px-4">Cakupan Data</th>
                   <th className="py-3 px-6 text-right">Status Target</th>
@@ -674,18 +690,25 @@ export function BackupConsole({
                   { value: 'largest', label: 'Ukuran terbesar' },
                   { value: 'smallest', label: 'Ukuran terkecil' },
                   { value: 'name-asc', label: 'Nama A–Z' },
+                  { value: 'name-desc', label: 'Nama Z–A' },
+                  { value: 'trigger-asc', label: 'Pemicu A–Z' },
+                  { value: 'trigger-desc', label: 'Pemicu Z–A' },
+                  { value: 'duration-asc', label: 'Durasi terpendek' },
+                  { value: 'duration-desc', label: 'Durasi terpanjang' },
+                  { value: 'status-asc', label: 'Status A–Z' },
+                  { value: 'status-desc', label: 'Status Z–A' },
                 ]}
               />
             </div>
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                  <th className="py-3 px-6">Waktu</th>
-                  <th className="py-3 px-4">Nama Arsip</th>
-                  <th className="py-3 px-4">Pemicu</th>
-                  <th className="py-3 px-4 text-right">Ukuran</th>
-                  <th className="py-3 px-4 text-right">Durasi</th>
-                  <th className="py-3 px-6">Status</th>
+                  <SortableTableHeader className="py-3 px-6" label="Waktu" sortBy={runSort} ascendingValue="oldest" descendingValue="newest" onSortChange={setRunSort} />
+                  <SortableTableHeader className="py-3 px-4" label="Nama Arsip" sortBy={runSort} ascendingValue="name-asc" descendingValue="name-desc" onSortChange={setRunSort} />
+                  <SortableTableHeader className="py-3 px-4" label="Pemicu" sortBy={runSort} ascendingValue="trigger-asc" descendingValue="trigger-desc" onSortChange={setRunSort} />
+                  <SortableTableHeader className="py-3 px-4 text-right" label="Ukuran" sortBy={runSort} ascendingValue="smallest" descendingValue="largest" onSortChange={setRunSort} />
+                  <SortableTableHeader className="py-3 px-4 text-right" label="Durasi" sortBy={runSort} ascendingValue="duration-asc" descendingValue="duration-desc" onSortChange={setRunSort} />
+                  <SortableTableHeader className="py-3 px-6" label="Status" sortBy={runSort} ascendingValue="status-asc" descendingValue="status-desc" onSortChange={setRunSort} />
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">

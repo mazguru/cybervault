@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { formatBytes, formatDateTimeId } from '../lib/format';
 import type { DriveFileItem, DriveStorageQuota } from '../types/backup';
+import { SortableTableHeader } from './SortableTableHeader';
 
 interface DriveFileManagerProps {
   files: DriveFileItem[];
@@ -29,7 +30,7 @@ interface DriveFileManagerProps {
   onDeleteFiles: (files: DriveFileItem[]) => Promise<void>;
 }
 
-type SortKey = 'newest' | 'oldest' | 'largest' | 'smallest';
+type SortKey = 'newest' | 'oldest' | 'largest' | 'smallest' | 'name-asc' | 'name-desc';
 
 export function DriveFileManager({
   files,
@@ -63,6 +64,10 @@ export function DriveFileManager({
     return [...matched].sort((a, b) => {
       if (sortBy === 'largest') return b.size - a.size;
       if (sortBy === 'smallest') return a.size - b.size;
+      if (sortBy.startsWith('name-')) {
+        const order = a.name.localeCompare(b.name);
+        return sortBy === 'name-desc' ? -order : order;
+      }
       const ta = new Date(a.createdTime || a.modifiedTime || 0).getTime();
       const tb = new Date(b.createdTime || b.modifiedTime || 0).getTime();
       return sortBy === 'oldest' ? ta - tb : tb - ta;
@@ -288,6 +293,8 @@ export function DriveFileManager({
               <option value="oldest">Terlama Diunggah</option>
               <option value="largest">Ukuran Terbesar</option>
               <option value="smallest">Ukuran Terkecil</option>
+              <option value="name-asc">Nama A–Z</option>
+              <option value="name-desc">Nama Z–A</option>
             </select>
           </div>
         </div>
@@ -332,9 +339,9 @@ export function DriveFileManager({
                       className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-[#1d63ed]"
                     />
                   </th>
-                  <th className="py-3 px-4">Nama File Backup</th>
-                  <th className="py-3 px-4 text-right">Ukuran File</th>
-                  <th className="py-3 px-4">Waktu Upload</th>
+                  <SortableTableHeader className="py-3 px-4" label="Nama File Backup" sortBy={sortBy} ascendingValue="name-asc" descendingValue="name-desc" onSortChange={setSortBy} />
+                  <SortableTableHeader className="py-3 px-4 text-right" label="Ukuran File" sortBy={sortBy} ascendingValue="smallest" descendingValue="largest" onSortChange={setSortBy} />
+                  <SortableTableHeader className="py-3 px-4" label="Waktu Upload" sortBy={sortBy} ascendingValue="oldest" descendingValue="newest" onSortChange={setSortBy} />
                   <th className="py-3 pr-6 pl-4 text-right">Aksi</th>
                 </tr>
               </thead>

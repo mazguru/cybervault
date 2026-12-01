@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { HardDrive, RefreshCw, ShieldCheck } from 'lucide-react';
 import { formatBytes } from '../lib/format';
 import { TableControls } from './TableControls';
+import { SortableTableHeader } from './SortableTableHeader';
 import type { StorageUsageHistoryResponse, StorageUsageReport } from '../types/backup';
 
 function formatScanTime(value: string): string {
@@ -44,8 +45,10 @@ export function StorageUsageCard({ sessionToken, canScan = true }: { sessionToke
       .sort((left, right) => {
         if (serverPathSort === 'largest') return (right.sizeBytes || 0) - (left.sizeBytes || 0);
         if (serverPathSort === 'smallest') return (left.sizeBytes || 0) - (right.sizeBytes || 0);
-        const order = `${left.category} ${left.path}`.localeCompare(`${right.category} ${right.path}`);
-        return serverPathSort === 'category-desc' ? -order : order;
+        const order = serverPathSort.startsWith('path-')
+          ? left.path.localeCompare(right.path)
+          : left.category.localeCompare(right.category);
+        return serverPathSort.endsWith('-desc') ? -order : order;
       });
   }, [report, serverPathQuery, serverPathSort]);
 
@@ -186,8 +189,8 @@ export function StorageUsageCard({ sessionToken, canScan = true }: { sessionToke
               <table className="w-full min-w-[900px] text-left text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
                   <tr>
-                    <th className="px-5 py-3 font-semibold">Website</th>
-                    <th className="px-3 py-3 font-semibold">Folder Domain</th>
+                    <SortableTableHeader className="px-5 py-3 font-semibold" label="Website" sortBy={websiteSort} ascendingValue="domain-asc" descendingValue="domain-desc" onSortChange={setWebsiteSort} />
+                    <SortableTableHeader className="px-3 py-3 font-semibold" label="Folder Domain" sortBy={websiteSort} ascendingValue="smallest" descendingValue="largest" onSortChange={setWebsiteSort} />
                     <th className="px-3 py-3 font-semibold">Folder Website</th>
                     <th className="px-3 py-3 font-semibold">Cache</th>
                     <th className="px-3 py-3 font-semibold">Database</th>
@@ -281,6 +284,8 @@ export function StorageUsageCard({ sessionToken, canScan = true }: { sessionToke
                   sortOptions={[
                     { value: 'category-asc', label: 'Kategori A–Z' },
                     { value: 'category-desc', label: 'Kategori Z–A' },
+                    { value: 'path-asc', label: 'Lokasi A–Z' },
+                    { value: 'path-desc', label: 'Lokasi Z–A' },
                     { value: 'largest', label: 'Ukuran terbesar' },
                     { value: 'smallest', label: 'Ukuran terkecil' },
                   ]}
@@ -290,9 +295,9 @@ export function StorageUsageCard({ sessionToken, canScan = true }: { sessionToke
                 <table className="w-full min-w-[520px] text-left text-xs">
                   <thead className="sticky top-0 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400">
                     <tr>
-                      <th className="py-2 pr-3 font-semibold">Kategori</th>
-                      <th className="py-2 px-3 font-semibold">Lokasi</th>
-                      <th className="py-2 pl-3 text-right font-semibold">Ukuran</th>
+                      <SortableTableHeader className="py-2 pr-3 font-semibold" label="Kategori" sortBy={serverPathSort} ascendingValue="category-asc" descendingValue="category-desc" onSortChange={setServerPathSort} />
+                      <SortableTableHeader className="py-2 px-3 font-semibold" label="Lokasi" sortBy={serverPathSort} ascendingValue="path-asc" descendingValue="path-desc" onSortChange={setServerPathSort} />
+                      <SortableTableHeader className="py-2 pl-3 text-right font-semibold" label="Ukuran" sortBy={serverPathSort} ascendingValue="smallest" descendingValue="largest" onSortChange={setServerPathSort} />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
