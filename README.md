@@ -17,6 +17,7 @@ CyberVault adalah aplikasi web full-stack **100% mandiri di VPS CyberPanel** (Re
 
 ## Panduan Pengembangan & Pemasangan
 
+- **Catatan perubahan aplikasi**: [`docs/CHANGELOG.md`](docs/CHANGELOG.md)
 - **Dokumentasi API dan data**: [`docs/API_DAN_DATA.md`](docs/API_DAN_DATA.md)
 - **Panduan developer Google OAuth**: [`docs/PANDUAN_OAUTH_GOOGLE.md`](docs/PANDUAN_OAUTH_GOOGLE.md)
 - **Pengembangan Lokal di Laragon (Windows)**: [`docs/PANDUAN_LARAGON.md`](docs/PANDUAN_LARAGON.md)
