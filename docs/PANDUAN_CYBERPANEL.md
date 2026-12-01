@@ -56,7 +56,7 @@ git clone -b production <URL_REPO_GITHUB_ANDA> app
 cd app
 ```
 
-*(Untuk update di kemudian hari setelah push baru dari Laragon, cukup jalankan `git pull && systemctl restart cybervault` tanpa install ulang!)*
+*(Untuk update berikutnya setelah push dari Laragon, gunakan `git pull --ff-only origin production` dan restart service tanpa install ulang. Jika riwayat berbeda, ikuti bagian pemulihan di bawah.)*
 
 ### Menghubungkan Repository GitHub dari VPS dengan SSH
 
@@ -126,9 +126,21 @@ Setelah remote SSH siap, update aplikasi dapat dilakukan dengan:
 
 ```bash
 cd /home/backup.nurerna.my.id/app
-git pull origin production
-sudo systemctl restart cybervault
+git pull --ff-only origin production && sudo systemctl restart cybervault
 ```
+
+Jika muncul `Not possible to fast-forward`, versi lama `deploy.sh` pernah menulis ulang riwayat branch production. Restart saja tidak memperbarui file. Periksa dulu direktori aplikasi yang sebenarnya pada `systemctl show cybervault -p WorkingDirectory` dan periksa perubahan lokal dengan `git status --short`. Jika ada perubahan, simpan atau periksa terlebih dahulu; jangan jalankan reset paksa.
+
+Jika working tree bersih, sebagai user pemilik clone dan dari direktori aplikasi tersebut, pindah sekali ke branch baru yang mengikuti production terbaru:
+
+```bash
+git fetch origin production
+git switch -c production-vps --track origin/production
+sudo systemctl restart cybervault
+git log -1 --oneline
+```
+
+Jika nama `production-vps` sudah digunakan atau perintah gagal, hentikan dan periksa pesan error. `.env` dan `data/` tetap berada di direktori aplikasi; jangan menghapusnya. Rilis yang dibuat dengan `deploy.sh` terbaru mempertahankan riwayat production sehingga update berikutnya dapat menggunakan `git pull --ff-only origin production`.
 
 ### Cara Alternatif (Jika Clone Branch `main` / Source Mentah)
 

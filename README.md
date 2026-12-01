@@ -46,3 +46,5 @@ git clone -b production <URL_REPO_GITHUB_ANDA> app
 cd app
 NODE_ENV=production node dist/server.cjs
 ```
+
+Rilis baru mempertahankan riwayat branch `production`, sehingga update berikutnya dapat menggunakan `git pull --ff-only origin production`. Jika clone VPS masih memiliki riwayat yang ditulis ulang oleh versi lama skrip, ikuti langkah pemulihan pada [panduan CyberPanel](docs/PANDUAN_CYBERPANEL.md).
