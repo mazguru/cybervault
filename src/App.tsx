@@ -7,23 +7,30 @@ import {
   HardDrive,
   HelpCircle,
   History,
+  Info,
   LayoutDashboard,
   Link2,
   LogOut,
   Menu,
   Moon,
-  Server,
   Settings,
+  ScrollText,
   Sun,
+  UserRound,
+  Users,
   X,
 } from 'lucide-react';
 import { BackupConsole } from './components/BackupConsole';
+import { ApplicationInfoPage } from './components/ApplicationInfoPage';
+import { ApplicationLogsPage } from './components/ApplicationLogsPage';
 import { DriveFileManager } from './components/DriveFileManager';
 import { LoginPage } from './components/LoginPage';
 import { ScheduleSettings } from './components/ScheduleSettings';
 import { ServerConfigPanel } from './components/ServerConfigPanel';
 import { StorageUsageCard } from './components/StorageUsageCard';
 import { SetupWizard } from './components/SetupWizard';
+import { ProfilePage } from './components/ProfilePage';
+import { UsersPage } from './components/UsersPage';
 import {
   clearAllTokens,
   getDriveToken,
@@ -52,6 +59,7 @@ import type {
   DriveFileItem,
   DriveStorageQuota,
   HostInfo,
+  UserRole,
 } from './types/backup';
 
 const DEFAULT_AUTH_STATUS: AuthStatus = {
@@ -96,16 +104,28 @@ const DEFAULT_SCHEDULE: BackupSchedule = {
   lastTriggeredAt: '',
 };
 
-const NAV_ITEMS: Array<{ id: ActiveView; label: string; icon: typeof LayoutDashboard }> = [
-  { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'backup', label: 'Backup', icon: Database },
-  { id: 'targets', label: 'Target Sync', icon: Globe },
+const NAV_ITEMS: Array<{ id: ActiveView; label: string; icon: typeof LayoutDashboard; adminOnly?: boolean; superAdminOnly?: boolean }> = [
+  { id: 'overview', label: 'Dashboard', icon: LayoutDashboard, adminOnly: true },
+  { id: 'backup', label: 'Backup', icon: Database, adminOnly: true },
+  { id: 'targets', label: 'Target Sync', icon: Globe, adminOnly: true },
   { id: 'storage', label: 'Penyimpanan', icon: HardDrive },
   { id: 'history', label: 'Riwayat', icon: History },
-  { id: 'schedule', label: 'Jadwal', icon: CalendarClock },
-  { id: 'drive', label: 'Google Drive', icon: FolderOpen },
-  { id: 'config', label: 'Pengaturan', icon: Settings },
+  { id: 'schedule', label: 'Jadwal', icon: CalendarClock, adminOnly: true },
+  { id: 'drive', label: 'Google Drive', icon: FolderOpen, adminOnly: true },
+  { id: 'config', label: 'Pengaturan', icon: Settings, adminOnly: true },
+  { id: 'appLogs', label: 'Log Aplikasi', icon: ScrollText, adminOnly: true },
+  { id: 'about', label: 'Informasi Aplikasi', icon: Info },
+  { id: 'profile', label: 'Profil', icon: UserRound },
+  { id: 'users', label: 'Pengguna', icon: Users, superAdminOnly: true },
 ];
+
+function getNavigationForRole(role: UserRole) {
+  return NAV_ITEMS.filter((item) =>
+    item.superAdminOnly ? role === 'super_admin'
+      : item.adminOnly ? role !== 'user'
+        : role !== 'user' || ['history', 'storage', 'about', 'profile'].includes(item.id)
+  );
+}
 
 const SETUP_DONE_STORAGE_KEY = 'cybervault_setup_done_v2';
 const THEME_STORAGE_KEY = 'cybervault_theme';
@@ -151,6 +171,13 @@ export default function App() {
       window.history.pushState({ view }, '', path);
     }
   }, []);
+  useEffect(() => {
+    if (!user) return;
+    const allowedViews = getNavigationForRole(user.role);
+    if (!allowedViews.some((item) => item.id === activeView)) {
+      navigateToView(allowedViews[0]?.id || 'history');
+    }
+  }, [activeView, navigateToView, user]);
 
   useEffect(() => {
     const currentView = getViewFromPath(window.location.pathname);
@@ -977,7 +1004,10 @@ export default function App() {
     );
   }
 
-  const activeNavItem = NAV_ITEMS.find((n) => n.id === activeView) || NAV_ITEMS[0];
+  const visibleNavItems = getNavigationForRole(user.role);
+  const activeNavItem = visibleNavItems.find((n) => n.id === activeView) || visibleNavItems[0];
+  const canOperate = user.role !== 'user';
+  const canManageUsers = user.role === 'super_admin';
   const operatorLabel = user.email || user.username || user.displayName;
   const operatorDisplayName = user.displayName || user.username || user.email || 'Administrator';
   const avatarInitial = operatorDisplayName.trim().charAt(0).toUpperCase() || 'A';
@@ -986,9 +1016,7 @@ export default function App() {
     <div className="min-h-screen bg-[#f4f7fb] dark:bg-slate-950 flex transition-colors">
       <aside className="hidden lg:flex lg:w-60 lg:flex-col h-screen sticky top-0 z-40 bg-[#123b91] text-white shrink-0">
         <div className="px-5 py-5 flex items-center gap-3 border-b border-white/10">
-          <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-            <Server className="w-4 h-4 text-white" />
-          </div>
+          <img src="/favicon.svg" alt="" className="w-10 h-10 rounded-xl shrink-0" />
           <div className="min-w-0">
             <div className="text-sm font-bold tracking-tight truncate">CyberVault</div>
             <div className="text-[11px] text-blue-200/80 truncate">Backup Console</div>
@@ -996,7 +1024,7 @@ export default function App() {
         </div>
 
         <nav className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-1">
-          {NAV_ITEMS.map((item, index) => {
+          {visibleNavItems.map((item, index) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
             return (
@@ -1023,7 +1051,7 @@ export default function App() {
         </nav>
 
         <div className="shrink-0 p-3.5 border-t border-white/10 space-y-2">
-          {!driveToken && Boolean(authStatus.googleClientId) && (
+          {canOperate && !driveToken && !hostInfo.rcloneConfigured && Boolean(authStatus.googleClientId) && (
             <button
               type="button"
               onClick={() => void handleConnectGoogleDrive()}
@@ -1033,14 +1061,14 @@ export default function App() {
               Hubungkan Drive
             </button>
           )}
-          <button
+          {canOperate && <button
             type="button"
             onClick={() => setShowSetupWizard(true)}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-blue-100 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 shrink-0" />
             Panduan Setup
-          </button>
+          </button>}
 
           <div className="mt-2 p-3 rounded-xl bg-white/10 border border-white/10">
             <div className="text-xs font-semibold text-white truncate">{operatorDisplayName}</div>
@@ -1070,9 +1098,7 @@ export default function App() {
           <aside className="relative w-64 max-w-[80vw] bg-[#123b91] text-white h-full flex flex-col z-10 shadow-xl">
             <div className="px-5 py-4 flex items-center justify-between border-b border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center">
-                  <Server className="w-4 h-4 text-white" />
-                </div>
+                <img src="/favicon.svg" alt="" className="w-8 h-8 rounded-lg" />
                 <span className="text-sm font-bold">CyberVault</span>
               </div>
               <button
@@ -1085,7 +1111,7 @@ export default function App() {
               </button>
             </div>
             <nav className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-1">
-              {NAV_ITEMS.map((item) => {
+              {visibleNavItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeView === item.id;
                 return (
@@ -1107,7 +1133,7 @@ export default function App() {
               })}
             </nav>
             <div className="shrink-0 p-4 border-t border-white/10 space-y-2.5">
-              {!driveToken && Boolean(authStatus.googleClientId) && (
+              {canOperate && !driveToken && !hostInfo.rcloneConfigured && Boolean(authStatus.googleClientId) && (
                 <button
                   type="button"
                   onClick={() => {
@@ -1120,7 +1146,7 @@ export default function App() {
                   Hubungkan Google Drive
                 </button>
               )}
-              <button
+              {canOperate && <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
@@ -1130,7 +1156,7 @@ export default function App() {
               >
                 <HelpCircle className="w-3.5 h-3.5" />
                 Panduan Setup
-              </button>
+              </button>}
               <div className="text-xs text-blue-200/80 truncate">{operatorLabel}</div>
               <button
                 type="button"
@@ -1214,9 +1240,14 @@ export default function App() {
         </header>
 
         <main className="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto">
-          {(activeView === 'overview' || activeView === 'backup' || activeView === 'targets' || activeView === 'history') && sessionToken && (
+          {(activeView === 'history' || (canOperate && ['overview', 'backup', 'targets'].includes(activeView))) && sessionToken && (
             <BackupConsole
-              page={activeView === 'overview' ? 'dashboard' : activeView}
+              page={
+                activeView === 'overview' ? 'dashboard'
+                  : activeView === 'backup' ? 'backup'
+                    : activeView === 'targets' ? 'targets'
+                      : 'history'
+              }
               sessionToken={sessionToken}
               config={config}
               schedule={schedule}
@@ -1241,15 +1272,36 @@ export default function App() {
             />
           )}
 
-          {activeView === 'schedule' && (
+          {canOperate && activeView === 'schedule' && (
             <ScheduleSettings schedule={schedule} onSaveSchedule={handleSaveSchedule} />
           )}
 
           {activeView === 'storage' && sessionToken && (
-            <StorageUsageCard sessionToken={sessionToken} />
+            <StorageUsageCard sessionToken={sessionToken} canScan={canOperate} />
           )}
 
-          {activeView === 'drive' && (
+          {activeView === 'about' && sessionToken && (
+            <ApplicationInfoPage sessionToken={sessionToken} />
+          )}
+
+          {canOperate && activeView === 'appLogs' && sessionToken && (
+            <ApplicationLogsPage sessionToken={sessionToken} />
+          )}
+
+          {activeView === 'profile' && sessionToken && (
+            <ProfilePage
+              sessionToken={sessionToken}
+              googleClientId={authStatus.googleClientId}
+              user={user}
+              onUserUpdated={setUser}
+            />
+          )}
+
+          {activeView === 'users' && sessionToken && canManageUsers && (
+            <UsersPage sessionToken={sessionToken} currentUserId={user.id} />
+          )}
+
+          {canOperate && activeView === 'drive' && (
             <DriveFileManager
               files={driveFiles}
               quota={driveQuota}
@@ -1269,7 +1321,7 @@ export default function App() {
             />
           )}
 
-          {activeView === 'config' && (
+          {canOperate && activeView === 'config' && (
             <ServerConfigPanel
               config={config}
               schedule={schedule}
@@ -1281,7 +1333,7 @@ export default function App() {
         </main>
       </div>
 
-      <SetupWizard
+      {canOperate && <SetupWizard
         isOpen={showSetupWizard}
         operatorLabel={operatorLabel}
         config={config}
@@ -1300,7 +1352,7 @@ export default function App() {
         onSaveFolderToConfig={handleSaveFolderFromWizard}
         onNavigate={navigateToView}
         onComplete={handleCompleteSetup}
-      />
+      />}
     </div>
   );
 }

@@ -9,9 +9,26 @@ export const VIEW_PATHS: Record<ActiveView, string> = {
   schedule: '/schedule',
   drive: '/drive',
   config: '/settings',
+  about: '/about',
+  appLogs: '/application-logs',
+  profile: '/profile',
+  users: '/users',
 };
 
-const VIEWS: ActiveView[] = ['overview', 'backup', 'targets', 'storage', 'history', 'schedule', 'drive', 'config'];
+const VIEWS: ActiveView[] = [
+  'overview',
+  'backup',
+  'targets',
+  'storage',
+  'history',
+  'schedule',
+  'drive',
+  'config',
+  'about',
+  'appLogs',
+  'profile',
+  'users',
+];
 
 export function getViewFromPath(pathname: string): ActiveView {
   return VIEWS.find((view) => VIEW_PATHS[view] === pathname) || 'overview';

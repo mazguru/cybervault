@@ -55,18 +55,32 @@ export async function restoreSession(): Promise<{ user: AuthUser; token: string 
   if (!response.ok) throw new Error(`Pemeriksaan sesi gagal (HTTP ${response.status}).`);
 
   const data = (await response.json()) as {
-    user?: { sub?: string; authMethod?: string; displayName?: string; email?: string };
+    user?: {
+      sub?: string;
+      userId?: string;
+      authMethod?: string;
+      displayName?: string;
+      email?: string;
+      role?: AuthUser['role'];
+    };
   };
   const session = data.user;
-  if (!session?.sub || !session.displayName || (session.authMethod !== 'local' && session.authMethod !== 'google')) {
+  if (
+    !session?.sub ||
+    !session.userId ||
+    !session.displayName ||
+    !session.role ||
+    (session.authMethod !== 'local' && session.authMethod !== 'google')
+  ) {
     throw new Error('Respons pemeriksaan sesi tidak valid.');
   }
   return {
     token,
     user: {
-      id: session.sub,
+      id: session.userId,
       authMethod: session.authMethod,
       displayName: session.displayName,
+      role: session.role,
       ...(session.authMethod === 'local' ? { username: session.sub.slice('local:'.length) } : {}),
       ...(session.email ? { email: session.email } : {}),
     },
@@ -110,6 +124,19 @@ function waitForGoogleGsi(timeoutMs = 5000): Promise<void> {
 }
 
 export async function requestGoogleDriveAccessToken(clientId: string): Promise<string> {
+  const token = await requestGoogleToken(
+    clientId,
+    'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile'
+  );
+  driveAccessToken = token;
+  return token;
+}
+
+export function requestGoogleIdentityToken(clientId: string): Promise<string> {
+  return requestGoogleToken(clientId, 'openid email profile');
+}
+
+async function requestGoogleToken(clientId: string, scope: string): Promise<string> {
   if (!clientId) {
     throw new Error(
       'Google Client ID belum dikonfigurasi. Tambahkan VITE_GOOGLE_CLIENT_ID pada file .env server.'
@@ -127,8 +154,7 @@ export async function requestGoogleDriveAccessToken(clientId: string): Promise<s
 
     const tokenClient = oauth2.initTokenClient({
       client_id: clientId,
-      scope:
-        'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile',
+      scope,
       callback: (resp) => {
         if (resp.error || !resp.access_token) {
           reject(
@@ -136,7 +162,6 @@ export async function requestGoogleDriveAccessToken(clientId: string): Promise<s
           );
           return;
         }
-        driveAccessToken = resp.access_token;
         resolve(resp.access_token);
       },
       error_callback: (err) => {

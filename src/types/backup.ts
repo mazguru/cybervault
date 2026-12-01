@@ -1,8 +1,22 @@
-export type ActiveView = 'overview' | 'backup' | 'targets' | 'storage' | 'history' | 'schedule' | 'drive' | 'config';
+export type ActiveView =
+  | 'overview'
+  | 'backup'
+  | 'targets'
+  | 'storage'
+  | 'history'
+  | 'schedule'
+  | 'drive'
+  | 'config'
+  | 'about'
+  | 'appLogs'
+  | 'profile'
+  | 'users';
 
 export type BackupFrequency = 'daily' | 'weekly' | 'monthly' | 'interval_6h' | 'interval_12h';
 
 export type ServerTimezone = 'Asia/Jakarta' | 'Asia/Makassar' | 'Asia/Jayapura' | 'UTC';
+export type UserRole = 'super_admin' | 'admin' | 'user';
+export type UserLoginMethod = 'local' | 'environment' | 'google';
 
 export interface AuthUser {
   id: string;
@@ -10,6 +24,18 @@ export interface AuthUser {
   email?: string;
   displayName: string;
   authMethod: 'local' | 'google';
+  role: UserRole;
+}
+
+export interface ManagedUser extends AuthUser {
+  createdAt: string;
+  accountSource: UserLoginMethod;
+  hasLocalPassword: boolean;
+  status: 'pending' | 'active' | 'rejected';
+  googleAccount: {
+    email: string;
+    linkedAt: string;
+  } | null;
 }
 
 export interface AuthStatus {
@@ -78,6 +104,18 @@ export interface StorageUsageReport {
     issues: string[];
   }>;
   recommendations: string[];
+}
+
+export interface StorageUsageHistoryResponse {
+  latest: StorageUsageReport | null;
+  history: StorageUsageReport[];
+}
+
+export interface ApplicationLogEntry {
+  id: string;
+  timestamp: string;
+  level: 'INFO' | 'WARN' | 'ERROR';
+  message: string;
 }
 
 export interface BackupConfig {

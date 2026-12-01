@@ -4,10 +4,10 @@ CyberVault adalah aplikasi web full-stack **100% mandiri di VPS CyberPanel** (Re
 
 ## Fitur Utama
 
-1. **Dua Opsi Login Terproteksi**:
+1. **Login dan Role Pengguna**:
    - **Login Lokal (Username & Password)**: Di-hash dengan `scrypt` + *salt* di server (`data/cybervault-db.json`) atau dikonfigurasi melalui `ADMIN_USERNAME` & `ADMIN_PASSWORD` di `.env`. Jika belum diatur, form *Setup Admin Pertama* akan muncul otomatis dan langsung terkunci begitu kredensial dibuat.
-   - **Login dengan Google Drive**: Autentikasi melalui Google OAuth yang diverifikasi oleh backend sekaligus langsung memberikan akses ke **Google Drive API**. Operator yang masuk via Login Lokal juga dapat menghubungkan Google Drive kapan saja dari sidebar atau wizard.
-   - Sesi CyberVault disimpan di `sessionStorage` tab browser dan diverifikasi kembali saat reload. Sesi berakhir setelah 12 jam, saat logout, atau saat tab ditutup; tanpa `SESSION_SECRET` yang tetap, restart server juga membatalkan sesi. Token Google Drive hanya berada di memori dan perlu dihubungkan kembali setelah reload.
+   - **Login dengan Google**: Google OAuth memverifikasi identitas; pendaftar baru menunggu persetujuan Super Admin. Akses Google Drive diminta secara terpisah dari halaman Drive.
+   - Pengguna dibagi menjadi Super Admin, Admin, dan User. Pendaftaran mandiri wajib melalui Google dan harus disetujui Super Admin. Sesi CyberVault disimpan di `sessionStorage` tab browser; akses Google Drive diminta secara terpisah.
 2. **Setup Awal Interaktif**: Panduan 4 langkah otomatis saat pertama kali masuk untuk menyinkronkan daftar website CyberPanel, menghubungkan Google Drive (`OAuth` atau `rclone`), meninjau jadwal otomatis 24/7, dan memeriksa kesiapan pemasangan di VPS.
 3. **Daftar Website yang Di-Backup**: Menampilkan daftar website CyberPanel beserta pilihan website yang disertakan, serta tombol **Sinkronkan CyberPanel** (`cyberpanel listWebsitesJson` / `/usr/local/lsws/conf/vhosts`) otomatis saat dijalankan di server CyberPanel.
 4. **Tombol "Backup Sekarang" Real-Time**: Menampilkan tahap dan domain yang sedang diproses serta log mulai dari eksekusi `cyberpanel createBackup`, pengemasan `.tar.gz`, hingga pengunggahan ke Google Drive (`OAuth` maupun `rclone`) atau penyimpanan snapshot lokal (`data/backups/`). Status, progres, dan hingga 500 baris log per backup tersimpan di server dan diperbarui setiap 2 detik, termasuk setelah reload. Riwayat mencakup hingga 100 backup; restart server menandai backup yang belum selesai sebagai terputus. Persentase adalah perkiraan tahapan, bukan progres ukuran data atau jaminan seluruh arsip berhasil.
@@ -18,6 +18,7 @@ CyberVault adalah aplikasi web full-stack **100% mandiri di VPS CyberPanel** (Re
 ## Panduan Pengembangan & Pemasangan
 
 - **Dokumentasi API dan data**: [`docs/API_DAN_DATA.md`](docs/API_DAN_DATA.md)
+- **Panduan developer Google OAuth**: [`docs/PANDUAN_OAUTH_GOOGLE.md`](docs/PANDUAN_OAUTH_GOOGLE.md)
 - **Pengembangan Lokal di Laragon (Windows)**: [`docs/PANDUAN_LARAGON.md`](docs/PANDUAN_LARAGON.md)
 - **Pemasangan di VPS CyberPanel**: [`docs/PANDUAN_CYBERPANEL.md`](docs/PANDUAN_CYBERPANEL.md)
 

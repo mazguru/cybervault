@@ -4,6 +4,7 @@ import type { AuthenticatedRequest, RequireAuth } from './route-types.ts';
 
 interface ConfigRouterDependencies {
   requireAuth: RequireAuth;
+  requireAdmin: RequireAuth;
   sanitizeDomainPathsMap: (
     rawMap: unknown,
     allowedDomains: string[],
@@ -15,8 +16,8 @@ interface ConfigRouterDependencies {
 
 export function createConfigRouter(dependencies: ConfigRouterDependencies) {
   const router = express.Router();
-  const { requireAuth, sanitizeDomainPathsMap, DOMAIN_REGEX, TIME_REGEX } = dependencies;
-  router.put('/api/config', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  const { requireAuth, requireAdmin, sanitizeDomainPathsMap, DOMAIN_REGEX, TIME_REGEX } = dependencies;
+  router.put('/api/config', requireAuth, requireAdmin, (req: AuthenticatedRequest, res: Response) => {
     const body = (req.body || {}) as Partial<StoredBackupConfig>;
     const store = loadStore();
 
@@ -57,7 +58,7 @@ export function createConfigRouter(dependencies: ConfigRouterDependencies) {
     res.json({ config: updated });
   });
 
-  router.put('/api/schedule', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  router.put('/api/schedule', requireAuth, requireAdmin, (req: AuthenticatedRequest, res: Response) => {
     const body = (req.body || {}) as Partial<StoredBackupSchedule>;
     const store = loadStore();
 

@@ -1,10 +1,14 @@
 import type { NextFunction, Request, Response } from 'express';
 
+import type { UserRole } from '../types/backup.ts';
+
 export interface SessionPayload {
   sub: string;
+  userId: string;
   authMethod: 'local' | 'google';
   displayName: string;
   email?: string;
+  role: UserRole;
   exp: number;
 }
 
@@ -13,6 +17,12 @@ export interface AuthenticatedRequest extends Request {
 }
 
 export type RequireAuth = (
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) => void;
+
+export type RequireRole = (
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction

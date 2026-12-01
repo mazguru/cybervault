@@ -16,6 +16,7 @@ interface BackupPipelineResult {
 
 interface BackupRouterDependencies {
   requireAuth: RequireAuth;
+  requireAdmin: RequireAuth;
   isBackgroundJobRunning: () => boolean;
   setBackgroundJobRunning: (value: boolean) => void;
   sanitizeDomainPathsMap: (
@@ -46,6 +47,7 @@ export function createBackupRouter(dependencies: BackupRouterDependencies) {
   const router = express.Router();
   const {
     requireAuth,
+    requireAdmin,
     isBackgroundJobRunning,
     setBackgroundJobRunning,
     sanitizeDomainPathsMap,
@@ -59,14 +61,17 @@ export function createBackupRouter(dependencies: BackupRouterDependencies) {
   } = dependencies;
   router.get('/api/backup/status', requireAuth, (_req: AuthenticatedRequest, res: Response) => {
     const store = loadStore();
+    const latestRun = store.runs[0] || null;
     res.setHeader('Cache-Control', 'no-store');
     res.json({
-      run: store.runs[0] || null,
+      run: latestRun && _req.sessionUser?.role === 'user'
+        ? (({ logs: _logs, ...run }) => run)(latestRun)
+        : latestRun,
       runs: store.runs.map(({ logs: _logs, ...run }) => run),
     });
   });
 
-  router.delete('/api/backup/logs', requireAuth, (_req: AuthenticatedRequest, res: Response) => {
+  router.delete('/api/backup/logs', requireAuth, requireAdmin, (_req: AuthenticatedRequest, res: Response) => {
     const store = loadStore();
     const run = store.runs[0];
     if (run?.status === 'running') {
@@ -81,7 +86,7 @@ export function createBackupRouter(dependencies: BackupRouterDependencies) {
   });
 
   // Real-time Backup Now SSE endpoint
-  router.post('/api/backup/run', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  router.post('/api/backup/run', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
     if (isBackgroundJobRunning()) {
       res.status(409).json({ error: 'Backup lain sedang berjalan. Tunggu hingga selesai.' });
       return;

@@ -26,11 +26,25 @@ test('restores a persisted session using the verified server identity', async ()
   globalThis.fetch = async (input, init) => {
     assert.equal(input, '/api/auth/me');
     assert.deepEqual(init?.headers, { Authorization: 'Bearer saved-token' });
-    return Response.json({ user: { sub: 'local:admin', authMethod: 'local', displayName: 'admin' } });
+    return Response.json({
+      user: {
+        sub: 'local:admin',
+        userId: 'user-123',
+        authMethod: 'local',
+        displayName: 'admin',
+        role: 'super_admin',
+      },
+    });
   };
   assert.deepEqual(await restoreSession(), {
     token: 'saved-token',
-    user: { id: 'local:admin', username: 'admin', authMethod: 'local', displayName: 'admin' },
+    user: {
+      id: 'user-123',
+      username: 'admin',
+      authMethod: 'local',
+      displayName: 'admin',
+      role: 'super_admin',
+    },
   });
 });
 

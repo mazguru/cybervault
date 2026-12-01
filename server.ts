@@ -9,12 +9,17 @@ import zlib from 'node:zlib';
 import dotenv from 'dotenv';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type { AuthenticatedRequest, BackupRunPayload, SessionPayload } from './src/server-routes/route-types.ts';
+import type { UserRole } from './src/types/backup.ts';
 import { createAuthRouter } from './src/server-routes/auth.ts';
 import { createSystemRouter } from './src/server-routes/system.ts';
 import { createConfigRouter } from './src/server-routes/config.ts';
 import { createIntegrationsRouter } from './src/server-routes/integrations.ts';
 import { createBackupRouter } from './src/server-routes/backup.ts';
+import { createUsersRouter } from './src/server-routes/users.ts';
+import { createProfileRouter } from './src/server-routes/profile.ts';
 import { createStorageUsageRouter, type DatabaseUsage, type StorageTarget } from './src/server-routes/storage-usage.ts';
+import { createApplicationLogsRouter } from './src/server-routes/application-logs.ts';
+import { appendApplicationLog } from './src/lib/application-log-store.ts';
 import {
   getMoodleDataPath,
   parseProjectDatabaseConfig,
@@ -98,7 +103,13 @@ function verifySessionToken(token: string): SessionPayload | null {
 
   try {
     const decoded = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SessionPayload;
-    if (!decoded.sub || !decoded.exp || decoded.exp < Date.now()) {
+    if (
+      !decoded.sub ||
+      !decoded.userId ||
+      !decoded.exp ||
+      decoded.exp < Date.now() ||
+      !['super_admin', 'admin', 'user'].includes(decoded.role)
+    ) {
       return null;
     }
     return decoded;
@@ -115,8 +126,39 @@ function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunctio
     res.status(401).json({ error: 'Sesi tidak valid atau telah berakhir. Silakan masuk kembali.' });
     return;
   }
+  const store = loadStore();
+  const user = store.users.find((item) => item.id === session.userId);
+  if (!user || user.status !== 'active') {
+    res.status(401).json({ error: 'Akun tidak aktif atau tidak ditemukan. Silakan hubungi Super Admin.' });
+    return;
+  }
+  if (session.authMethod === 'google' && !user.googleAccount) {
+    res.status(401).json({ error: 'Akun Google tidak lagi terhubung. Silakan masuk kembali.' });
+    return;
+  }
+  if (
+    session.authMethod === 'local' &&
+    user.accountSource === 'environment' &&
+    getEnvAdminCredentials()?.username.toLowerCase() !== user.username.toLowerCase()
+  ) {
+    res.status(401).json({ error: 'Kredensial environment akun ini sudah tidak berlaku.' });
+    return;
+  }
+  session.role = user.role;
+  session.displayName = user.displayName;
+  session.email = user.googleAccount?.email || undefined;
   req.sessionUser = session;
   next();
+}
+
+function requireRoles(...roles: UserRole[]) {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    if (!req.sessionUser || !roles.includes(req.sessionUser.role)) {
+      res.status(403).json({ error: 'Anda tidak memiliki izin untuk melakukan tindakan ini.' });
+      return;
+    }
+    next();
+  };
 }
 
 function getEnvAdminCredentials(): { username: string; password: string } | null {
@@ -1587,10 +1629,39 @@ function startBackendSchedulerLoop() {
 
 async function startServer() {
   const app = express();
+  const trustedProxy = (process.env.TRUST_PROXY || '').trim();
+  if (trustedProxy) app.set('trust proxy', trustedProxy);
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+    next();
+  });
   app.use(express.json({ limit: '1mb' }));
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.path.startsWith('/api/')) {
+      res.on('finish', () => {
+        const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
+        if (!isMutation && res.statusCode < 400) return;
+        const level = res.statusCode >= 500 ? 'ERROR' : res.statusCode >= 400 ? 'WARN' : 'INFO';
+        try {
+          appendApplicationLog(`${req.method} ${req.path} selesai dengan HTTP ${res.statusCode}.`, level);
+        } catch (error) {
+          console.error('Gagal menyimpan log aktivitas aplikasi:', error);
+        }
+      });
+    }
+    next();
+  });
 
   const isCyberPanelHost = () =>
     Boolean(findCyberPanelCliBinary() || fs.existsSync('/usr/local/lsws/conf/vhosts'));
+  const requireAdmin = requireRoles('super_admin', 'admin');
+  const requireAdminAuth: typeof requireAuth = (req, res, next) =>
+    requireAuth(req, res, () => requireAdmin(req, res, next));
+  const requireSuperAdminAuth: typeof requireAuth = (req, res, next) =>
+    requireAuth(req, res, () => requireRoles('super_admin')(req, res, next));
+  app.use(createApplicationLogsRouter({ requireAdmin: requireAdminAuth }));
+  app.use(createUsersRouter({ requireSuperAdmin: requireSuperAdminAuth }));
+  app.use(createProfileRouter({ requireAuth }));
   app.use(createAuthRouter({
     requireAuth,
     getEnvAdminCredentials,
@@ -1608,12 +1679,14 @@ async function startServer() {
   }));
   app.use(createStorageUsageRouter({
     requireAuth,
+    requireAdmin,
     getTargets: getStorageTargets,
     getDatabaseUsage: getProjectDatabaseUsage,
   }));
-  app.use(createConfigRouter({ requireAuth, sanitizeDomainPathsMap, DOMAIN_REGEX, TIME_REGEX }));
+  app.use(createConfigRouter({ requireAuth, requireAdmin, sanitizeDomainPathsMap, DOMAIN_REGEX, TIME_REGEX }));
   app.use(createIntegrationsRouter({
     requireAuth,
+    requireAdmin,
     discoverLocalCyberPanelWebsites,
     validateCyberPanelUrl,
     findRcloneBinary,
@@ -1623,6 +1696,7 @@ async function startServer() {
   }));
   app.use(createBackupRouter({
     requireAuth,
+    requireAdmin,
     isBackgroundJobRunning: () => isBackgroundJobRunning,
     setBackgroundJobRunning: (value) => { isBackgroundJobRunning = value; },
     sanitizeDomainPathsMap,
@@ -1660,6 +1734,11 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`CyberVault standalone server listening on http://0.0.0.0:${PORT}`);
+    try {
+      appendApplicationLog(`CyberVault berjalan pada port ${PORT} (${IS_PRODUCTION ? 'produksi' : 'pengembangan'}).`);
+    } catch (error) {
+      console.error('Gagal menyimpan log startup aplikasi:', error);
+    }
   });
 }
 

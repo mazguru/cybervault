@@ -2,6 +2,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import express, { type Response } from 'express';
+import { loadStorageUsageHistory, saveStorageUsageReport } from '../lib/storage-usage-store.ts';
+import type { StorageUsageHistoryResponse, StorageUsageReport } from '../types/backup.ts';
 import type { AuthenticatedRequest, RequireAuth } from './route-types.ts';
 
 const DOMAIN_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9.-]{0,125}[a-zA-Z0-9]$/;
@@ -46,6 +48,7 @@ export interface DatabaseUsage {
 
 interface StorageRouterDependencies {
   requireAuth: RequireAuth;
+  requireAdmin: RequireAuth;
   getTargets: () => StorageTarget[];
   getDatabaseUsage: (projectPath: string) => Promise<DatabaseUsage>;
 }
@@ -248,77 +251,93 @@ function getOptimizationRecommendations(
 
 export function createStorageUsageRouter(dependencies: StorageRouterDependencies) {
   const router = express.Router();
-  const { requireAuth, getTargets, getDatabaseUsage } = dependencies;
+  const { requireAuth, requireAdmin, getTargets, getDatabaseUsage } = dependencies;
 
-  router.get('/api/storage-usage', requireAuth, async (_req: AuthenticatedRequest, res: Response) => {
+  router.get('/api/storage-usage', requireAuth, (_req: AuthenticatedRequest, res: Response) => {
+    try {
+      const history = loadStorageUsageHistory();
+      const response: StorageUsageHistoryResponse = { latest: history[0] || null, history };
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(response);
+    } catch (error) {
+      console.error('Gagal membaca riwayat penggunaan penyimpanan:', error);
+      res.status(500).json({ error: 'Gagal membaca riwayat penggunaan penyimpanan.' });
+    }
+  });
+
+  router.post('/api/storage-usage/scan', requireAuth, requireAdmin, async (_req: AuthenticatedRequest, res: Response) => {
     try {
       const targets = getTargets().filter(
         (target) => DOMAIN_REGEX.test(target.domain) && path.isAbsolute(target.path)
       );
-      const websites = await mapWithConcurrency(targets, MAX_CONCURRENT_TARGETS, async (target) => {
-        const websitePromise = safeScanDirectory(target.path);
-        const emailPromise = safeScanDirectory(path.join('/home', target.domain, 'mail'));
-        const additionalPathPromises = (target.additionalPaths || [])
-          .filter((additionalPath) => path.isAbsolute(additionalPath))
-          .map((additionalPath) => safeScanDirectory(additionalPath));
-        const databasePromise = getDatabaseUsage(target.path);
-        const [websiteResult, emailResult, additionalPathResults, databaseResult] = await Promise.all([
-          websitePromise,
-          emailPromise,
-          Promise.all(additionalPathPromises),
-          databasePromise.catch((): DatabaseUsage => ({
-            status: 'unavailable',
-            database: null,
-            sizeBytes: null,
-            message: 'Gagal memeriksa ukuran database.',
-          })),
-        ]);
-        const website = websiteResult.scan;
-        const email = emailResult.scan;
-        const additionalScans = additionalPathResults
-          .map((result, index) => ({ ...result, path: target.additionalPaths?.[index] || '' }));
-        const scanIssues = [
-          ...(website?.issues ?? []),
-          ...(websiteResult.error ? [websiteResult.error] : []),
-          ...additionalScans.flatMap((result) => result.scan?.issues || []),
-          ...additionalScans.flatMap((result) => result.error ? [result.error] : []),
-        ];
-        if (!website && !websiteResult.error) {
-          scanIssues.push('Direktori website tidak ditemukan.');
-        }
-        const websiteStatus: 'available' | 'unavailable' | 'not_found' = website
-          ? 'available'
-          : websiteResult.error
-            ? 'unavailable'
-            : 'not_found';
-        const emailStatus: 'available' | 'not_found' | 'unavailable' = emailResult.error
-          ? 'unavailable'
-          : email
+      const websites: StorageUsageReport['websites'] = await mapWithConcurrency(
+        targets,
+        MAX_CONCURRENT_TARGETS,
+        async (target) => {
+          const websitePromise = safeScanDirectory(target.path);
+          const emailPromise = safeScanDirectory(path.join('/home', target.domain, 'mail'));
+          const additionalPathPromises = (target.additionalPaths || [])
+            .filter((additionalPath) => path.isAbsolute(additionalPath))
+            .map((additionalPath) => safeScanDirectory(additionalPath));
+          const databasePromise = getDatabaseUsage(target.path);
+          const [websiteResult, emailResult, additionalPathResults, databaseResult] = await Promise.all([
+            websitePromise,
+            emailPromise,
+            Promise.all(additionalPathPromises),
+            databasePromise.catch((): DatabaseUsage => ({
+              status: 'unavailable',
+              database: null,
+              sizeBytes: null,
+              message: 'Gagal memeriksa ukuran database.',
+            })),
+          ]);
+          const website = websiteResult.scan;
+          const email = emailResult.scan;
+          const additionalScans = additionalPathResults
+            .map((result, index) => ({ ...result, path: target.additionalPaths?.[index] || '' }));
+          const scanIssues = [
+            ...(website?.issues ?? []),
+            ...(websiteResult.error ? [websiteResult.error] : []),
+            ...additionalScans.flatMap((result) => result.scan?.issues || []),
+            ...additionalScans.flatMap((result) => result.error ? [result.error] : []),
+          ];
+          if (!website && !websiteResult.error) {
+            scanIssues.push('Direktori website tidak ditemukan.');
+          }
+          const websiteStatus: 'available' | 'unavailable' | 'not_found' = website
             ? 'available'
-            : 'not_found';
-        return {
-          domain: target.domain,
-          path: target.path,
-          additionalPaths: additionalScans.filter((result) => result.scan).map((result) => result.path),
-          websiteStatus,
-          websiteBytes: website
-            ? website.sizeBytes + additionalScans.reduce((sum, result) => sum + (result.scan?.sizeBytes || 0), 0)
-            : null,
-          cacheBytes: website
-            ? website.cacheBytes + additionalScans.reduce((sum, result) => sum + (result.scan?.cacheBytes || 0), 0)
-            : null,
-          entriesScanned: (website?.entriesScanned ?? 0) +
-            additionalScans.reduce((sum, result) => sum + (result.scan?.entriesScanned || 0), 0),
-          partial:
-            (website?.partial ?? Boolean(websiteResult.error)) ||
-            additionalScans.some((result) => result.scan?.partial || result.error),
-          scanIssues,
-          database: databaseResult,
-          emailBytes: email?.sizeBytes ?? null,
-          emailStatus,
-          emailMessage: emailResult.error,
-        };
-      });
+            : websiteResult.error
+              ? 'unavailable'
+              : 'not_found';
+          const emailStatus: 'available' | 'not_found' | 'unavailable' = emailResult.error
+            ? 'unavailable'
+            : email
+              ? 'available'
+              : 'not_found';
+          return {
+            domain: target.domain,
+            path: target.path,
+            additionalPaths: additionalScans.filter((result) => result.scan).map((result) => result.path),
+            websiteStatus,
+            websiteBytes: website
+              ? website.sizeBytes + additionalScans.reduce((sum, result) => sum + (result.scan?.sizeBytes || 0), 0)
+              : null,
+            cacheBytes: website
+              ? website.cacheBytes + additionalScans.reduce((sum, result) => sum + (result.scan?.cacheBytes || 0), 0)
+              : null,
+            entriesScanned: (website?.entriesScanned ?? 0) +
+              additionalScans.reduce((sum, result) => sum + (result.scan?.entriesScanned || 0), 0),
+            partial:
+              (website?.partial ?? Boolean(websiteResult.error)) ||
+              additionalScans.some((result) => result.scan?.partial || result.error),
+            scanIssues,
+            database: databaseResult,
+            emailBytes: email?.sizeBytes ?? null,
+            emailStatus,
+            emailMessage: emailResult.error,
+          };
+        }
+      );
 
       const serverStorageLocations: ServerStoragePath[] = process.platform === 'linux'
         ? [
@@ -329,7 +348,7 @@ export function createStorageUsageRouter(dependencies: StorageRouterDependencies
             })),
           ]
         : [];
-      const serverPaths = await mapWithConcurrency(
+      const serverPaths: StorageUsageReport['serverPaths'] = await mapWithConcurrency(
         serverStorageLocations,
         MAX_CONCURRENT_TARGETS,
         async (location) => {
@@ -356,14 +375,17 @@ export function createStorageUsageRouter(dependencies: StorageRouterDependencies
         console.error('Gagal membaca kapasitas disk untuk audit optimasi:', error);
       }
 
-      res.setHeader('Cache-Control', 'no-store');
-      res.json({
+      const report: StorageUsageReport = {
         scannedAt: new Date().toISOString(),
         auditMode: 'read-only',
         websites,
         serverPaths,
         recommendations: getOptimizationRecommendations(websites, serverPaths, disk),
-      });
+      };
+      const history = saveStorageUsageReport(report);
+      const response: StorageUsageHistoryResponse = { latest: history[0] || null, history };
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(response);
     } catch (error) {
       console.error('Gagal memindai penggunaan penyimpanan website:', error);
       res.status(500).json({ error: 'Gagal memindai penggunaan penyimpanan website.' });

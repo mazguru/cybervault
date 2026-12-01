@@ -1,11 +1,33 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import type { UserLoginMethod, UserRole } from './src/types/backup.ts';
 
 export interface StoredAdminCredential {
   username: string;
   passwordHash: string;
   claimedAt: string;
+}
+
+export type { UserLoginMethod, UserRole } from './src/types/backup.ts';
+
+export interface StoredUser {
+  id: string;
+  username: string;
+  displayName: string;
+  email: string;
+  passwordHash: string | null;
+  role: UserRole;
+  status: 'pending' | 'active' | 'rejected';
+  createdAt: string;
+  accountSource: UserLoginMethod;
+  googleAccount: StoredGoogleAccount | null;
+}
+
+export interface StoredGoogleAccount {
+  subject: string;
+  email: string;
+  linkedAt: string;
 }
 
 export interface StoredBackupConfig {
@@ -62,7 +84,7 @@ export interface StoredBackupRun {
 }
 
 export interface CyberVaultStoreData {
-  adminCredential: StoredAdminCredential | null;
+  users: StoredUser[];
   config: StoredBackupConfig;
   schedule: StoredBackupSchedule;
   runs: StoredBackupRun[];
@@ -78,6 +100,31 @@ function writeJsonFile(filePath: string, data: unknown): void {
   const tempPath = `${filePath}.tmp.${process.pid}`;
   fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), { encoding: 'utf8', mode: 0o600 });
   fs.renameSync(tempPath, filePath);
+}
+
+function isStoredUser(value: unknown): value is StoredUser {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const user = value as Record<string, unknown>;
+  const googleAccount = user.googleAccount;
+  const validGoogleAccount = googleAccount === null || (
+    typeof googleAccount === 'object' &&
+    !Array.isArray(googleAccount) &&
+    typeof (googleAccount as Record<string, unknown>).subject === 'string' &&
+    typeof (googleAccount as Record<string, unknown>).email === 'string' &&
+    typeof (googleAccount as Record<string, unknown>).linkedAt === 'string'
+  );
+  return (
+    typeof user.id === 'string' &&
+    typeof user.username === 'string' &&
+    typeof user.displayName === 'string' &&
+    typeof user.email === 'string' &&
+    (typeof user.passwordHash === 'string' || user.passwordHash === null) &&
+    (user.accountSource === 'local' || user.accountSource === 'environment' || user.accountSource === 'google') &&
+    (user.role === 'super_admin' || user.role === 'admin' || user.role === 'user') &&
+    (user.status === 'pending' || user.status === 'active' || user.status === 'rejected') &&
+    typeof user.createdAt === 'string' &&
+    validGoogleAccount
+  );
 }
 
 function loadBackupLogs(): Record<string, StoredBackupLogEntry[]> {
@@ -96,7 +143,7 @@ function loadBackupLogs(): Record<string, StoredBackupLogEntry[]> {
 function createDefaultStoreData(): CyberVaultStoreData {
   const now = new Date().toISOString();
   return {
-    adminCredential: null,
+    users: [],
     config: {
       id: 'default-config',
       serverName: 'CyberPanel Server',
@@ -159,7 +206,7 @@ export function loadStore(): CyberVaultStoreData {
     return initial;
   }
 
-  let parsed: Partial<CyberVaultStoreData>;
+  let parsed: Partial<CyberVaultStoreData> & { adminCredential?: StoredAdminCredential | null };
   try {
     const raw = fs.readFileSync(DB_FILE, 'utf8');
     parsed = JSON.parse(raw) as Partial<CyberVaultStoreData>;
@@ -169,10 +216,31 @@ export function loadStore(): CyberVaultStoreData {
     return fallback;
   }
 
+  if (Array.isArray(parsed.users) && !parsed.users.every(isStoredUser)) {
+    throw new Error('File data/cybervault-db.json berisi data pengguna yang tidak valid.');
+  }
+
   const defaults = createDefaultStoreData();
   const runs = Array.isArray(parsed.runs) ? parsed.runs.slice(0, 100) : [];
+  const users = Array.isArray(parsed.users)
+    ? parsed.users
+    : parsed.adminCredential
+      ? [{
+          id: 'legacy-super-admin',
+          username: parsed.adminCredential.username,
+          displayName: parsed.adminCredential.username,
+          email: '',
+          passwordHash: parsed.adminCredential.passwordHash,
+          accountSource: 'local' as const,
+          role: 'super_admin' as const,
+          status: 'active' as const,
+          createdAt: parsed.adminCredential.claimedAt,
+          googleAccount: null,
+        }]
+      : [];
   const backupLogs = loadBackupLogs();
   let migratedLegacyLogs = false;
+  const migratedAdmin = !Array.isArray(parsed.users) && Boolean(parsed.adminCredential);
 
   for (const run of runs) {
     if (Array.isArray(backupLogs[run.id])) {
@@ -187,12 +255,14 @@ export function loadStore(): CyberVaultStoreData {
 
   if (migratedLegacyLogs) writeJsonFile(BACKUP_LOGS_FILE, backupLogs);
 
-  return {
-    adminCredential: parsed.adminCredential ?? null,
+  const data: CyberVaultStoreData = {
+    users,
     config: { ...defaults.config, ...(parsed.config || {}) },
     schedule: { ...defaults.schedule, ...(parsed.schedule || {}) },
     runs,
   };
+  if (migratedAdmin) saveStore(data);
+  return data;
 }
 
 export function saveStore(data: CyberVaultStoreData): void {

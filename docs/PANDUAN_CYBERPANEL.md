@@ -13,7 +13,7 @@ Panduan ini menjelaskan langkah demi langkah untuk memasang aplikasi **CyberVaul
    - Dashboard memulihkan status, progres dan hingga 500 baris log setiap backup dari server setelah reload, lalu memperbaruinya setiap 2 detik. Maksimal 100 riwayat disimpan. Restart server menghentikan proses aplikasi dan menandai backup yang belum selesai sebagai terputus; periksa arsip sebelum mengulangi.
 3. **Dua Opsi Login + Koneksi Google Drive**:
    - **Opsi 1 — Login Lokal**: Username & password administrator lokal (diatur saat *Setup Admin Pertama* di UI atau melalui `.env`).
-   - **Opsi 2 — Login dengan Google Drive**: Tombol *Sign in with Google Drive* untuk masuk sekaligus mengotorisasi akses Google Drive API dari browser.
+   - **Login Google**: Google OAuth memverifikasi identitas; pendaftar baru menunggu persetujuan Super Admin. Akses Drive diotorisasi secara terpisah.
    - **Sinkronisasi `rclone` VPS (Direkomendasikan untuk File Besar & Cron Malam)**: Memungkinkan backup terjadwal 24/7 dan tampilan daftar file Google Drive berjalan langsung dari server VPS.
 
 ---
@@ -338,16 +338,18 @@ systemctl restart lsws
 
 ---
 
-## Langkah 5: Mengaktifkan Tombol "Login dengan Google Drive" di Domain Sendiri (Opsional)
+## Langkah 5: Mengaktifkan Login Google dan Google Drive di Domain Sendiri (Opsional)
 
-Tanpa langkah ini pun, **Login Lokal** dan **`rclone` VPS** sudah langsung bisa dipakai. Namun jika Anda ingin memakai tombol **Sign in with Google Drive** langsung dari browser di `https://backup.nurerna.my.id`:
+Tanpa langkah ini pun, **Login Lokal** dan **`rclone` VPS** sudah langsung bisa dipakai. Jika ingin mengaktifkan Login Google atau koneksi Google Drive browser di `https://backup.nurerna.my.id`:
 
 1. Buat atau pilih project di [Google Cloud Console](https://console.cloud.google.com/), aktifkan **Google Drive API**, dan siapkan layar persetujuan OAuth. Ikuti langkah 2.1–2.2 pada [panduan rclone](./PANDUAN_RCLONE.md); project yang sama boleh digunakan untuk kedua client.
 2. Buka **Google Auth Platform → Clients** (atau **APIs & Services → Credentials**) dan pilih **Create client** / **Create credentials → OAuth client ID**.
 3. Pilih **Web application**, beri nama client, lalu pada **Authorized JavaScript origins** masukkan origin aplikasi yang benar, misalnya `https://backup.nurerna.my.id`. Origin terdiri dari skema, host, dan port jika bukan port default, tanpa path atau garis miring di akhir. Tambahkan origin lain hanya jika aplikasi memang diakses dari sana.
 4. Klik **Create**, lalu salin **Client ID**. Untuk alur popup aplikasi ini tidak perlu mengisi redirect URI. Client ini berbeda dari client **Desktop app** untuk rclone.
 5. Di file `.env` server, isi `VITE_GOOGLE_CLIENT_ID` dengan Client ID Web application tersebut. Untuk membatasi siapa yang bisa login, isi `ALLOWED_GOOGLE_EMAILS` dengan alamat operator yang diizinkan, dipisahkan koma. Jika kosong, aplikasi tidak membatasi email operator Google. Jangan masukkan Client Secret ke `.env` atau frontend.
-6. Restart service dengan `systemctl restart cybervault`, buka aplikasi, lalu coba **Sign in with Google Drive**. Jika consent screen External berstatus Testing, akun yang login harus terdaftar sebagai test user. Tidak ada pengaturan Firebase yang diperlukan.
+6. Restart service dengan `systemctl restart cybervault`, lalu uji login Google. Pendaftar baru perlu disetujui Super Admin. Jika consent screen External berstatus Testing, akun yang login harus terdaftar sebagai test user. Login Google hanya memverifikasi identitas; koneksi Google Drive diminta secara terpisah pada halaman Drive.
+
+Panduan developer lengkap, termasuk scope login/Drive, pengaturan origin, dan troubleshooting, ada di [Panduan OAuth Google](./PANDUAN_OAUTH_GOOGLE.md).
 
 ---
 
@@ -362,7 +364,7 @@ Panduan lengkap instalasi dan autentikasi rclone pada VPS tanpa browser tersedia
 1. Buka `https://backup.nurerna.my.id` di browser.
 2. Pilih cara masuk:
    - **Tab Login Lokal**: Jika `ADMIN_PASSWORD` di `.env` dikosongkan, isi form **Setup Admin Pertama** untuk mengklaim username & password admin Anda. Setelah dibuat, form tersebut otomatis terkunci menjadi form login biasa.
-   - **Tab Google Drive**: Klik **Sign in with Google Drive** untuk masuk menggunakan akun Google operator (`datacenter2@nurerna.my.id`).
+   - **Login Google**: Pendaftar baru menunggu persetujuan Super Admin sebelum dapat masuk.
 3. Jendela **Setup Awal Panel Backup CyberPanel** akan muncul otomatis:
    - **Langkah 1**: Klik **Ambil dari CyberPanel** untuk menarik seluruh daftar website di server `nurerna.my.id`.
    - **Langkah 2**: Pastikan koneksi Google Drive (`OAuth` atau `rclone VPS`) dan folder `CyberPanel-Backups` sudah siap.

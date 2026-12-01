@@ -91,9 +91,23 @@ export function createSystemRouter(dependencies: SystemRouterDependencies) {
   router.get('/api/state', requireAuth, async (_req: AuthenticatedRequest, res: Response) => {
     const store = loadStore();
     const rcloneReady = await isRcloneRemoteReady();
+    const isReadOnlyUser = _req.sessionUser?.role === 'user';
+    const config = isReadOnlyUser
+      ? {
+          ...store.config,
+          cyberpanelUrl: '',
+          cyberpanelUsername: '',
+          domains: [],
+          domainPaths: {},
+          driveFolderId: '',
+        }
+      : store.config;
+    const schedule = isReadOnlyUser
+      ? { ...store.schedule, notifyEmail: '' }
+      : store.schedule;
     res.json({
-      config: store.config,
-      schedule: store.schedule,
+      config,
+      schedule,
       runs: store.runs.map(({ logs: _logs, ...run }) => run),
       hostInfo: {
         isCyberPanelHost: isCyberPanelHost(),

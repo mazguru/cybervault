@@ -1,24 +1,67 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HardDrive, RefreshCw, ShieldCheck } from 'lucide-react';
 import { formatBytes } from '../lib/format';
-import type { StorageUsageReport } from '../types/backup';
+import type { StorageUsageHistoryResponse, StorageUsageReport } from '../types/backup';
 
-export function StorageUsageCard({ sessionToken }: { sessionToken: string }) {
-  const [report, setReport] = useState<StorageUsageReport | null>(null);
+function formatScanTime(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
+
+export function StorageUsageCard({ sessionToken, canScan = true }: { sessionToken: string; canScan?: boolean }) {
+  const [history, setHistory] = useState<StorageUsageReport[]>([]);
+  const [selectedScanAt, setSelectedScanAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadingHistory, setLoadingHistory] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const report =
+    history.find((item) => item.scannedAt === selectedScanAt) || history[0] || null;
+
+  useEffect(() => {
+    let active = true;
+    const loadHistory = async () => {
+      setLoadingHistory(true);
+      try {
+        const response = await fetch('/api/storage-usage', {
+          headers: { Authorization: `Bearer ${sessionToken}` },
+          cache: 'no-store',
+        });
+        const data = (await response.json()) as StorageUsageHistoryResponse & { error?: string };
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        if (!active) return;
+        setHistory(data.history);
+        setSelectedScanAt(data.latest?.scannedAt || null);
+        setError(null);
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : 'Gagal memuat riwayat pemeriksaan.');
+        }
+      } finally {
+        if (active) setLoadingHistory(false);
+      }
+    };
+
+    void loadHistory();
+    return () => {
+      active = false;
+    };
+  }, [sessionToken]);
 
   const scanStorage = async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch('/api/storage-usage', {
+      const response = await fetch('/api/storage-usage/scan', {
+        method: 'POST',
         headers: { Authorization: `Bearer ${sessionToken}` },
         cache: 'no-store',
       });
-      const data = (await response.json()) as StorageUsageReport & { error?: string };
+      const data = (await response.json()) as StorageUsageHistoryResponse & { error?: string };
       if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
-      setReport(data);
+      setHistory(data.history);
+      setSelectedScanAt(data.latest?.scannedAt || null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memeriksa penyimpanan.');
     } finally {
@@ -37,27 +80,54 @@ export function StorageUsageCard({ sessionToken }: { sessionToken: string }) {
             Website, cache, database, dan email · pemeriksaan baca-saja
           </p>
         </div>
-        <button
+        {canScan && <button
           type="button"
           onClick={() => void scanStorage()}
-          disabled={loading}
+          disabled={loading || loadingHistory}
           className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[#0c45b6] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 disabled:opacity-50 rounded-xl transition-colors cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          {loading ? 'Memindai...' : report ? 'Periksa Ulang' : 'Periksa Penggunaan'}
-        </button>
+          {loadingHistory ? 'Memuat Riwayat...' : loading ? 'Memindai...' : report ? 'Periksa Ulang' : 'Periksa Penggunaan'}
+        </button>}
       </div>
 
       {error && <p role="alert" className="px-5 py-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
 
       {!report && !error && (
         <p className="px-5 py-4 text-sm text-slate-500 dark:text-slate-400">
-          Pemindaian dimulai saat diminta dan dapat memerlukan waktu pada website besar.
+          {loadingHistory
+            ? 'Memuat riwayat pemeriksaan...'
+            : 'Belum ada riwayat pemeriksaan. Jalankan pemeriksaan untuk menyimpan hasilnya.'}
         </p>
       )}
 
       {report && (
         <>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-5 py-3">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Pemeriksaan ditampilkan:{' '}
+              <span className="font-medium text-slate-700 dark:text-slate-200">
+                {formatScanTime(report.scannedAt)}
+              </span>
+            </p>
+            {history.length > 1 && (
+              <label className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                Riwayat
+                <select
+                  aria-label="Pilih riwayat pemeriksaan"
+                  value={report.scannedAt}
+                  onChange={(event) => setSelectedScanAt(event.target.value)}
+                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                >
+                  {history.map((item) => (
+                    <option key={item.scannedAt} value={item.scannedAt}>
+                      {formatScanTime(item.scannedAt)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
           {report.websites.length === 0 ? (
             <p className="px-5 py-4 text-sm text-slate-500 dark:text-slate-400">
               Belum ada website yang dikonfigurasi.

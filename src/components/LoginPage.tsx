@@ -2,16 +2,13 @@ import { useState } from 'react';
 import {
   Eye,
   EyeOff,
-  HardDrive,
-  KeyRound,
   Lock,
   Moon,
-  Server,
   ShieldCheck,
   Sun,
   UserPlus,
 } from 'lucide-react';
-import { requestGoogleDriveAccessToken, setDriveToken } from '../lib/auth';
+import { requestGoogleIdentityToken } from '../lib/auth';
 import type { AuthStatus, AuthUser } from '../types/backup';
 
 interface LoginPageProps {
@@ -29,7 +26,6 @@ export function LoginPage({
   onAuthenticated,
   onBootstrapComplete,
 }: LoginPageProps) {
-  const [loginTab, setLoginTab] = useState<'local' | 'google'>('local');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -37,6 +33,7 @@ export function LoginPage({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const handleLocalBootstrap = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,29 +89,37 @@ export function LoginPage({
     }
   };
 
-  const handleGoogleDriveLogin = async () => {
+  const handleGoogleLogin = async () => {
     setErrorMsg(null);
+    setStatusMsg(null);
     setIsLoading(true);
     try {
-      const accessToken = await requestGoogleDriveAccessToken(authStatus.googleClientId);
+      const accessToken = await requestGoogleIdentityToken(authStatus.googleClientId);
       const res = await fetch('/api/auth/google', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ accessToken }),
       });
-      const data = (await res.json()) as { token?: string; user?: AuthUser; error?: string };
+      const data = (await res.json()) as {
+        token?: string;
+        user?: AuthUser;
+        error?: string;
+        pendingApproval?: boolean;
+        message?: string;
+      };
+      if (res.status === 202 && data.pendingApproval) {
+        setStatusMsg(data.message || 'Pendaftaran diterima dan menunggu persetujuan Super Admin.');
+        return;
+      }
       if (!res.ok || !data.token || !data.user) {
-        setDriveToken(null);
         throw new Error(data.error || 'Verifikasi akun Google gagal.');
       }
-      setDriveToken(accessToken);
-      onAuthenticated(data.user, data.token, accessToken);
+      onAuthenticated(data.user, data.token, null);
     } catch (err) {
-      setDriveToken(null);
       setErrorMsg(
         err instanceof Error
           ? err.message
-          : 'Login Google Drive gagal. Pastikan popup tidak diblokir browser.'
+          : 'Login Google gagal. Pastikan popup tidak diblokir browser.'
       );
     } finally {
       setIsLoading(false);
@@ -136,9 +141,7 @@ export function LoginPage({
 
         {/* Brand Identity */}
         <div className="relative z-10 flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-white text-[#0c45b6] shadow-md flex items-center justify-center shrink-0">
-            <Server className="w-5 h-5" />
-          </div>
+          <img src="/favicon.svg" alt="" className="w-11 h-11 rounded-xl shadow-md shrink-0" />
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-100/85">
               CYBERVAULT
@@ -173,9 +176,7 @@ export function LoginPage({
         {/* Top Bar with Theme Toggle & Mobile Logo */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5 lg:hidden">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1d63ed] to-[#0c45b6] flex items-center justify-center shadow-xs">
-              <Server className="w-4 h-4 text-white" />
-            </div>
+            <img src="/favicon.svg" alt="" className="w-9 h-9 rounded-xl shadow-xs" />
             <div>
               <div className="text-[10px] font-bold uppercase tracking-widest text-[#1d63ed] dark:text-blue-400">
                 CYBERVAULT
@@ -215,40 +216,6 @@ export function LoginPage({
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl shadow-slate-200/60 dark:shadow-none p-7 sm:p-8">
-            {/* 2-Option Segmented Switch */}
-            <div className="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 rounded-xl">
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginTab('local');
-                  setErrorMsg(null);
-                }}
-                className={`py-2 px-3 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  loginTab === 'local'
-                    ? 'bg-white dark:bg-slate-900 text-[#0c45b6] dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                <KeyRound className="w-3.5 h-3.5" />
-                Login Lokal
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginTab('google');
-                  setErrorMsg(null);
-                }}
-                className={`py-2 px-3 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  loginTab === 'google'
-                    ? 'bg-white dark:bg-slate-900 text-[#0c45b6] dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                <HardDrive className="w-3.5 h-3.5" />
-                Google Drive
-              </button>
-            </div>
-
             {errorMsg && (
               <div
                 role="alert"
@@ -258,8 +225,13 @@ export function LoginPage({
               </div>
             )}
 
-            {loginTab === 'local' ? (
-              authStatus.needsFirstRunSetup ? (
+            {statusMsg && (
+              <div role="status" className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                {statusMsg}
+              </div>
+            )}
+
+            {authStatus.needsFirstRunSetup ? (
                 <form onSubmit={handleLocalBootstrap} className="mt-6 space-y-4">
                   <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 text-xs text-blue-900 dark:text-blue-200 leading-relaxed">
                     Buat akun administrator untuk memulai.
@@ -414,56 +386,23 @@ export function LoginPage({
                     {isLoading ? 'MEMVERIFIKASI...' : 'MASUK'}
                   </button>
                 </form>
-              )
-            ) : (
-              <div className="mt-6 space-y-4">
-                <button
-                  type="button"
-                  onClick={() => void handleGoogleDriveLogin()}
-                  disabled={isLoading || !authStatus.googleClientId}
-                  className="gsi-material-button"
-                >
-                  <div className="gsi-material-button-state" />
-                  <div className="gsi-material-button-content-wrapper">
-                    <div className="gsi-material-button-icon">
-                      <svg
-                        version="1.1"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 48 48"
-                        style={{ display: 'block' }}
-                      >
-                        <path
-                          fill="#EA4335"
-                          d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-                        />
-                        <path
-                          fill="#4285F4"
-                          d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                        />
-                        <path
-                          fill="#FBBC05"
-                          d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                        />
-                        <path
-                          fill="#34A853"
-                          d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                        />
-                      </svg>
-                    </div>
-                    <span className="gsi-material-button-contents">
-                      {isLoading ? 'Menghubungkan Google Drive...' : 'Sign in with Google Drive'}
-                    </span>
-                  </div>
-                </button>
+              )}
 
-                {!authStatus.googleClientId && (
-                  <p className="text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900/60 rounded-xl p-3">
-                    <code className="font-mono">VITE_GOOGLE_CLIENT_ID</code> belum dikonfigurasi di{' '}
-                    <code className="font-mono">.env</code>. Gunakan tab <strong>Login Lokal</strong> untuk masuk ke panel.
-                  </p>
-                )}
-              </div>
-            )}
+            <div className="mt-5 border-t border-slate-100 pt-5 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => void handleGoogleLogin()}
+                disabled={isLoading || !authStatus.googleClientId}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
+              >
+                {isLoading ? 'Menghubungkan Google...' : 'Masuk / Daftar dengan Google'}
+              </button>
+              {!authStatus.googleClientId && (
+                <p className="mt-2 text-center text-xs text-amber-700 dark:text-amber-300">
+                  Google Client ID belum dikonfigurasi.
+                </p>
+              )}
+            </div>
 
             <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />

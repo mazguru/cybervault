@@ -53,14 +53,14 @@ PORT=3000
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=
 
-# Opsional: Batasi email Google yang diizinkan untuk Login Google Drive
+# Opsional: Batasi email Google yang boleh login atau mendaftar
 ALLOWED_GOOGLE_EMAILS=datacenter2@smkn1temon.sch.id
 
-# Client ID OAuth 2.0 untuk mengetes tombol "Sign in with Google Drive"
+# Client ID OAuth 2.0 untuk login Google dan koneksi browser Google Drive
 VITE_GOOGLE_CLIENT_ID=851865332140-e6pkpcoras5um4vh67sg77d1g05ldde7.apps.googleusercontent.com
 ```
 
-### Agar Tombol "Sign in with Google Drive" Jalan di `localhost:3000`
+### Konfigurasi Google OAuth di `localhost:3000`
 1. Buka **Google Cloud Console** &rarr; **APIs & Services** &rarr; **Credentials**.
 2. Edit **OAuth 2.0 Client ID** Anda.
 3. Pada **Authorized JavaScript origins**, pastikan tercantum:

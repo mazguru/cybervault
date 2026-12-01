@@ -5,6 +5,7 @@ import type { AuthenticatedRequest, RequireAuth } from './route-types.ts';
 
 interface IntegrationsRouterDependencies {
   requireAuth: RequireAuth;
+  requireAdmin: RequireAuth;
   discoverLocalCyberPanelWebsites: () => Promise<{
     isCyberPanelHost: boolean;
     source: 'cyberpanel_cli' | 'lsws_vhosts' | 'none';
@@ -33,6 +34,7 @@ export function createIntegrationsRouter(dependencies: IntegrationsRouterDepende
   const router = express.Router();
   const {
     requireAuth,
+    requireAdmin,
     discoverLocalCyberPanelWebsites,
     validateCyberPanelUrl,
     findRcloneBinary,
@@ -41,7 +43,7 @@ export function createIntegrationsRouter(dependencies: IntegrationsRouterDepende
     execFileAsync,
   } = dependencies;
   // CyberPanel Website Auto-Discovery
-  router.post('/api/cyberpanel/websites', requireAuth, async (_req: AuthenticatedRequest, res: Response) => {
+  router.post('/api/cyberpanel/websites', requireAuth, requireAdmin, async (_req: AuthenticatedRequest, res: Response) => {
     try {
       const discovery = await discoverLocalCyberPanelWebsites();
       res.json(discovery);
@@ -52,7 +54,7 @@ export function createIntegrationsRouter(dependencies: IntegrationsRouterDepende
     }
   });
 
-  router.post('/api/cyberpanel/probe', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  router.post('/api/cyberpanel/probe', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
     try {
       const { cyberpanelUrl } = req.body as { cyberpanelUrl?: string };
       const parsed = validateCyberPanelUrl(cyberpanelUrl || '');
@@ -96,7 +98,7 @@ export function createIntegrationsRouter(dependencies: IntegrationsRouterDepende
 
   // VPS rclone Google Drive File Management Bridge
 
-  router.get('/api/rclone/files', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  router.get('/api/rclone/files', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
     const rcloneBin = findRcloneBinary();
     if (!rcloneBin || !(await isRcloneRemoteReady())) {
       res.status(404).json({ error: 'rclone belum terkonfigurasi di server ini.' });
@@ -138,7 +140,7 @@ export function createIntegrationsRouter(dependencies: IntegrationsRouterDepende
     }
   });
 
-  router.delete('/api/rclone/files', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  router.delete('/api/rclone/files', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
     const rcloneBin = findRcloneBinary();
     if (!rcloneBin || !(await isRcloneRemoteReady())) {
       res.status(404).json({ error: 'rclone belum terkonfigurasi di server ini.' });

@@ -495,7 +495,7 @@ export function BackupConsole({
             </p>
           </div>
         ) : (
-          <div className="max-h-80 overflow-auto">
+          <div className="max-h-[70vh] overflow-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-xs font-semibold text-slate-600 dark:text-slate-300">
