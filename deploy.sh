@@ -98,7 +98,31 @@ cleanup() {
 }
 trap cleanup EXIT
 
-mkdir -p "$STAGE_DIR"
+(
+  cd "$STAGE_DIR"
+  git init -q
+
+  if git ls-remote --exit-code --heads "$REMOTE_URL" "refs/heads/$DEPLOY_BRANCH" > /dev/null; then
+    git fetch -q "$REMOTE_URL" "refs/heads/$DEPLOY_BRANCH"
+    git checkout -q -b "$DEPLOY_BRANCH" FETCH_HEAD
+  else
+    STATUS=$?
+    if [ "$STATUS" -ne 2 ]; then
+      echo "[ERROR] Tidak dapat memeriksa branch '$DEPLOY_BRANCH' di remote."
+      exit "$STATUS"
+    fi
+    git checkout -q -b "$DEPLOY_BRANCH"
+  fi
+
+  # Gunakan identitas git dari repo utama jika belum diset secara global
+  USER_NAME="$(git -C "$ROOT_DIR" config user.name || echo 'CyberVault Deploy')"
+  USER_EMAIL="$(git -C "$ROOT_DIR" config user.email || echo 'datacenter2@smkn1temon.sch.id')"
+  git config user.name "$USER_NAME"
+  git config user.email "$USER_EMAIL"
+)
+
+# Hapus hasil build lama agar asset yang tidak dipakai tidak ikut ke rilis baru.
+rm -rf "$STAGE_DIR/dist" "$STAGE_DIR/docs"
 cp -R dist "$STAGE_DIR/dist"
 cp package.json "$STAGE_DIR/package.json"
 cp .env.example "$STAGE_DIR/.env.example"
@@ -120,18 +144,13 @@ EOF
 
 (
   cd "$STAGE_DIR"
-  git init -q
-  git checkout -q -b "$DEPLOY_BRANCH"
-
-  # Gunakan identitas git dari repo utama jika belum diset secara global
-  USER_NAME="$(git -C "$ROOT_DIR" config user.name || echo 'CyberVault Deploy')"
-  USER_EMAIL="$(git -C "$ROOT_DIR" config user.email || echo 'datacenter2@smkn1temon.sch.id')"
-  git config user.name "$USER_NAME"
-  git config user.email "$USER_EMAIL"
-
   git add -A
-  git commit -q -m "build: pre-built cybervault ($SOURCE_SHA) — $COMMIT_MSG"
-  git push --force "$REMOTE_URL" "HEAD:refs/heads/$DEPLOY_BRANCH"
+  if ! git diff --cached --quiet; then
+    git commit -q -m "build: pre-built cybervault ($SOURCE_SHA) — $COMMIT_MSG"
+  else
+    echo "      Hasil build tidak berubah."
+  fi
+  git push "$REMOTE_URL" "HEAD:refs/heads/$DEPLOY_BRANCH"
 )
 
 echo ""
@@ -144,5 +163,5 @@ echo ""
 echo "Di server VPS CyberPanel (cukup sekali clone, selanjutnya git pull):"
 echo "  git clone -b $DEPLOY_BRANCH $REMOTE_URL /home/backup.smkn1temon.sch.id/app"
 echo "  # Update berikutnya:"
-echo "  cd /home/backup.smkn1temon.sch.id/app && git pull && systemctl restart cybervault"
+echo "  cd /home/backup.smkn1temon.sch.id/app && git pull --ff-only origin $DEPLOY_BRANCH && systemctl restart cybervault"
 echo "=================================================="
