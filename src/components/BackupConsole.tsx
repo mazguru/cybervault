@@ -352,6 +352,9 @@ export function BackupConsole({
               style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
             />
           </div>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            Persentase menunjukkan tahapan, bukan ukuran data atau jaminan semua arsip berhasil. Periksa log untuk peringatan.
+          </p>
         </div>
 
         {/* Real-Time Terminal Log Viewport */}

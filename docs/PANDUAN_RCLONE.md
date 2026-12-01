@@ -18,12 +18,31 @@ curl https://rclone.org/install.sh | bash
 
 ## 2. Siapkan OAuth Google
 
-Di Google Cloud Console:
+OAuth untuk rclone menggunakan client **Desktop app**. Ini berbeda dari client **Web application** untuk tombol login di browser; petunjuknya ada di [panduan CyberPanel](./PANDUAN_CYBERPANEL.md).
 
-1. Pilih atau buat project, lalu aktifkan **Google Drive API**.
-2. Siapkan **OAuth consent screen**. Pilih **Internal** jika akun Drive dikelola Google Workspace organisasi yang memiliki project tersebut. Jika tidak, pilih **External** dan tambahkan akun Drive sebagai **Test user**.
-3. Jika aplikasi External masih berstatus **Testing**, token refresh dapat kedaluwarsa setelah 7 hari. Untuk backup 24/7 jangka panjang, gunakan Internal bila memenuhi syarat atau selesaikan publikasi/verifikasi OAuth sebelum mengandalkannya.
-4. Buat OAuth Client ID bertipe **Desktop app**. Simpan Client ID dan Client Secret untuk dimasukkan langsung pada prompt rclone. Jangan kirim atau tempelkan keduanya ke chat.
+### 2.1 Buat project dan aktifkan Drive API
+
+1. Masuk ke [Google Cloud Console](https://console.cloud.google.com/) dengan akun yang dapat mengelola project Google Cloud.
+2. Pada pemilih project di bagian atas, pilih project yang sudah ada atau klik **New Project**, beri nama, lalu klik **Create**. Pastikan project tersebut dipilih.
+3. Buka **APIs & Services → Library**, cari **Google Drive API**, lalu klik **Enable**.
+
+### 2.2 Konfigurasikan layar persetujuan
+
+1. Buka **Google Auth Platform → Branding**. Jika diminta, klik **Get started**, isi nama aplikasi, email dukungan, serta email kontak developer, lalu simpan.
+2. Pada **Audience**, pilih **Internal** hanya jika project berada dalam organisasi Google Workspace dan semua pengguna yang akan mengotorisasi termasuk organisasi tersebut. Jika tidak tersedia atau akun berada di luar organisasi, pilih **External**.
+3. Untuk aplikasi External berstatus **Testing**, buka **Audience → Test users → Add users**, tambahkan alamat akun Google Drive yang akan menyimpan backup, lalu simpan.
+4. Di **Data Access**, tambahkan scope `https://www.googleapis.com/auth/drive` jika diperlukan oleh konfigurasi consent screen. Scope ini memberikan akses luas ke Drive; hanya berikan izin kepada aplikasi yang dipercaya. Verifikasi Google dapat diperlukan untuk publikasi, terutama karena scope Drive ini bersifat terbatas.
+
+Untuk aplikasi External yang masih **Testing**, refresh token dengan scope Drive dapat kedaluwarsa setelah 7 hari. Untuk backup 24/7, gunakan Internal jika memenuhi syarat atau periksa persyaratan publikasi dan verifikasi Google sebelum mengandalkannya. Ketersediaan dan nama menu dapat berbeda menurut jenis akun dan kebijakan organisasi.
+
+### 2.3 Buat client Desktop app
+
+1. Buka **Google Auth Platform → Clients** (atau **APIs & Services → Credentials**), lalu pilih **Create client** / **Create credentials → OAuth client ID**.
+2. Pada **Application type**, pilih **Desktop app**, beri nama misalnya `CyberVault rclone`, lalu klik **Create**.
+3. Salin **Client ID** dan **Client Secret** dari dialog hasil pembuatan; simpan dengan aman. Masukkan keduanya langsung pada prompt `rclone config` di langkah berikutnya, bukan ke `.env` CyberVault.
+4. Jika dialog menawarkan unduhan JSON, simpan secara aman bila diperlukan. Jangan mengunggah file ini ke Git atau membagikan secret maupun token.
+
+Lihat juga dokumentasi Google tentang [konfigurasi Google Auth Platform](https://support.google.com/cloud/answer/15544987) dan [pembuatan OAuth client](https://support.google.com/cloud/answer/15549257).
 
 > **Penting:** Jika Client Secret pernah dibagikan atau ditempel ke chat, jangan gunakan kembali. Rotasi secret tersebut atau buat OAuth Client baru.
 

@@ -932,8 +932,12 @@ async function executeBackupPipeline(options: {
 
   if (localCli && payload.domains.length > 0) {
     emitLog('OK', `CyberPanel CLI lokal terdeteksi (${localCli}). Menjalankan createBackup...`);
-    for (const domain of payload.domains) {
+    for (const [index, domain] of payload.domains.entries()) {
       if (!DOMAIN_REGEX.test(domain)) continue;
+      emitProgress(
+        15 + Math.floor((20 * index) / payload.domains.length),
+        `Menunggu perintah CyberPanel untuk ${domain} (${index + 1}/${payload.domains.length})`
+      );
       try {
         emitLog('INFO', `Menjalankan cyberpanel createBackup --domainName ${domain}...`);
         await execFileAsync(localCli, ['createBackup', '--domainName', domain], {
@@ -1037,7 +1041,11 @@ async function executeBackupPipeline(options: {
 
   fs.mkdirSync(LOCAL_BACKUPS_DIR, { recursive: true });
 
-  for (const domain of targetDomains) {
+  for (const [index, domain] of targetDomains.entries()) {
+    emitProgress(
+      35 + Math.floor((20 * index) / targetDomains.length),
+      `Menyiapkan snapshot ${domain} (${index + 1}/${targetDomains.length})`
+    );
     const projectPath = resolvedDomainPaths[domain];
     const isExternalPath =
       Boolean(projectPath) &&
@@ -1170,7 +1178,7 @@ virtualHost ${domain} {
         : `Folder Google Drive ditemukan: "${folder.name}" (ID: ${folder.id}).`
     );
 
-    emitProgress(82, 'Mengunggah arsip ke Google Drive');
+    emitProgress(82, 'Mengunggah snapshot ke Google Drive');
     emitLog('INFO', `Mengunggah ${archiveName} (${gzBuffer.length} bytes) ke Google Drive...`);
     const uploadedFile = await uploadArchiveToGoogleDrive(
       driveToken,
@@ -1182,7 +1190,11 @@ virtualHost ${domain} {
     emitLog('OK', `Upload Google Drive selesai · File ID: ${uploadedFile.id}`);
 
     const uploadedNativeArchives: Array<{ domain: string; name: string; filePath: string }> = [];
-    for (const item of nativeArchives) {
+    for (const [index, item] of nativeArchives.entries()) {
+      emitProgress(
+        82 + Math.floor((10 * index) / nativeArchives.length),
+        `Memproses unggahan arsip ${item.domain} (${index + 1}/${nativeArchives.length})`
+      );
       try {
         const stat = fs.statSync(item.filePath);
         if (stat.size <= 45 * 1024 * 1024) {
@@ -1275,10 +1287,14 @@ virtualHost ${domain} {
   const rcloneBin = findRcloneBinary();
   if (rcloneBin && (await isRcloneRemoteReady())) {
     const remoteTarget = `${getRcloneRemoteName()}:${payload.driveFolderName}`;
-    emitProgress(78, `Mengunggah ke Google Drive melalui rclone (${remoteTarget})`);
+    emitProgress(78, 'Mengunggah snapshot melalui rclone');
     emitLog('INFO', `Menjalankan rclone copy ke ${remoteTarget}...`);
     await execFileAsync(rcloneBin, ['copy', localArchivePath, remoteTarget], { timeout: 120000 });
-    for (const item of nativeArchives) {
+    for (const [index, item] of nativeArchives.entries()) {
+      emitProgress(
+        80 + Math.floor((12 * index) / nativeArchives.length),
+        `Mengunggah arsip ${item.domain} melalui rclone (${index + 1}/${nativeArchives.length})`
+      );
       await execFileAsync(rcloneBin, ['copy', item.filePath, remoteTarget], { timeout: 300000 });
       emitLog('OK', `Arsip native ${path.basename(item.filePath)} disinkronkan via rclone.`);
     }

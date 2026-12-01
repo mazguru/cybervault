@@ -1,6 +1,6 @@
-# Panduan Pemasangan & Konfigurasi CyberVault di Website CyberPanel (`smkn1temon.sch.id`)
+# Panduan Pemasangan & Konfigurasi CyberVault di Website CyberPanel (`nurerna.my.id`)
 
-Panduan ini menjelaskan langkah demi langkah untuk memasang aplikasi **CyberVault** (Mode **100% Mandiri di VPS**, tanpa Firebase) pada server **CyberPanel (OpenLiteSpeed)** untuk domain **`smkn1temon.sch.id`** (disarankan menggunakan subdomain seperti `backup.smkn1temon.sch.id`) dengan dua metode login: **Login Lokal** dan **Login Google Drive**.
+Panduan ini menjelaskan langkah demi langkah untuk memasang aplikasi **CyberVault** (Mode **100% Mandiri di VPS**, tanpa Firebase) pada server **CyberPanel (OpenLiteSpeed)** untuk domain **`nurerna.my.id`** (disarankan menggunakan subdomain seperti `backup.nurerna.my.id`) dengan dua metode login: **Login Lokal** dan **Login Google Drive**.
 
 ---
 
@@ -19,20 +19,20 @@ Panduan ini menjelaskan langkah demi langkah untuk memasang aplikasi **CyberVaul
 
 ## Prasyarat Server
 
-- VPS Linux dengan **CyberPanel** & **OpenLiteSpeed** aktif (`smkn1temon.sch.id`).
+- VPS Linux dengan **CyberPanel** & **OpenLiteSpeed** aktif (`nurerna.my.id`).
 - **Node.js v22 LTS** atau lebih baru (`node -v`).
 - **systemd** (bawaan Linux) atau **PM2** (`npm install -g pm2`).
-- Subdomain yang diarahkan ke IP server CyberPanel, misalnya `backup.smkn1temon.sch.id` (agar website utama `smkn1temon.sch.id` tidak terganggu).
+- Subdomain yang diarahkan ke IP server CyberPanel, misalnya `backup.nurerna.my.id` (agar website utama `nurerna.my.id` tidak terganggu).
 
 ---
 
 ## Langkah 1: Buat Website / Subdomain di CyberPanel
 
-1. Masuk ke panel admin CyberPanel (`https://smkn1temon.sch.id:8090`).
+1. Masuk ke panel admin CyberPanel (`https://nurerna.my.id:8090`).
 2. Buka menu **Websites** &rarr; **Create Website**.
 3. Isi rincian berikut:
-   - **Domain Name**: `backup.smkn1temon.sch.id` *(atau domain tujuan Anda)*
-   - **Email**: `datacenter2@smkn1temon.sch.id`
+   - **Domain Name**: `backup.nurerna.my.id` *(atau domain tujuan Anda)*
+   - **Email**: `datacenter2@nurerna.my.id`
    - **PHP**: Pilih versi apa saja (mis. PHP 8.2 — hanya untuk kerangka vHost)
    - Centang **SSL** agar sertifikat Let's Encrypt otomatis terpasang.
 4. Klik **Create Website**.
@@ -44,7 +44,7 @@ Panduan ini menjelaskan langkah demi langkah untuk memasang aplikasi **CyberVaul
 Masuk ke server melalui SSH, lalu masuk ke direktori website yang baru dibuat:
 
 ```bash
-cd /home/backup.smkn1temon.sch.id
+cd /home/backup.nurerna.my.id
 ```
 
 ### Cara Cepat (Direkomendasikan — Dari Branch `production` hasil `deploy.sh`)
@@ -89,7 +89,7 @@ Jika repository sudah di-clone menggunakan HTTPS, ubah remote `origin` ke SSH ag
 4. Di VPS, masuk ke direktori aplikasi dan periksa remote yang ada:
 
    ```bash
-   cd /home/backup.smkn1temon.sch.id/app
+   cd /home/backup.nurerna.my.id/app
    git remote -v
    ```
 
@@ -109,7 +109,7 @@ Jika repository sudah di-clone menggunakan HTTPS, ubah remote `origin` ke SSH ag
    Ganti `OWNER/REPO` dengan pemilik dan nama repository GitHub. Untuk clone baru, gunakan alamat SSH sejak awal:
 
    ```bash
-   cd /home/backup.smkn1temon.sch.id
+   cd /home/backup.nurerna.my.id
    git clone -b production git@github.com:mazguru/cybervault.git
    ```
 
@@ -125,7 +125,7 @@ Jika repository sudah di-clone menggunakan HTTPS, ubah remote `origin` ke SSH ag
 Setelah remote SSH siap, update aplikasi dapat dilakukan dengan:
 
 ```bash
-cd /home/backup.smkn1temon.sch.id/app
+cd /home/backup.nurerna.my.id/app
 git pull origin production
 sudo systemctl restart cybervault
 ```
@@ -164,13 +164,13 @@ ADMIN_USERNAME=admin
 ADMIN_PASSWORD=GantiDenganPasswordKuatMinimal12Karakter
 
 # Opsional: Batasi email Google Drive yang boleh masuk lewat tombol Google Login
-ALLOWED_GOOGLE_EMAILS=datacenter2@smkn1temon.sch.id
+ALLOWED_GOOGLE_EMAILS=datacenter2@nurerna.my.id
 
 # Opsional: Nama remote rclone di VPS (default: gdrive)
 RCLONE_REMOTE=gdrive
 
-# Opsional: Google OAuth 2.0 Client ID untuk tombol "Login dengan Google Drive"
-VITE_GOOGLE_CLIENT_ID=851865332140-e6pkpcoras5um4vh67sg77d1g05ldde7.apps.googleusercontent.com
+# Opsional: isi Client ID Web application yang dibuat pada Langkah 5
+VITE_GOOGLE_CLIENT_ID=
 ```
 
 > **Catatan Keamanan:** Jangan pernah membagikan file `.env` atau folder `data/` ke repositori publik. Folder `data/` sudah dimasukkan ke `.gitignore`.
@@ -189,16 +189,16 @@ whoami
 
 Jika hasilnya `root`, lanjutkan ke langkah berikutnya—tidak perlu menjalankan `sudo -i`. Jika Anda login sebagai user biasa dan memiliki izin sudo, masuk ke shell root dengan `sudo -i`. Jika tidak memiliki izin sudo, gunakan `su -` dan masukkan password root, atau sambungkan SSH langsung sebagai root. Jika sebelumnya menjalankan `su - namauser` dari sesi root, ketik `exit` untuk kembali ke sesi root. Pastikan `whoami` menampilkan `root` sebelum membuat file service. Jangan menambahkan akun ke `sudoers` hanya untuk mengikuti panduan ini.
 
-Jika perintah `cd /home/backup.smkn1temon.sch.id/app` menampilkan `No such file or directory`, aplikasi belum di-clone ke lokasi tersebut. Pastikan website/subdomain sudah dibuat di CyberPanel, lalu periksa direktori home domain:
+Jika perintah `cd /home/backup.nurerna.my.id/app` menampilkan `No such file or directory`, aplikasi belum di-clone ke lokasi tersebut. Pastikan website/subdomain sudah dibuat di CyberPanel, lalu periksa direktori home domain:
 
 ```bash
-ls -ld /home/backup.smkn1temon.sch.id
+ls -ld /home/backup.nurerna.my.id
 ```
 
 Jika direktori domain tersedia, clone branch `production` ke dalamnya (ganti `OWNER/REPO` dengan repository GitHub Anda; gunakan URL SSH jika SSH GitHub sudah disiapkan):
 
 ```bash
-cd /home/backup.smkn1temon.sch.id
+cd /home/backup.nurerna.my.id
 git clone -b production git@github.com:OWNER/REPO.git app
 ```
 
@@ -207,7 +207,7 @@ Jika direktori domain tidak ditemukan, periksa nama domain dan lokasi home websi
 Setelah clone selesai, lanjutkan:
 
 ```bash
-cd /home/backup.smkn1temon.sch.id/app
+cd /home/backup.nurerna.my.id/app
 test -f dist/server.cjs && echo "Bundle server ditemukan"
 test -f .env && echo "File .env ditemukan"
 command -v node
@@ -230,11 +230,11 @@ After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=/home/backup.smkn1temon.sch.id/app
-EnvironmentFile=/home/backup.smkn1temon.sch.id/app/.env
+WorkingDirectory=/home/backup.nurerna.my.id/app
+EnvironmentFile=/home/backup.nurerna.my.id/app/.env
 Environment=NODE_ENV=production
 Environment=PORT=3000
-ExecStart=/usr/bin/node /home/backup.smkn1temon.sch.id/app/dist/server.cjs
+ExecStart=/usr/bin/node /home/backup.nurerna.my.id/app/dist/server.cjs
 Restart=always
 RestartSec=5
 
@@ -276,7 +276,7 @@ systemctl status cybervault
 ### Opsi B — Menggunakan PM2
 
 ```bash
-cd /home/backup.smkn1temon.sch.id/app
+cd /home/backup.nurerna.my.id/app
 NODE_ENV=production PORT=3000 pm2 start dist/server.cjs --name cybervault
 pm2 save
 pm2 startup
@@ -286,9 +286,9 @@ pm2 startup
 
 ## Langkah 4: Konfigurasi Reverse Proxy OpenLiteSpeed di CyberPanel
 
-Agar `https://backup.smkn1temon.sch.id` meneruskan trafik ke Node.js di port `3000`:
+Agar `https://backup.nurerna.my.id` meneruskan trafik ke Node.js di port `3000`:
 
-1. Di CyberPanel, buka **Websites** &rarr; **List Websites** &rarr; klik **Manage** pada `backup.smkn1temon.sch.id`.
+1. Di CyberPanel, buka **Websites** &rarr; **List Websites** &rarr; klik **Manage** pada `backup.nurerna.my.id`.
 2. Buka menu **vHost Conf**.
 3. Tambahkan blok berikut di konfigurasi vHost:
 
@@ -322,15 +322,14 @@ systemctl restart lsws
 
 ## Langkah 5: Mengaktifkan Tombol "Login dengan Google Drive" di Domain Sendiri (Opsional)
 
-Tanpa langkah ini pun, **Login Lokal** dan **`rclone` VPS** sudah langsung bisa dipakai. Namun jika Anda ingin memakai tombol **Sign in with Google Drive** langsung dari browser di `https://backup.smkn1temon.sch.id`:
+Tanpa langkah ini pun, **Login Lokal** dan **`rclone` VPS** sudah langsung bisa dipakai. Namun jika Anda ingin memakai tombol **Sign in with Google Drive** langsung dari browser di `https://backup.nurerna.my.id`:
 
-1. Buka **Google Cloud Console** (`https://console.cloud.google.com`) &rarr; **APIs & Services** &rarr; **Credentials**.
-2. Edit **OAuth 2.0 Client ID** Anda (atau buat tipe *Web application* baru jika memakai project Google Cloud sekolah sendiri, lalu pasang ID-nya di `VITE_GOOGLE_CLIENT_ID`).
-3. Pastikan **Google Drive API** sudah berstatus *Enabled* di menu **Enabled APIs & services**.
-4. Pada bagian **Authorized JavaScript origins**, tambahkan:
-   - `https://smkn1temon.sch.id`
-   - `https://backup.smkn1temon.sch.id`
-5. Klik **Save**. Tidak ada pengaturan Firebase apa pun yang diperlukan.
+1. Buat atau pilih project di [Google Cloud Console](https://console.cloud.google.com/), aktifkan **Google Drive API**, dan siapkan layar persetujuan OAuth. Ikuti langkah 2.1–2.2 pada [panduan rclone](./PANDUAN_RCLONE.md); project yang sama boleh digunakan untuk kedua client.
+2. Buka **Google Auth Platform → Clients** (atau **APIs & Services → Credentials**) dan pilih **Create client** / **Create credentials → OAuth client ID**.
+3. Pilih **Web application**, beri nama client, lalu pada **Authorized JavaScript origins** masukkan origin aplikasi yang benar, misalnya `https://backup.nurerna.my.id`. Origin terdiri dari skema, host, dan port jika bukan port default, tanpa path atau garis miring di akhir. Tambahkan origin lain hanya jika aplikasi memang diakses dari sana.
+4. Klik **Create**, lalu salin **Client ID**. Untuk alur popup aplikasi ini tidak perlu mengisi redirect URI. Client ini berbeda dari client **Desktop app** untuk rclone.
+5. Di file `.env` server, isi `VITE_GOOGLE_CLIENT_ID` dengan Client ID Web application tersebut. Untuk membatasi siapa yang bisa login, isi `ALLOWED_GOOGLE_EMAILS` dengan alamat operator yang diizinkan, dipisahkan koma. Jika kosong, aplikasi tidak membatasi email operator Google. Jangan masukkan Client Secret ke `.env` atau frontend.
+6. Restart service dengan `systemctl restart cybervault`, buka aplikasi, lalu coba **Sign in with Google Drive**. Jika consent screen External berstatus Testing, akun yang login harus terdaftar sebagai test user. Tidak ada pengaturan Firebase yang diperlukan.
 
 ---
 
@@ -342,12 +341,12 @@ Panduan lengkap instalasi dan autentikasi rclone pada VPS tanpa browser tersedia
 
 ## Langkah 7: Setup Awal Setelah Website Dibuka
 
-1. Buka `https://backup.smkn1temon.sch.id` di browser.
+1. Buka `https://backup.nurerna.my.id` di browser.
 2. Pilih cara masuk:
    - **Tab Login Lokal**: Jika `ADMIN_PASSWORD` di `.env` dikosongkan, isi form **Setup Admin Pertama** untuk mengklaim username & password admin Anda. Setelah dibuat, form tersebut otomatis terkunci menjadi form login biasa.
-   - **Tab Google Drive**: Klik **Sign in with Google Drive** untuk masuk menggunakan akun Google operator (`datacenter2@smkn1temon.sch.id`).
+   - **Tab Google Drive**: Klik **Sign in with Google Drive** untuk masuk menggunakan akun Google operator (`datacenter2@nurerna.my.id`).
 3. Jendela **Setup Awal Panel Backup CyberPanel** akan muncul otomatis:
-   - **Langkah 1**: Klik **Ambil dari CyberPanel** untuk menarik seluruh daftar website di server `smkn1temon.sch.id`.
+   - **Langkah 1**: Klik **Ambil dari CyberPanel** untuk menarik seluruh daftar website di server `nurerna.my.id`.
    - **Langkah 2**: Pastikan koneksi Google Drive (`OAuth` atau `rclone VPS`) dan folder `CyberPanel-Backups` sudah siap.
    - **Langkah 3**: Tinjau jadwal otomatis 24/7 dan retensi arsip.
    - **Langkah 4**: Tinjau status host server dan mulai gunakan **Backup Sekarang**.
@@ -360,7 +359,7 @@ Dashboard **Informasi Server** menampilkan model server jika tersedia, CPU dan c
 
 CyberVault mendukung proyek **Laravel** meskipun `docRoot` tidak berada di `/home/<domain>/public_html`:
 
-1. **Laravel di dalam `/home/<domain>/nama-proyek` (mis. `/home/ppdb.smkn1temon.sch.id/laravel/public`)**:
+1. **Laravel di dalam `/home/<domain>/nama-proyek` (mis. `/home/ppdb.nurerna.my.id/laravel/public`)**:
    - Perintah native `cyberpanel createBackup` otomatis mem-backup seluruh direktori `/home/<domain>/` termasuk `.env`, `app/`, `storage/`, `public/`, dan database MariaDB.
    - Saat Anda klik **Sinkronkan CyberPanel**, CyberVault membaca `docRoot` dari `/usr/local/lsws/conf/vhosts/<domain>/vhost.conf`, mengecek folder parent-nya (`artisan` / `composer.json`), dan otomatis menampilkan path root proyek Laravel di panel.
 2. **Laravel di luar `/home/<domain>/` (mis. `/var/www/siakad` atau `/opt/elearning`)**:
