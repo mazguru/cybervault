@@ -57,6 +57,8 @@ export interface StoredBackupRun {
   durationMs: number;
   createdAt: string;
   updatedAt: string;
+  stage?: string;
+  logs?: Array<{ id: string; timestamp: string; level: 'INFO' | 'OK' | 'WARN' | 'ERROR'; message: string }>;
 }
 
 export interface CyberVaultStoreData {

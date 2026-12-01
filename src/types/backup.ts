@@ -91,6 +91,8 @@ export interface BackupRun {
   durationMs: number;
   createdAt?: string;
   updatedAt?: string;
+  stage?: string;
+  logs?: BackupLogEntry[];
 }
 
 export interface BackupLogEntry {

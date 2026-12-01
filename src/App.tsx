@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CalendarClock,
   FolderOpen,
@@ -158,9 +158,14 @@ export default function App() {
   const [driveError, setDriveError] = useState<string | null>(null);
 
   const [isBackingUp, setIsBackingUp] = useState(false);
+  const [isStartingBackup, setIsStartingBackup] = useState(false);
+  const [backupStatusReady, setBackupStatusReady] = useState(false);
+  const [backupStatusError, setBackupStatusError] = useState<string | null>(null);
+  const [backupActionError, setBackupActionError] = useState<string | null>(null);
   const [backupProgress, setBackupProgress] = useState(0);
   const [backupStage, setBackupStage] = useState('Menunggu perintah eksekusi');
   const [logs, setLogs] = useState<BackupLogEntry[]>([]);
+  const wasBackupRunning = useRef(false);
 
   const loadAuthStatus = useCallback(async () => {
     try {
@@ -217,6 +222,10 @@ export default function App() {
     setDriveFiles([]);
     setDriveQuota(null);
     setDriveError(null);
+    setBackupStatusReady(false);
+    setBackupStatusError(null);
+    setBackupActionError(null);
+    setIsBackingUp(false);
     setShowSetupWizard(false);
     void loadAuthStatus();
   }, [loadAuthStatus]);
@@ -238,12 +247,10 @@ export default function App() {
       const data = (await res.json()) as {
         config: BackupConfig;
         schedule: BackupSchedule;
-        runs: BackupRun[];
         hostInfo: HostInfo;
       };
       setConfig(data.config);
       setSchedule(data.schedule);
-      setRuns(data.runs || []);
       setHostInfo(data.hostInfo);
       setSelectedDomains((prev) => {
         if (prev.length === 0) return data.config.domains;
@@ -274,6 +281,45 @@ export default function App() {
 
     return () => window.clearInterval(pollTimer);
   }, [user, sessionToken, isBackingUp, fetchServerState]);
+
+  useEffect(() => {
+    if (!user || !sessionToken) return;
+    let active = true;
+    let timer: number | undefined;
+    const poll = async () => {
+      try {
+        const response = await fetch('/api/backup/status', {
+          headers: { Authorization: `Bearer ${sessionToken}` },
+          cache: 'no-store',
+        });
+        if (response.status === 401) {
+          handleLogout();
+          return;
+        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = (await response.json()) as { run: BackupRun | null; runs: BackupRun[] };
+        if (!active) return;
+        setRuns(data.runs);
+        setIsBackingUp(data.run?.status === 'running');
+        setBackupProgress(data.run?.progress ?? 0);
+        setBackupStage(data.run?.stage || data.run?.summaryMessage || 'Menunggu perintah eksekusi');
+        setLogs(data.run?.logs || []);
+        setBackupStatusError(null);
+        setBackupStatusReady(true);
+      } catch (error) {
+        if (!active) return;
+        setBackupStatusReady(false);
+        setBackupStatusError(`Gagal memperbarui status backup: ${error instanceof Error ? error.message : 'kesalahan jaringan'}`);
+      } finally {
+        if (active) timer = window.setTimeout(() => void poll(), 2000);
+      }
+    };
+    void poll();
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [user, sessionToken, handleLogout]);
 
   const handleDriveTokenExpired = useCallback(() => {
     storeDriveToken(null);
@@ -404,6 +450,17 @@ export default function App() {
     driveScope,
     refreshDriveData,
   ]);
+
+  useEffect(() => {
+    if (!user || !sessionToken) {
+      wasBackupRunning.current = false;
+      return;
+    }
+    if (backupStatusReady && wasBackupRunning.current && !isBackingUp && (driveToken || hostInfo.rcloneConfigured)) {
+      void refreshDriveData();
+    }
+    if (backupStatusReady) wasBackupRunning.current = isBackingUp;
+  }, [user, sessionToken, backupStatusReady, isBackingUp, driveToken, hostInfo.rcloneConfigured, refreshDriveData]);
 
   const handleSaveConfig = async (
     updated: Omit<BackupConfig, 'id' | 'ownerId' | 'createdAt' | 'updatedAt'>
@@ -550,7 +607,7 @@ export default function App() {
 
   const runBackupJob = useCallback(
     async (triggerType: 'manual' | 'scheduled') => {
-      if (!user || !sessionToken || isBackingUp) return;
+      if (!user || !sessionToken || isBackingUp || isStartingBackup || !backupStatusReady) return;
 
       const domainsToBackup =
         triggerType === 'scheduled'
@@ -559,10 +616,8 @@ export default function App() {
             ? selectedDomains
             : config.domains;
 
-      setIsBackingUp(true);
-      setBackupProgress(2);
-      setBackupStage('Menghubungkan ke mesin backup server...');
-      setLogs([]);
+      setIsStartingBackup(true);
+      setBackupActionError(null);
       setActiveView('overview');
 
       try {
@@ -603,9 +658,13 @@ export default function App() {
           return;
         }
         if (!response.ok || !response.body) {
-          const text = await response.text();
-          throw new Error(text || `Server merespons status ${response.status}`);
+          const data = response.headers.get('content-type')?.includes('application/json')
+            ? (await response.json()) as { error?: string }
+            : null;
+          throw new Error(data?.error || `Server merespons status ${response.status}`);
         }
+        setIsBackingUp(true);
+        setIsStartingBackup(false);
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
@@ -641,20 +700,7 @@ export default function App() {
             if (!dataStr) continue;
 
             const parsed = JSON.parse(dataStr) as Record<string, unknown>;
-            if (eventType === 'log') {
-              setLogs((prev) => [
-                ...prev,
-                {
-                  id: String(parsed.id || Date.now()),
-                  timestamp: String(parsed.timestamp || new Date().toISOString()),
-                  level: (parsed.level as BackupLogEntry['level']) || 'INFO',
-                  message: String(parsed.message || ''),
-                },
-              ]);
-            } else if (eventType === 'progress') {
-              setBackupProgress(Number(parsed.progress || 0));
-              setBackupStage(String(parsed.stage || 'Memproses backup...'));
-            } else if (eventType === 'complete') {
+            if (eventType === 'complete') {
               completedPayload = {
                 archiveName: String(parsed.archiveName || ''),
                 archiveSizeBytes: Number(parsed.archiveSizeBytes || 0),
@@ -677,12 +723,6 @@ export default function App() {
         }
 
         if (completedPayload) {
-          setBackupProgress(100);
-          setBackupStage(
-            completedPayload.storageTarget === 'local_snapshot'
-              ? 'Arsip tersimpan lokal di server VPS'
-              : 'Backup selesai & tersimpan di Google Drive'
-          );
           await fetchServerState(sessionToken);
           if (driveToken || hostInfo.rcloneConfigured) {
             await refreshDriveData(completedPayload.driveFolderId || undefined);
@@ -690,19 +730,9 @@ export default function App() {
         }
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Gagal menjalankan backup.';
-        setBackupStage('Eksekusi backup gagal');
-        setLogs((prev) => [
-          ...prev,
-          {
-            id: `err-${Date.now()}`,
-            timestamp: new Date().toISOString(),
-            level: 'ERROR',
-            message: msg,
-          },
-        ]);
-        await fetchServerState(sessionToken);
+        setBackupActionError(`Permintaan backup: ${msg}. Periksa status backup sebelum mencoba lagi.`);
       } finally {
-        setIsBackingUp(false);
+        setIsStartingBackup(false);
       }
     },
     [
@@ -713,6 +743,8 @@ export default function App() {
       schedule,
       selectedDomains,
       isBackingUp,
+      isStartingBackup,
+      backupStatusReady,
       hostInfo.rcloneConfigured,
       fetchServerState,
       refreshDriveData,
@@ -720,6 +752,25 @@ export default function App() {
       handleDriveTokenExpired,
     ]
   );
+
+  const handleClearBackupLogs = async () => {
+    if (!sessionToken) return;
+    setBackupActionError(null);
+    try {
+      const response = await fetch('/api/backup/logs', {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${sessionToken}` },
+      });
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setLogs([]);
+    } catch (error) {
+      setBackupActionError(`Gagal membersihkan log: ${error instanceof Error ? error.message : 'kesalahan jaringan'}`);
+    }
+  };
 
   const handleProbeEndpoint = async (url: string) => {
     if (!sessionToken) throw new Error('Sesi belum aktif.');
@@ -1105,7 +1156,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => void runBackupJob('manual')}
-                disabled={isBackingUp}
+                disabled={!backupStatusReady || isStartingBackup || isBackingUp}
                 className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#1d63ed] to-[#0c45b6] hover:from-[#1755d1] hover:to-[#0a3a99] disabled:opacity-60 rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
@@ -1156,7 +1207,9 @@ export default function App() {
               syncStatusMsg={syncStatusMsg}
               driveFileCount={driveFiles.length}
               driveQuota={driveQuota}
-              isBackingUp={isBackingUp}
+              isBackingUp={isStartingBackup || isBackingUp}
+              backupStatusReady={backupStatusReady}
+              backupStatusError={backupActionError || backupStatusError}
               progress={backupProgress}
               stageLabel={backupStage}
               logs={logs}
@@ -1164,7 +1217,7 @@ export default function App() {
               onToggleAllDomains={handleToggleAllDomains}
               onSyncWebsites={() => void handleSyncCyberPanelWebsites()}
               onStartBackup={() => void runBackupJob('manual')}
-              onClearLogs={() => setLogs([])}
+              onClearLogs={() => void handleClearBackupLogs()}
               onNavigate={setActiveView}
             />
           )}

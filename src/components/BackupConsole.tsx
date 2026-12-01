@@ -44,6 +44,8 @@ interface BackupConsoleProps {
   driveFileCount: number;
   driveQuota: DriveStorageQuota | null;
   isBackingUp: boolean;
+  backupStatusReady: boolean;
+  backupStatusError: string | null;
   progress: number;
   stageLabel: string;
   logs: BackupLogEntry[];
@@ -75,6 +77,8 @@ export function BackupConsole({
   driveFileCount,
   driveQuota,
   isBackingUp,
+  backupStatusReady,
+  backupStatusError,
   progress,
   stageLabel,
   logs,
@@ -242,7 +246,7 @@ export function BackupConsole({
               <button
                 type="button"
                 onClick={onStartBackup}
-                disabled={isBackingUp || selectedDomains.length === 0}
+                disabled={!backupStatusReady || isBackingUp || selectedDomains.length === 0}
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#1d63ed] to-[#0c45b6] hover:from-[#1755d1] hover:to-[#0a3a99] disabled:opacity-55 rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
               >
                 <Play className="w-4 h-4 fill-current" />
@@ -357,6 +361,10 @@ export function BackupConsole({
           </p>
         </div>
 
+        {backupStatusError && (
+          <p role="alert" className="px-6 py-3 text-sm text-red-600 dark:text-red-400">{backupStatusError}</p>
+        )}
+
         {/* Real-Time Terminal Log Viewport */}
         <div className="bg-[#0B1120] text-slate-200">
           <div className="flex items-center justify-between px-5 py-3 border-b border-slate-800/80">
@@ -364,7 +372,7 @@ export function BackupConsole({
               <Terminal className="w-4 h-4 text-blue-400" />
               <span>Log Proses Real-Time</span>
               {isBackingUp && (
-                <span className="text-blue-400 font-mono">· Streaming aktif</span>
+                <span className="text-blue-400 font-mono">· Memperbarui otomatis</span>
               )}
             </div>
             <div className="flex items-center gap-2">

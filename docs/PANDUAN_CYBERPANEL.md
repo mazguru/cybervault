@@ -10,6 +10,7 @@ Panduan ini menjelaskan langkah demi langkah untuk memasang aplikasi **CyberVaul
    - Konfigurasi server, daftar website CyberPanel, jadwal otomatis, riwayat backup, dan hash password admin lokal disimpan permanen langsung di disk VPS Anda dengan permission file `0600`.
 2. **Scheduler Otomatis 24/7 di Backend**:
    - Proses Node.js (`server.ts`) menjalankan loop penjadwalan otomatis secara terus-menerus di server, sehingga jadwal harian/mingguan/bulanan tetap berjalan meskipun browser admin sedang ditutup.
+   - Dashboard memulihkan status, progres dan hingga 500 baris log setiap backup dari server setelah reload, lalu memperbaruinya setiap 2 detik. Maksimal 100 riwayat disimpan. Restart server menghentikan proses aplikasi dan menandai backup yang belum selesai sebagai terputus; periksa arsip sebelum mengulangi.
 3. **Dua Opsi Login + Koneksi Google Drive**:
    - **Opsi 1 — Login Lokal**: Username & password administrator lokal (diatur saat *Setup Admin Pertama* di UI atau melalui `.env`).
    - **Opsi 2 — Login dengan Google Drive**: Tombol *Sign in with Google Drive* untuk masuk sekaligus mengotorisasi akses Google Drive API dari browser.
