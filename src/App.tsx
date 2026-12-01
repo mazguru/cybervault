@@ -23,8 +23,8 @@ import { SetupWizard } from './components/SetupWizard';
 import {
   clearAllTokens,
   getDriveToken,
-  getSessionToken,
   requestGoogleDriveAccessToken,
+  restoreSession,
   setDriveToken as storeDriveToken,
   setSessionToken as storeSessionToken,
 } from './lib/auth';
@@ -126,9 +126,12 @@ export default function App() {
   }, []);
 
   const [authReady, setAuthReady] = useState(false);
+  const [sessionReady, setSessionReady] = useState(false);
+  const [sessionError, setSessionError] = useState<string | null>(null);
+  const [sessionRetry, setSessionRetry] = useState(0);
   const [authStatus, setAuthStatus] = useState<AuthStatus>(DEFAULT_AUTH_STATUS);
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [sessionToken, setSessionToken] = useState<string | null>(() => getSessionToken());
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [driveToken, setDriveToken] = useState<string | null>(() => getDriveToken());
 
   const [activeView, setActiveView] = useState<ActiveView>('overview');
@@ -182,8 +185,32 @@ export default function App() {
     void loadAuthStatus();
   }, [loadAuthStatus]);
 
+  useEffect(() => {
+    let active = true;
+    setSessionReady(false);
+    setSessionError(null);
+    void restoreSession().then((restored) => {
+      if (!active) return;
+      if (restored) {
+        setSessionToken(restored.token);
+        setUser(restored.user);
+      }
+      setSessionReady(true);
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setSessionError(error instanceof Error ? error.message : 'Gagal memeriksa sesi.');
+    });
+    return () => { active = false; };
+  }, [sessionRetry]);
+
   const handleLogout = useCallback(() => {
-    clearAllTokens();
+    try {
+      clearAllTokens();
+    } catch (error) {
+      setSessionError(`Gagal menghapus sesi: ${error instanceof Error ? error.message : 'penyimpanan tidak tersedia'}`);
+      setSessionReady(false);
+      return;
+    }
     setSessionToken(null);
     setDriveToken(null);
     setUser(null);
@@ -822,7 +849,19 @@ export default function App() {
     });
   };
 
-  if (!authReady) {
+  if (sessionError) {
+    return (
+      <div className="min-h-screen bg-[#f4f7fb] dark:bg-slate-950 flex items-center justify-center p-6">
+        <div className="text-center space-y-4">
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">{sessionError}</p>
+          <button type="button" onClick={() => setSessionRetry((value) => value + 1)}
+            className="px-4 py-2 rounded-lg bg-[#1d63ed] text-white">Coba lagi</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authReady || !sessionReady) {
     return (
       <div className="min-h-screen bg-[#f4f7fb] dark:bg-slate-950 flex items-center justify-center">
         <div className="text-sm font-medium text-slate-600 dark:text-slate-300">

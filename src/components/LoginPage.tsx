@@ -13,7 +13,7 @@ import {
   Sun,
   UserPlus,
 } from 'lucide-react';
-import { requestGoogleDriveAccessToken, setDriveToken, setSessionToken } from '../lib/auth';
+import { requestGoogleDriveAccessToken, setDriveToken } from '../lib/auth';
 import type { AuthStatus, AuthUser } from '../types/backup';
 
 interface LoginPageProps {
@@ -63,7 +63,6 @@ export function LoginPage({
       if (!res.ok || !data.token || !data.user) {
         throw new Error(data.error || 'Gagal membuat akun admin pertama.');
       }
-      setSessionToken(data.token);
       onBootstrapComplete();
       onAuthenticated(data.user, data.token, null);
     } catch (err) {
@@ -87,7 +86,6 @@ export function LoginPage({
       if (!res.ok || !data.token || !data.user) {
         throw new Error(data.error || 'Username atau password salah.');
       }
-      setSessionToken(data.token);
       onAuthenticated(data.user, data.token, null);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Autentikasi gagal.');
@@ -111,10 +109,10 @@ export function LoginPage({
         setDriveToken(null);
         throw new Error(data.error || 'Verifikasi akun Google gagal.');
       }
-      setSessionToken(data.token);
       setDriveToken(accessToken);
       onAuthenticated(data.user, data.token, accessToken);
     } catch (err) {
+      setDriveToken(null);
       setErrorMsg(
         err instanceof Error
           ? err.message

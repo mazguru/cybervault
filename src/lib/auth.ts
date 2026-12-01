@@ -1,4 +1,6 @@
-// In-memory only token management (never stored in localStorage or sessionStorage)
+import type { AuthUser } from '../types/backup';
+
+const SESSION_STORAGE_KEY = 'cybervault_session_token';
 let sessionToken: string | null = null;
 let driveAccessToken: string | null = null;
 
@@ -26,11 +28,49 @@ declare global {
 }
 
 export function setSessionToken(token: string | null): void {
+  if (token) {
+    window.sessionStorage.setItem(SESSION_STORAGE_KEY, token);
+  } else {
+    window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  }
   sessionToken = token;
 }
 
 export function getSessionToken(): string | null {
-  return sessionToken;
+  return sessionToken || window.sessionStorage.getItem(SESSION_STORAGE_KEY);
+}
+
+export async function restoreSession(): Promise<{ user: AuthUser; token: string } | null> {
+  const token = getSessionToken();
+  if (!token) return null;
+
+  const response = await fetch('/api/auth/me', {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+  if (response.status === 401) {
+    setSessionToken(null);
+    return null;
+  }
+  if (!response.ok) throw new Error(`Pemeriksaan sesi gagal (HTTP ${response.status}).`);
+
+  const data = (await response.json()) as {
+    user?: { sub?: string; authMethod?: string; displayName?: string; email?: string };
+  };
+  const session = data.user;
+  if (!session?.sub || !session.displayName || (session.authMethod !== 'local' && session.authMethod !== 'google')) {
+    throw new Error('Respons pemeriksaan sesi tidak valid.');
+  }
+  return {
+    token,
+    user: {
+      id: session.sub,
+      authMethod: session.authMethod,
+      displayName: session.displayName,
+      ...(session.authMethod === 'local' ? { username: session.sub.slice('local:'.length) } : {}),
+      ...(session.email ? { email: session.email } : {}),
+    },
+  };
 }
 
 export function setDriveToken(token: string | null): void {
@@ -42,7 +82,7 @@ export function getDriveToken(): string | null {
 }
 
 export function clearAllTokens(): void {
-  sessionToken = null;
+  setSessionToken(null);
   driveAccessToken = null;
 }
 

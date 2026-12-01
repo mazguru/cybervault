@@ -163,6 +163,9 @@ NODE_ENV=production
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=GantiDenganPasswordKuatMinimal12Karakter
 
+# Opsional: secret acak yang tetap agar sesi tetap valid setelah restart server
+SESSION_SECRET=
+
 # Opsional: Batasi email Google Drive yang boleh masuk lewat tombol Google Login
 ALLOWED_GOOGLE_EMAILS=datacenter2@nurerna.my.id
 
@@ -174,6 +177,8 @@ VITE_GOOGLE_CLIENT_ID=
 ```
 
 > **Catatan Keamanan:** Jangan pernah membagikan file `.env` atau folder `data/` ke repositori publik. Folder `data/` sudah dimasukkan ke `.gitignore`.
+
+Sesi login bertahan saat reload dalam tab yang sama sampai logout atau kedaluwarsa setelah 12 jam. Jika `SESSION_SECRET` kosong, restart server membatalkan sesi; untuk mempertahankannya, isi dengan nilai acak yang kuat dan rahasiakan. Token Google Drive browser tidak disimpan setelah reload, sehingga perlu dihubungkan kembali jika tidak memakai `rclone`.
 
 ---
 
