@@ -14,6 +14,7 @@ import {
   Menu,
   Moon,
   Settings,
+  Server,
   ScrollText,
   Sun,
   UserRound,
@@ -31,6 +32,7 @@ import { StorageUsageCard } from './components/StorageUsageCard';
 import { SetupWizard } from './components/SetupWizard';
 import { ProfilePage } from './components/ProfilePage';
 import { UsersPage } from './components/UsersPage';
+import { ServerUsersPage } from './components/ServerUsersPage';
 import {
   clearAllTokens,
   getDriveToken,
@@ -117,6 +119,7 @@ const NAV_ITEMS: Array<{ id: ActiveView; label: string; icon: typeof LayoutDashb
   { id: 'about', label: 'Informasi Aplikasi', icon: Info },
   { id: 'profile', label: 'Profil', icon: UserRound },
   { id: 'users', label: 'Pengguna', icon: Users, superAdminOnly: true },
+  { id: 'serverUsers', label: 'Pengguna Server', icon: Server, superAdminOnly: true },
 ];
 
 function getNavigationForRole(role: UserRole) {
@@ -1299,6 +1302,10 @@ export default function App() {
 
           {activeView === 'users' && sessionToken && canManageUsers && (
             <UsersPage sessionToken={sessionToken} currentUserId={user.id} />
+          )}
+
+          {activeView === 'serverUsers' && sessionToken && canManageUsers && (
+            <ServerUsersPage sessionToken={sessionToken} />
           )}
 
           {canOperate && activeView === 'drive' && (

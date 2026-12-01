@@ -12,6 +12,8 @@ interface IntegrationsRouterDependencies {
     websites: Array<{
       domain: string;
       state: string;
+      ownerUsername?: string;
+      adminEmail?: string;
       packageName?: string;
       docRoot?: string;
       projectRoot?: string;

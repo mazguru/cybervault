@@ -11,3 +11,7 @@ test('resolves every page from its reload-safe URL', () => {
 test('unknown paths fall back to the dashboard', () => {
   assert.equal(getViewFromPath('/unknown'), 'overview');
 });
+
+test('resolves the server users page from its reload-safe URL', () => {
+  assert.equal(getViewFromPath('/server-users'), 'serverUsers');
+});

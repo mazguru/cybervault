@@ -7,6 +7,7 @@ import type { AuthenticatedRequest, RequireAuth } from './route-types.ts';
 
 interface SystemRouterDependencies {
   requireAuth: RequireAuth;
+  requireSuperAdmin: RequireAuth;
   isRcloneRemoteReady: () => Promise<boolean>;
   getRcloneRemoteName: () => string;
   isCyberPanelHost: () => boolean;
@@ -14,7 +15,7 @@ interface SystemRouterDependencies {
 
 export function createSystemRouter(dependencies: SystemRouterDependencies) {
   const router = express.Router();
-  const { requireAuth, isRcloneRemoteReady, getRcloneRemoteName, isCyberPanelHost } = dependencies;
+  const { requireAuth, requireSuperAdmin, isRcloneRemoteReady, getRcloneRemoteName, isCyberPanelHost } = dependencies;
   const LOCAL_BACKUPS_DIR = path.resolve(process.cwd(), 'data', 'backups');
   router.get('/api/health', async (_req: Request, res: Response) => {
     const rcloneReady = await isRcloneRemoteReady();
@@ -83,6 +84,33 @@ export function createSystemRouter(dependencies: SystemRouterDependencies) {
     } catch (error) {
       console.error('Gagal membaca informasi server:', error);
       res.status(500).json({ error: 'Gagal membaca informasi server.' });
+    }
+  });
+
+  router.get('/api/server-users', requireSuperAdmin, (_req: AuthenticatedRequest, res: Response) => {
+    if (process.platform !== 'linux') {
+      res.status(501).json({ error: 'Daftar akun sistem hanya tersedia di server Linux.' });
+      return;
+    }
+
+    try {
+      const users = fs.readFileSync('/etc/passwd', 'utf8')
+        .split('\n')
+        .filter((line) => line.length > 0)
+        .flatMap((line) => {
+          const fields = line.split(':');
+          if (fields.length !== 7) return [];
+          const [username, , uidText, gidText, , home, shell] = fields;
+          if (!username || !/^\d+$/.test(uidText) || !/^\d+$/.test(gidText)) return [];
+          const uid = Number(uidText);
+          const gid = Number(gidText);
+          return [{ username, uid, gid, home, shell }];
+        });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ users });
+    } catch (error) {
+      console.error('Gagal membaca daftar akun server:', error);
+      res.status(500).json({ error: 'Gagal membaca daftar akun server.' });
     }
   });
 

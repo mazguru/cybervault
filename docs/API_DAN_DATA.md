@@ -51,6 +51,7 @@ Authorization: Bearer <session-token>
 | `PATCH /api/users/:id` | Super Admin | Menyetujui/menolak akun pending atau mengubah role. Body: `status` dan/atau `role`. Super Admin aktif terakhir dilindungi. |
 | `DELETE /api/users/:id` | Super Admin | Menghapus pengguna; akun environment, akun sendiri, dan Super Admin aktif terakhir dilindungi. |
 | `GET /api/server-info` | Terproteksi | Informasi aplikasi/runtime dan host: hostname, CPU, core, memori, uptime, disk, dan alamat jaringan. |
+| `GET /api/server-users` | Super Admin | Membaca akun sistem lokal dari `/etc/passwd` pada host Linux; tidak mengembalikan hash kata sandi. |
 | `GET /api/application-logs` | Super Admin/Admin | Mengembalikan maksimal 1.000 aktivitas aplikasi terbaru. Log memuat startup serta metode, path, status HTTP, waktu, dan level; body request tidak dicatat. |
 | `GET /api/storage-usage` | Terproteksi | Mengembalikan hasil pemeriksaan terakhir dan riwayat yang tersimpan. |
 | `POST /api/storage-usage/scan` | Super Admin/Admin | Memindai path website (Laravel, CodeIgniter, Moodle, dan PHP umum), cache framework, database MySQL/PostgreSQL dari `.env` atau config literal, email CyberPanel, serta cache/log sistem Ubuntu dan OpenLiteSpeed. Maksimal 25.000 entri per path; hasil disimpan dan audit tidak mengubah file/layanan. |
@@ -59,7 +60,7 @@ Authorization: Bearer <session-token>
 | `DELETE /api/backup/logs` | Super Admin/Admin | Menghapus log run terbaru; mengembalikan `409` jika backup masih berjalan. |
 | `PUT /api/config` | Super Admin/Admin | Menyimpan konfigurasi server, domain/path, cakupan backup, folder Drive, kompresi, dan retensi. |
 | `PUT /api/schedule` | Super Admin/Admin | Menyimpan status dan aturan jadwal, zona waktu, retensi, serta alamat notifikasi. |
-| `POST /api/cyberpanel/websites` | Super Admin/Admin | Mendeteksi website dan document root pada host CyberPanel lokal. Tidak memerlukan body. |
+| `POST /api/cyberpanel/websites` | Super Admin/Admin | Sinkronisasi website CyberPanel lokal termasuk nama pemilik akun dan email admin yang tersedia. Menu Pengguna Server mengelompokkan pemilik dari website; ini bukan daftar seluruh akun CyberPanel yang tidak memiliki website. Tidak memerlukan body. |
 | `POST /api/cyberpanel/probe` | Super Admin/Admin | Menguji endpoint CyberPanel. Body: `cyberpanelUrl`. URL localhost dan jaringan privat ditolak. |
 | `GET /api/rclone/files?folder=<nama>` | Super Admin/Admin | Mendaftar file dalam folder remote rclone yang dikonfigurasi di server. |
 | `DELETE /api/rclone/files` | Super Admin/Admin | Menghapus file dari remote rclone. Body: `fileName`, opsional `folderName`. |

@@ -10,7 +10,8 @@ export type ActiveView =
   | 'about'
   | 'appLogs'
   | 'profile'
-  | 'users';
+  | 'users'
+  | 'serverUsers';
 
 export type BackupFrequency = 'daily' | 'weekly' | 'monthly' | 'interval_6h' | 'interval_12h';
 

@@ -72,6 +72,7 @@ test('enforces user roles on protected routes and profile access', async () => {
 
     const anonymousUsers = await fetch(`${base}/api/users`);
     assert.equal(anonymousUsers.status, 401);
+    assert.equal((await fetch(`${base}/api/server-users`)).status, 401);
 
     const readerPassword = randomBytes(12).toString('hex');
     const createUser = await fetch(`${base}/api/users`, {
@@ -111,6 +112,7 @@ test('enforces user roles on protected routes and profile access', async () => {
     assert.equal(configResponse.status, 200);
 
     assert.equal((await fetch(`${base}/api/users`, { headers: readerHeaders })).status, 403);
+    assert.equal((await fetch(`${base}/api/server-users`, { headers: readerHeaders })).status, 403);
     assert.equal((await fetch(`${base}/api/application-logs`, { headers: readerHeaders })).status, 403);
     assert.equal((await fetch(`${base}/api/storage-usage/scan`, {
       method: 'POST',
@@ -127,6 +129,17 @@ test('enforces user roles on protected routes and profile access', async () => {
     const profile = await profileResponse.json() as { profile: { role: string; displayName: string } };
     assert.equal(profile.profile.role, 'user');
     assert.equal(profile.profile.displayName, 'Read User');
+
+    const serverUsersResponse = await fetch(`${base}/api/server-users`, { headers: adminHeaders });
+    if (process.platform === 'linux') {
+      assert.equal(serverUsersResponse.status, 200);
+      const serverUsers = await serverUsersResponse.json() as {
+        users: Array<{ username: string; uid: number; gid: number; home: string; shell: string }>;
+      };
+      assert(Array.isArray(serverUsers.users));
+    } else {
+      assert.equal(serverUsersResponse.status, 501);
+    }
 
     const stateResponse = await fetch(`${base}/api/state`, { headers: readerHeaders });
     assert.equal(stateResponse.status, 200);

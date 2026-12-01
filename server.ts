@@ -43,6 +43,8 @@ interface TarEntry {
 interface DiscoveredWebsite {
   domain: string;
   state: string;
+  ownerUsername?: string;
+  adminEmail?: string;
   packageName?: string;
   docRoot?: string;
   projectRoot?: string;
@@ -557,6 +559,8 @@ async function discoverLocalCyberPanelWebsites(): Promise<{
         domain?: string;
         state?: string;
         package?: string;
+        admin?: string;
+        adminEmail?: string;
       }>;
       if (Array.isArray(parsed)) {
         const websites = parsed
@@ -567,6 +571,8 @@ async function discoverLocalCyberPanelWebsites(): Promise<{
             return {
               domain,
               state: String(item.state || 'Active'),
+              ownerUsername: item.admin ? String(item.admin) : undefined,
+              adminEmail: item.adminEmail ? String(item.adminEmail) : undefined,
               packageName: item.package ? String(item.package) : undefined,
               docRoot: inspected.docRoot,
               projectRoot: inspected.projectRoot,
@@ -1673,6 +1679,7 @@ async function startServer() {
   }));
   app.use(createSystemRouter({
     requireAuth,
+    requireSuperAdmin: requireSuperAdminAuth,
     isRcloneRemoteReady,
     getRcloneRemoteName,
     isCyberPanelHost,

@@ -13,6 +13,7 @@ export const VIEW_PATHS: Record<ActiveView, string> = {
   appLogs: '/application-logs',
   profile: '/profile',
   users: '/users',
+  serverUsers: '/server-users',
 };
 
 const VIEWS: ActiveView[] = [
@@ -28,6 +29,7 @@ const VIEWS: ActiveView[] = [
   'appLogs',
   'profile',
   'users',
+  'serverUsers',
 ];
 
 export function getViewFromPath(pathname: string): ActiveView {
