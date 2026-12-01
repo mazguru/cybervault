@@ -24069,7 +24069,7 @@ var import_node_path2 = __toESM(require("node:path"), 1);
 var import_express2 = __toESM(require_express2(), 1);
 function createSystemRouter(dependencies) {
   const router = import_express2.default.Router();
-  const { requireAuth: requireAuth2, isRcloneRemoteReady: isRcloneRemoteReady2, getRcloneRemoteName: getRcloneRemoteName2, isCyberPanelHost } = dependencies;
+  const { requireAuth: requireAuth2, requireSuperAdmin, isRcloneRemoteReady: isRcloneRemoteReady2, getRcloneRemoteName: getRcloneRemoteName2, isCyberPanelHost } = dependencies;
   const LOCAL_BACKUPS_DIR2 = import_node_path2.default.resolve(process.cwd(), "data", "backups");
   router.get("/api/health", async (_req, res) => {
     const rcloneReady = await isRcloneRemoteReady2();
@@ -24128,6 +24128,28 @@ function createSystemRouter(dependencies) {
     } catch (error) {
       console.error("Gagal membaca informasi server:", error);
       res.status(500).json({ error: "Gagal membaca informasi server." });
+    }
+  });
+  router.get("/api/server-users", requireSuperAdmin, (_req, res) => {
+    if (process.platform !== "linux") {
+      res.status(501).json({ error: "Daftar akun sistem hanya tersedia di server Linux." });
+      return;
+    }
+    try {
+      const users = import_node_fs2.default.readFileSync("/etc/passwd", "utf8").split("\n").filter((line) => line.length > 0).flatMap((line) => {
+        const fields = line.split(":");
+        if (fields.length !== 7) return [];
+        const [username, , uidText, gidText, , home, shell] = fields;
+        if (!username || !/^\d+$/.test(uidText) || !/^\d+$/.test(gidText)) return [];
+        const uid = Number(uidText);
+        const gid = Number(gidText);
+        return [{ username, uid, gid, home, shell }];
+      });
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ users });
+    } catch (error) {
+      console.error("Gagal membaca daftar akun server:", error);
+      res.status(500).json({ error: "Gagal membaca daftar akun server." });
     }
   });
   router.get("/api/state", requireAuth2, async (_req, res) => {
@@ -25721,6 +25743,8 @@ async function discoverLocalCyberPanelWebsites() {
           return {
             domain,
             state: String(item.state || "Active"),
+            ownerUsername: item.admin ? String(item.admin) : void 0,
+            adminEmail: item.adminEmail ? String(item.adminEmail) : void 0,
             packageName: item.package ? String(item.package) : void 0,
             docRoot: inspected.docRoot,
             projectRoot: inspected.projectRoot,
@@ -26671,6 +26695,7 @@ async function startServer() {
   }));
   app.use(createSystemRouter({
     requireAuth,
+    requireSuperAdmin: requireSuperAdminAuth,
     isRcloneRemoteReady,
     getRcloneRemoteName,
     isCyberPanelHost
