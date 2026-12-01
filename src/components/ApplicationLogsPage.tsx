@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw, ScrollText } from 'lucide-react';
 import type { ApplicationLogEntry } from '../types/backup';
+import { TableControls } from './TableControls';
 
 function formatDateTime(value: string): string {
   const date = new Date(value);
@@ -13,6 +14,18 @@ export function ApplicationLogsPage({ sessionToken }: { sessionToken: string }) 
   const [logs, setLogs] = useState<ApplicationLogEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [sortBy, setSortBy] = useState('newest');
+  const filteredLogs = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    return logs
+      .filter((entry) => !search || `${entry.timestamp} ${entry.level} ${entry.message}`.toLowerCase().includes(search))
+      .sort((left, right) => {
+        if (sortBy === 'level') return left.level.localeCompare(right.level);
+        const order = new Date(left.timestamp).getTime() - new Date(right.timestamp).getTime();
+        return sortBy === 'oldest' ? order : -order;
+      });
+  }, [logs, query, sortBy]);
 
   const loadLogs = useCallback(async () => {
     setLoading(true);
@@ -65,6 +78,21 @@ export function ApplicationLogsPage({ sessionToken }: { sessionToken: string }) 
         ) : logs.length === 0 ? (
           <p className="py-8 text-center text-sm text-slate-500">Belum ada aktivitas tercatat.</p>
         ) : (
+          <>
+          <div className="mb-3">
+            <TableControls
+              query={query}
+              onQueryChange={setQuery}
+              sortBy={sortBy}
+              onSortChange={setSortBy}
+              placeholder="Cari aktivitas atau level..."
+              sortOptions={[
+                { value: 'newest', label: 'Terbaru' },
+                { value: 'oldest', label: 'Terlama' },
+                { value: 'level', label: 'Level A–Z' },
+              ]}
+            />
+          </div>
           <div className="max-h-[65vh] overflow-auto rounded-xl border border-slate-200 dark:border-slate-800">
             <table className="w-full min-w-[600px] text-left text-xs">
               <thead className="sticky top-0 bg-slate-50 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
@@ -75,7 +103,7 @@ export function ApplicationLogsPage({ sessionToken }: { sessionToken: string }) 
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {logs.map((entry) => (
+                {filteredLogs.map((entry) => (
                   <tr key={entry.id}>
                     <td className="whitespace-nowrap px-4 py-3 text-slate-500">
                       {formatDateTime(entry.timestamp)}
@@ -94,9 +122,13 @@ export function ApplicationLogsPage({ sessionToken }: { sessionToken: string }) 
                     </td>
                   </tr>
                 ))}
+                {filteredLogs.length === 0 && (
+                  <tr><td colSpan={3} className="px-4 py-8 text-center text-slate-500">Tidak ada hasil yang cocok.</td></tr>
+                )}
               </tbody>
             </table>
           </div>
+          </>
         )}
         <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
           Maksimal 1.000 aktivitas terbaru disimpan pada server.

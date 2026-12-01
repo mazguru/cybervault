@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -29,6 +29,7 @@ import type {
   DriveStorageQuota,
 } from '../types/backup';
 import { ServerInfoCard } from './ServerInfoCard';
+import { TableControls } from './TableControls';
 
 interface BackupConsoleProps {
   page: 'dashboard' | 'backup' | 'targets' | 'history';
@@ -80,6 +81,37 @@ export function BackupConsole({
   onNavigate,
 }: BackupConsoleProps) {
   const logContainerRef = useRef<HTMLDivElement>(null);
+  const [targetQuery, setTargetQuery] = useState('');
+  const [targetSort, setTargetSort] = useState('domain-asc');
+  const [runQuery, setRunQuery] = useState('');
+  const [runSort, setRunSort] = useState('newest');
+  const visibleTargets = useMemo(() => {
+    const query = targetQuery.trim().toLowerCase();
+    return config.domains
+      .filter((domain) =>
+        !query ||
+        `${domain} ${config.domainPaths?.[domain] || `/home/${domain}/public_html`}`.toLowerCase().includes(query)
+      )
+      .sort((left, right) => {
+        const order = left.localeCompare(right);
+        return targetSort === 'domain-desc' ? -order : order;
+      });
+  }, [config.domains, config.domainPaths, targetQuery, targetSort]);
+  const visibleRuns = useMemo(() => {
+    const query = runQuery.trim().toLowerCase();
+    return runs
+      .filter((run) =>
+        !query ||
+        `${run.archiveName} ${run.serverName} ${run.summaryMessage} ${run.triggerType} ${run.status}`.toLowerCase().includes(query)
+      )
+      .sort((left, right) => {
+        if (runSort === 'largest') return right.archiveSizeBytes - left.archiveSizeBytes;
+        if (runSort === 'smallest') return left.archiveSizeBytes - right.archiveSizeBytes;
+        if (runSort === 'name-asc') return (left.archiveName || left.serverName).localeCompare(right.archiveName || right.serverName);
+        const order = new Date(left.createdAt || 0).getTime() - new Date(right.createdAt || 0).getTime();
+        return runSort === 'oldest' ? order : -order;
+      });
+  }, [runs, runQuery, runSort]);
 
   useEffect(() => {
     if (logContainerRef.current) {
@@ -496,6 +528,20 @@ export function BackupConsole({
           </div>
         ) : (
           <div className="max-h-[70vh] overflow-auto">
+            <>
+            <div className="border-b border-slate-200 p-3 dark:border-slate-800">
+              <TableControls
+                query={targetQuery}
+                onQueryChange={setTargetQuery}
+                sortBy={targetSort}
+                onSortChange={setTargetSort}
+                placeholder="Cari domain atau direktori..."
+                sortOptions={[
+                  { value: 'domain-asc', label: 'Domain A–Z' },
+                  { value: 'domain-desc', label: 'Domain Z–A' },
+                ]}
+              />
+            </div>
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -518,7 +564,7 @@ export function BackupConsole({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
-                {config.domains.map((domain) => {
+                {                visibleTargets.map((domain) => {
                   const isSelected = selectedDomains.includes(domain);
                   const customPath = config.domainPaths?.[domain];
                   const isCustomRoot =
@@ -570,8 +616,14 @@ export function BackupConsole({
                     </tr>
                   );
                 })}
+                {visibleTargets.length === 0 && (
+                  <tr><td colSpan={5} className="px-6 py-8 text-center text-sm text-slate-500">
+                    {targetQuery ? 'Tidak ada hasil yang cocok.' : 'Belum ada website.'}
+                  </td></tr>
+                )}
               </tbody>
             </table>
+            </>
           </div>
         )}
       </section>
@@ -608,6 +660,23 @@ export function BackupConsole({
           </div>
         ) : (
           <div className="max-h-[65vh] overflow-auto">
+            <>
+            <div className="border-b border-slate-200 p-3 dark:border-slate-800">
+              <TableControls
+                query={runQuery}
+                onQueryChange={setRunQuery}
+                sortBy={runSort}
+                onSortChange={setRunSort}
+                placeholder="Cari nama arsip, pemicu, atau status..."
+                sortOptions={[
+                  { value: 'newest', label: 'Terbaru' },
+                  { value: 'oldest', label: 'Terlama' },
+                  { value: 'largest', label: 'Ukuran terbesar' },
+                  { value: 'smallest', label: 'Ukuran terkecil' },
+                  { value: 'name-asc', label: 'Nama A–Z' },
+                ]}
+              />
+            </div>
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -620,7 +689,7 @@ export function BackupConsole({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
-                {runs.map((run) => (
+                {visibleRuns.map((run) => (
                   <tr
                     key={run.id}
                     className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
@@ -665,8 +734,14 @@ export function BackupConsole({
                     </td>
                   </tr>
                 ))}
+                {visibleRuns.length === 0 && (
+                  <tr><td colSpan={6} className="px-6 py-8 text-center text-sm text-slate-500">
+                    {runQuery ? 'Tidak ada hasil yang cocok.' : 'Belum ada riwayat backup.'}
+                  </td></tr>
+                )}
               </tbody>
             </table>
+            </>
           </div>
         )}
       </section>

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, LoaderCircle, Plus, Trash2, X } from 'lucide-react';
 import type { ManagedUser, UserRole } from '../types/backup';
+import { TableControls } from './TableControls';
 
 interface UsersPageProps {
   sessionToken: string;
@@ -23,6 +24,8 @@ export function UsersPage({ sessionToken, currentUserId }: UsersPageProps) {
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole>('user');
+  const [query, setQuery] = useState('');
+  const [sortBy, setSortBy] = useState('username-asc');
 
   const loadUsers = useCallback(async () => {
     const response = await fetch('/api/users', {
@@ -33,6 +36,22 @@ export function UsersPage({ sessionToken, currentUserId }: UsersPageProps) {
     if (!response.ok || !data.users) throw new Error(data.error || 'Gagal memuat pengguna.');
     setUsers(data.users);
   }, [sessionToken]);
+  const filteredUsers = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    return users
+      .filter((user) =>
+        !search ||
+        `${user.displayName} ${user.username} ${user.email || ''} ${user.role} ${user.status} ${user.accountSource}`.toLowerCase().includes(search)
+      )
+      .sort((left, right) => {
+        const order = sortBy === 'role-asc'
+          ? left.role.localeCompare(right.role)
+          : sortBy === 'status-asc'
+            ? left.status.localeCompare(right.status)
+            : (left.username || '').localeCompare(right.username || '');
+        return sortBy.endsWith('-desc') ? -order : order;
+      });
+  }, [users, query, sortBy]);
 
   useEffect(() => {
     let active = true;
@@ -142,12 +161,28 @@ export function UsersPage({ sessionToken, currentUserId }: UsersPageProps) {
         {loading ? (
           <div className="flex items-center gap-2 p-6 text-sm text-slate-500"><LoaderCircle className="h-4 w-4 animate-spin" />Memuat pengguna...</div>
         ) : (
+          <>
+          <div className="border-b border-slate-200 p-3 dark:border-slate-800">
+            <TableControls
+              query={query}
+              onQueryChange={setQuery}
+              sortBy={sortBy}
+              onSortChange={setSortBy}
+              placeholder="Cari nama, email, role, atau status..."
+              sortOptions={[
+                { value: 'username-asc', label: 'Username A–Z' },
+                { value: 'username-desc', label: 'Username Z–A' },
+                { value: 'role-asc', label: 'Role' },
+                { value: 'status-asc', label: 'Status' },
+              ]}
+            />
+          </div>
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800/60">
               <tr><th className="px-4 py-3 font-semibold">Akun</th><th className="px-4 py-3 font-semibold">Metode</th><th className="px-4 py-3 font-semibold">Status</th><th className="px-4 py-3 font-semibold">Role</th><th className="px-4 py-3 font-semibold">Tindakan</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {users.map((user) => (
+              {filteredUsers.map((user) => (
                 <tr key={user.id}>
                   <td className="px-4 py-3"><div className="font-medium text-slate-900 dark:text-white">{user.displayName}</div><div className="text-xs text-slate-500">{user.username}{user.googleAccount ? ` · ${user.googleAccount.email}` : ''}</div></td>
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{user.accountSource === 'google' ? 'Google' : user.accountSource === 'environment' ? 'Environment' : 'Lokal'}</td>
@@ -162,9 +197,10 @@ export function UsersPage({ sessionToken, currentUserId }: UsersPageProps) {
                   </td>
                 </tr>
               ))}
-              {users.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">Belum ada pengguna.</td></tr>}
+              {filteredUsers.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">{query ? 'Tidak ada hasil yang cocok.' : 'Belum ada pengguna.'}</td></tr>}
             </tbody>
           </table>
+          </>
         )}
       </div>
     </section>

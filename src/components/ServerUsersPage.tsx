@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LoaderCircle, RefreshCw, Server, Users } from 'lucide-react';
+import { TableControls } from './TableControls';
 
 interface ServerUser {
   username: string;
@@ -34,6 +35,10 @@ export function ServerUsersPage({ sessionToken }: ServerUsersPageProps) {
   const [cyberPanelDiscovery, setCyberPanelDiscovery] = useState<CyberPanelDiscovery | null>(null);
   const [cyberPanelLoading, setCyberPanelLoading] = useState(true);
   const [cyberPanelError, setCyberPanelError] = useState<string | null>(null);
+  const [cyberPanelQuery, setCyberPanelQuery] = useState('');
+  const [cyberPanelSort, setCyberPanelSort] = useState('username-asc');
+  const [linuxQuery, setLinuxQuery] = useState('');
+  const [linuxSort, setLinuxSort] = useState('username-asc');
 
   const loadUsers = useCallback(async () => {
     setError(null);
@@ -85,6 +90,34 @@ export function ServerUsersPage({ sessionToken }: ServerUsersPageProps) {
     }
     return Array.from(accounts.values()).sort((left, right) => left.username.localeCompare(right.username));
   }, [cyberPanelDiscovery]);
+  const filteredCyberPanelAccounts = useMemo(() => {
+    const query = cyberPanelQuery.trim().toLowerCase();
+    return cyberPanelAccounts
+      .filter((account) =>
+        !query || `${account.username} ${account.email || ''} ${account.websites.join(' ')}`.toLowerCase().includes(query)
+      )
+      .sort((left, right) => {
+        const order = cyberPanelSort === 'email-asc'
+          ? (left.email || '').localeCompare(right.email || '')
+          : cyberPanelSort === 'websites-desc'
+            ? right.websites.length - left.websites.length
+            : left.username.localeCompare(right.username);
+        return cyberPanelSort.endsWith('-desc') && cyberPanelSort !== 'websites-desc' ? -order : order;
+      });
+  }, [cyberPanelAccounts, cyberPanelQuery, cyberPanelSort]);
+  const filteredLinuxUsers = useMemo(() => {
+    const query = linuxQuery.trim().toLowerCase();
+    return users
+      .filter((user) => !query || `${user.username} ${user.uid} ${user.gid} ${user.home} ${user.shell}`.toLowerCase().includes(query))
+      .sort((left, right) => {
+        const order = linuxSort === 'uid-asc'
+          ? left.uid - right.uid
+          : linuxSort === 'home-asc'
+            ? left.home.localeCompare(right.home)
+            : left.username.localeCompare(right.username);
+        return linuxSort.endsWith('-desc') ? -order : order;
+      });
+  }, [users, linuxQuery, linuxSort]);
 
   useEffect(() => {
     void Promise.all([loadUsers(), loadCyberPanelAccounts()]);
@@ -135,23 +168,40 @@ export function ServerUsersPage({ sessionToken }: ServerUsersPageProps) {
           {cyberPanelLoading ? (
             <div className="flex items-center gap-2 p-6 text-sm text-slate-500"><LoaderCircle className="h-4 w-4 animate-spin" />Menyinkronkan akun CyberPanel...</div>
           ) : (
+            <>
+            <div className="border-b border-slate-200 p-3 dark:border-slate-800">
+              <TableControls
+                query={cyberPanelQuery}
+                onQueryChange={setCyberPanelQuery}
+                sortBy={cyberPanelSort}
+                onSortChange={setCyberPanelSort}
+                placeholder="Cari pengguna, email, atau website..."
+                sortOptions={[
+                  { value: 'username-asc', label: 'Pengguna A–Z' },
+                  { value: 'username-desc', label: 'Pengguna Z–A' },
+                  { value: 'email-asc', label: 'Email A–Z' },
+                  { value: 'websites-desc', label: 'Website terbanyak' },
+                ]}
+              />
+            </div>
             <table className="w-full min-w-[620px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800/60">
                 <tr><th className="px-4 py-3 font-semibold">Nama pengguna</th><th className="px-4 py-3 font-semibold">Email</th><th className="px-4 py-3 font-semibold">Website</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {cyberPanelAccounts.map((account) => (
+                {filteredCyberPanelAccounts.map((account) => (
                   <tr key={account.username}>
                     <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">{account.username}</td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{account.email || '—'}</td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{account.websites.join(', ')}</td>
                   </tr>
                 ))}
-                {cyberPanelAccounts.length === 0 && (
-                  <tr><td colSpan={3} className="px-4 py-8 text-center text-sm text-slate-500"><span className="inline-flex items-center gap-2"><Users className="h-4 w-4" />Belum ada akun pemilik website dari CyberPanel.</span></td></tr>
+                {filteredCyberPanelAccounts.length === 0 && (
+                  <tr><td colSpan={3} className="px-4 py-8 text-center text-sm text-slate-500"><span className="inline-flex items-center gap-2"><Users className="h-4 w-4" />{cyberPanelQuery ? 'Tidak ada hasil yang cocok.' : 'Belum ada akun pemilik website dari CyberPanel.'}</span></td></tr>
                 )}
               </tbody>
             </table>
+            </>
           )}
         </div>
       </section>
@@ -165,12 +215,29 @@ export function ServerUsersPage({ sessionToken }: ServerUsersPageProps) {
           {loading ? (
             <div className="flex items-center gap-2 p-6 text-sm text-slate-500"><LoaderCircle className="h-4 w-4 animate-spin" />Memuat akun Linux...</div>
           ) : (
+            <>
+            <div className="border-b border-slate-200 p-3 dark:border-slate-800">
+              <TableControls
+                query={linuxQuery}
+                onQueryChange={setLinuxQuery}
+                sortBy={linuxSort}
+                onSortChange={setLinuxSort}
+                placeholder="Cari username, UID, home, atau shell..."
+                sortOptions={[
+                  { value: 'username-asc', label: 'Pengguna A–Z' },
+                  { value: 'username-desc', label: 'Pengguna Z–A' },
+                  { value: 'uid-asc', label: 'UID terkecil' },
+                  { value: 'uid-desc', label: 'UID terbesar' },
+                  { value: 'home-asc', label: 'Home A–Z' },
+                ]}
+              />
+            </div>
             <table className="w-full min-w-[700px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800/60">
                 <tr><th className="px-4 py-3 font-semibold">Nama pengguna</th><th className="px-4 py-3 font-semibold">UID / GID</th><th className="px-4 py-3 font-semibold">Direktori home</th><th className="px-4 py-3 font-semibold">Shell</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {users.map((user) => (
+                {filteredLinuxUsers.map((user) => (
                   <tr key={`${user.username}-${user.uid}`}>
                     <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">{user.username}</td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{user.uid} / {user.gid}</td>
@@ -178,9 +245,10 @@ export function ServerUsersPage({ sessionToken }: ServerUsersPageProps) {
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{user.shell}</td>
                   </tr>
                 ))}
-                {users.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-sm text-slate-500"><span className="inline-flex items-center gap-2"><Server className="h-4 w-4" />Tidak ada akun sistem ditemukan.</span></td></tr>}
+                {filteredLinuxUsers.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-sm text-slate-500"><span className="inline-flex items-center gap-2"><Server className="h-4 w-4" />{linuxQuery ? 'Tidak ada hasil yang cocok.' : 'Tidak ada akun sistem ditemukan.'}</span></td></tr>}
               </tbody>
             </table>
+            </>
           )}
         </div>
       </section>

@@ -106,20 +106,27 @@ const DEFAULT_SCHEDULE: BackupSchedule = {
   lastTriggeredAt: '',
 };
 
-const NAV_ITEMS: Array<{ id: ActiveView; label: string; icon: typeof LayoutDashboard; adminOnly?: boolean; superAdminOnly?: boolean }> = [
-  { id: 'overview', label: 'Dashboard', icon: LayoutDashboard, adminOnly: true },
-  { id: 'backup', label: 'Backup', icon: Database, adminOnly: true },
-  { id: 'targets', label: 'Target Sync', icon: Globe, adminOnly: true },
-  { id: 'storage', label: 'Penyimpanan', icon: HardDrive },
-  { id: 'history', label: 'Riwayat', icon: History },
-  { id: 'schedule', label: 'Jadwal', icon: CalendarClock, adminOnly: true },
-  { id: 'drive', label: 'Google Drive', icon: FolderOpen, adminOnly: true },
-  { id: 'config', label: 'Pengaturan', icon: Settings, adminOnly: true },
-  { id: 'appLogs', label: 'Log Aplikasi', icon: ScrollText, adminOnly: true },
-  { id: 'about', label: 'Informasi Aplikasi', icon: Info },
-  { id: 'profile', label: 'Profil', icon: UserRound },
-  { id: 'users', label: 'Pengguna', icon: Users, superAdminOnly: true },
-  { id: 'serverUsers', label: 'Pengguna Server', icon: Server, superAdminOnly: true },
+const NAV_ITEMS: Array<{
+  id: ActiveView;
+  label: string;
+  icon: typeof LayoutDashboard;
+  group: string;
+  adminOnly?: boolean;
+  superAdminOnly?: boolean;
+}> = [
+  { id: 'overview', label: 'Dashboard', icon: LayoutDashboard, group: 'Utama', adminOnly: true },
+  { id: 'backup', label: 'Backup', icon: Database, group: 'Backup & Penyimpanan', adminOnly: true },
+  { id: 'drive', label: 'Google Drive', icon: FolderOpen, group: 'Backup & Penyimpanan', adminOnly: true },
+  { id: 'targets', label: 'Target Sync', icon: Globe, group: 'Backup & Penyimpanan', adminOnly: true },
+  { id: 'storage', label: 'Penyimpanan', icon: HardDrive, group: 'Backup & Penyimpanan' },
+  { id: 'history', label: 'Riwayat', icon: History, group: 'Backup & Penyimpanan' },
+  { id: 'schedule', label: 'Jadwal', icon: CalendarClock, group: 'Backup & Penyimpanan', adminOnly: true },
+  { id: 'config', label: 'Pengaturan', icon: Settings, group: 'Sistem', adminOnly: true },
+  { id: 'appLogs', label: 'Log Aplikasi', icon: ScrollText, group: 'Sistem', adminOnly: true },
+  { id: 'about', label: 'Informasi Aplikasi', icon: Info, group: 'Sistem' },
+  { id: 'profile', label: 'Profil', icon: UserRound, group: 'Akun' },
+  { id: 'users', label: 'Pengguna', icon: Users, group: 'Akun', superAdminOnly: true },
+  { id: 'serverUsers', label: 'Pengguna Server', icon: Server, group: 'Akun', superAdminOnly: true },
 ];
 
 function getNavigationForRole(role: UserRole) {
@@ -1033,8 +1040,13 @@ export default function App() {
             return (
               <div
                 key={item.id}
-                className={index === 3 ? 'mt-4 border-t border-white/10 pt-4' : ''}
+                className={index > 0 && visibleNavItems[index - 1].group !== item.group ? 'mt-4' : ''}
               >
+                {(index === 0 || visibleNavItems[index - 1].group !== item.group) && (
+                  <div className={`px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-200/60 ${index === 0 ? '' : 'pt-3'}`}>
+                    {item.group}
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={() => navigateToView(item.id)}
@@ -1114,24 +1126,30 @@ export default function App() {
               </button>
             </div>
             <nav className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-1">
-              {visibleNavItems.map((item) => {
+              {visibleNavItems.map((item, index) => {
                 const Icon = item.icon;
                 const isActive = activeView === item.id;
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => navigateToView(item.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                      isActive
-                        ? 'bg-white text-blue-800 font-semibold shadow-sm'
-                        : 'text-blue-100 hover:bg-white/10 hover:text-white font-medium'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </button>
+                  <div key={item.id} className={index > 0 && visibleNavItems[index - 1].group !== item.group ? 'mt-3' : ''}>
+                    {(index === 0 || visibleNavItems[index - 1].group !== item.group) && (
+                      <div className={`px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-200/60 ${index === 0 ? '' : 'pt-3'}`}>
+                        {item.group}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => navigateToView(item.id)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                        isActive
+                          ? 'bg-white text-blue-800 font-semibold shadow-sm'
+                          : 'text-blue-100 hover:bg-white/10 hover:text-white font-medium'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </button>
+                  </div>
                 );
               })}
             </nav>

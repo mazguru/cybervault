@@ -81,6 +81,11 @@ export interface StorageUsageReport {
     additionalPaths: string[];
     websiteStatus: 'available' | 'not_found' | 'unavailable';
     websiteBytes: number | null;
+    domainHomePath?: string;
+    domainHomeBytes?: number | null;
+    domainHomeStatus?: 'available' | 'not_found' | 'unavailable';
+    domainHomePartial?: boolean;
+    domainHomeIssues?: string[];
     cacheBytes: number | null;
     entriesScanned: number;
     partial: boolean;

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { HardDrive, RefreshCw, ShieldCheck } from 'lucide-react';
 import { formatBytes } from '../lib/format';
+import { TableControls } from './TableControls';
 import type { StorageUsageHistoryResponse, StorageUsageReport } from '../types/backup';
 
 function formatScanTime(value: string): string {
@@ -16,8 +17,37 @@ export function StorageUsageCard({ sessionToken, canScan = true }: { sessionToke
   const [loading, setLoading] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [websiteQuery, setWebsiteQuery] = useState('');
+  const [websiteSort, setWebsiteSort] = useState('domain-asc');
+  const [serverPathQuery, setServerPathQuery] = useState('');
+  const [serverPathSort, setServerPathSort] = useState('category-asc');
   const report =
     history.find((item) => item.scannedAt === selectedScanAt) || history[0] || null;
+  const filteredWebsites = useMemo(() => {
+    const query = websiteQuery.trim().toLowerCase();
+    return report?.websites
+      .filter((website) =>
+        !query ||
+        `${website.domain} ${website.path} ${website.domainHomePath || ''}`.toLowerCase().includes(query)
+      )
+      .sort((left, right) => {
+        if (websiteSort === 'largest') return (right.domainHomeBytes || 0) - (left.domainHomeBytes || 0);
+        if (websiteSort === 'smallest') return (left.domainHomeBytes || 0) - (right.domainHomeBytes || 0);
+        const order = left.domain.localeCompare(right.domain);
+        return websiteSort === 'domain-desc' ? -order : order;
+      }) || [];
+  }, [report, websiteQuery, websiteSort]);
+  const filteredServerPaths = useMemo(() => {
+    const query = serverPathQuery.trim().toLowerCase();
+    return [...(report?.serverPaths || [])]
+      .filter((item) => !query || `${item.category} ${item.path}`.toLowerCase().includes(query))
+      .sort((left, right) => {
+        if (serverPathSort === 'largest') return (right.sizeBytes || 0) - (left.sizeBytes || 0);
+        if (serverPathSort === 'smallest') return (left.sizeBytes || 0) - (right.sizeBytes || 0);
+        const order = `${left.category} ${left.path}`.localeCompare(`${right.category} ${right.path}`);
+        return serverPathSort === 'category-desc' ? -order : order;
+      });
+  }, [report, serverPathQuery, serverPathSort]);
 
   useEffect(() => {
     let active = true;
@@ -133,25 +163,50 @@ export function StorageUsageCard({ sessionToken, canScan = true }: { sessionToke
               Belum ada website yang dikonfigurasi.
             </p>
           ) : (
+            <>
+            <div className="border-b border-slate-200 px-5 py-3 dark:border-slate-800">
+              <TableControls
+                query={websiteQuery}
+                onQueryChange={setWebsiteQuery}
+                sortBy={websiteSort}
+                onSortChange={setWebsiteSort}
+                placeholder="Cari domain atau path..."
+                sortOptions={[
+                  { value: 'domain-asc', label: 'Domain A–Z' },
+                  { value: 'domain-desc', label: 'Domain Z–A' },
+                  { value: 'largest', label: 'Folder domain terbesar' },
+                  { value: 'smallest', label: 'Folder domain terkecil' },
+                ]}
+              />
+              <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                Total folder domain menghitung seluruh <code>/home/&lt;domain&gt;</code>, termasuk subfolder yang dapat dibaca seperti website, mail, dan logs. Database eksternal tidak termasuk; folder website dan email juga tampil terpisah sebagai rincian, jadi jangan dijumlahkan kembali.
+              </p>
+            </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-xs">
+              <table className="w-full min-w-[900px] text-left text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
                   <tr>
                     <th className="px-5 py-3 font-semibold">Website</th>
-                    <th className="px-3 py-3 font-semibold">Total Website</th>
+                    <th className="px-3 py-3 font-semibold">Folder Domain</th>
+                    <th className="px-3 py-3 font-semibold">Folder Website</th>
                     <th className="px-3 py-3 font-semibold">Cache</th>
                     <th className="px-3 py-3 font-semibold">Database</th>
                     <th className="px-5 py-3 font-semibold">Email</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {report.websites.map((website) => (
+                  {filteredWebsites.map((website) => (
                     <tr key={website.domain}>
                       <td className="px-5 py-3 align-top">
                         <div className="font-semibold text-slate-900 dark:text-white">{website.domain}</div>
                         <div className="mt-1 max-w-64 truncate font-mono text-[10px] text-slate-500" title={website.path}>
-                          {website.path}
+                          Web: {website.path}
                         </div>
+                        {website.domainHomePath && (
+                          <div className="mt-1 max-w-64 truncate font-mono text-[10px] text-slate-500" title={website.domainHomePath}>
+                            Home: {website.domainHomePath}
+                          </div>
+                        )}
                         {website.additionalPaths.length > 0 && (
                           <div className="mt-1 max-w-64 truncate text-[10px] text-slate-500" title={website.additionalPaths.join(', ')}>
                             Data tambahan: {website.additionalPaths.join(', ')}
@@ -165,6 +220,16 @@ export function StorageUsageCard({ sessionToken, canScan = true }: { sessionToke
                         )}
                         {website.scanIssues.map((issue, index) => (
                           <div key={`${website.domain}-issue-${index}`} className="mt-1 text-amber-700 dark:text-amber-300">
+                            {issue}
+                          </div>
+                        ))}
+                      </td>
+                      <td className="px-3 py-3 align-top font-medium text-slate-800 dark:text-slate-200">
+                        {website.domainHomeBytes == null
+                          ? website.domainHomeStatus === 'not_found' ? 'Tidak ditemukan' : 'Tidak tersedia'
+                          : `${formatBytes(website.domainHomeBytes)}${website.domainHomePartial ? ' · Parsial' : ''}`}
+                        {website.domainHomeIssues?.map((issue, index) => (
+                          <div key={`${website.domain}-home-issue-${index}`} className="mt-1 max-w-52 text-[10px] font-normal text-amber-700 dark:text-amber-300">
                             {issue}
                           </div>
                         ))}
@@ -187,9 +252,13 @@ export function StorageUsageCard({ sessionToken, canScan = true }: { sessionToke
                       </td>
                     </tr>
                   ))}
+                  {filteredWebsites.length === 0 && (
+                    <tr><td colSpan={6} className="px-5 py-8 text-center text-slate-500">Tidak ada domain yang cocok.</td></tr>
+                  )}
                 </tbody>
               </table>
             </div>
+            </>
           )}
 
           <div className="border-t border-slate-200 dark:border-slate-800 px-5 py-4">
@@ -201,6 +270,22 @@ export function StorageUsageCard({ sessionToken, canScan = true }: { sessionToke
                 Pemeriksaan direktori server tersedia pada Linux/Ubuntu.
               </p>
             ) : (
+              <>
+              <div className="mb-2">
+                <TableControls
+                  query={serverPathQuery}
+                  onQueryChange={setServerPathQuery}
+                  sortBy={serverPathSort}
+                  onSortChange={setServerPathSort}
+                  placeholder="Cari kategori atau lokasi..."
+                  sortOptions={[
+                    { value: 'category-asc', label: 'Kategori A–Z' },
+                    { value: 'category-desc', label: 'Kategori Z–A' },
+                    { value: 'largest', label: 'Ukuran terbesar' },
+                    { value: 'smallest', label: 'Ukuran terkecil' },
+                  ]}
+                />
+              </div>
               <div className="max-h-56 overflow-auto">
                 <table className="w-full min-w-[520px] text-left text-xs">
                   <thead className="sticky top-0 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400">
@@ -211,7 +296,7 @@ export function StorageUsageCard({ sessionToken, canScan = true }: { sessionToke
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {report.serverPaths.map((item) => (
+                    {filteredServerPaths.map((item) => (
                       <tr key={`${item.category}-${item.path}`}>
                         <td className="py-2 pr-3 text-slate-700 dark:text-slate-300">{item.category}</td>
                         <td className="py-2 px-3 font-mono text-[10px] text-slate-500">{item.path}</td>
@@ -222,9 +307,13 @@ export function StorageUsageCard({ sessionToken, canScan = true }: { sessionToke
                         </td>
                       </tr>
                     ))}
+                    {filteredServerPaths.length === 0 && (
+                      <tr><td colSpan={3} className="py-6 text-center text-slate-500">Tidak ada lokasi yang cocok.</td></tr>
+                    )}
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </div>
 
