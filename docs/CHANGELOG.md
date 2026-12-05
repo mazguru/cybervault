@@ -14,6 +14,7 @@ Dokumen ini mencatat perubahan penting pada fitur dan perilaku aplikasi.
 
 ### Ditambahkan
 
+- Arsip native CyberPanel di Google Drive via rclone dapat disiapkan untuk restore setelah memilih domain yang cocok; arsip disalin ke `/home/backup` dan pemulihan akhir tetap dikonfirmasi melalui CyberPanel.
 - Navigasi sidebar dikelompokkan menjadi Utama, Backup & Penyimpanan, Sistem, dan Akun. Google Drive berada di kategori Backup & Penyimpanan.
 - Kolom tabel yang mendukung pengurutan dapat diurutkan langsung dengan mengeklik judul kolom; pencarian tabel tetap tersedia.
 - Audit penyimpanan menampilkan ukuran folder domain `/home/<domain>` terpisah dari folder website, dengan penanda bila hasil pemindaian parsial.

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Download,
@@ -6,6 +6,7 @@ import {
   HardDrive,
   Link2,
   RefreshCw,
+  RotateCcw,
   Search,
   Trash2,
   X,
@@ -16,6 +17,7 @@ import { SortableTableHeader } from './SortableTableHeader';
 
 interface DriveFileManagerProps {
   files: DriveFileItem[];
+  domains: string[];
   quota: DriveStorageQuota | null;
   folderName: string;
   scope: 'folder' | 'all_backups';
@@ -27,6 +29,7 @@ interface DriveFileManagerProps {
   onChangeScope: (scope: 'folder' | 'all_backups') => void;
   onRefresh: () => void;
   onDownloadFile: (file: DriveFileItem) => Promise<void>;
+  onStageRestore: (file: DriveFileItem, domain: string) => Promise<string>;
   onDeleteFiles: (files: DriveFileItem[]) => Promise<void>;
 }
 
@@ -34,6 +37,7 @@ type SortKey = 'newest' | 'oldest' | 'largest' | 'smallest' | 'name-asc' | 'name
 
 export function DriveFileManager({
   files,
+  domains,
   quota,
   folderName,
   scope,
@@ -45,15 +49,27 @@ export function DriveFileManager({
   onChangeScope,
   onRefresh,
   onDownloadFile,
+  onStageRestore,
   onDeleteFiles,
 }: DriveFileManagerProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('newest');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [pendingDeleteFiles, setPendingDeleteFiles] = useState<DriveFileItem[] | null>(null);
+  const [pendingRestoreFile, setPendingRestoreFile] = useState<DriveFileItem | null>(null);
+  const [selectedRestoreDomain, setSelectedRestoreDomain] = useState(domains[0] || '');
+  const [restoreError, setRestoreError] = useState<string | null>(null);
+  const [restoreSuccess, setRestoreSuccess] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isStagingRestore, setIsStagingRestore] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
+
+  useEffect(() => {
+    if (!domains.includes(selectedRestoreDomain)) {
+      setSelectedRestoreDomain(domains[0] || '');
+    }
+  }, [domains, selectedRestoreDomain]);
 
   const filteredFiles = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -110,6 +126,22 @@ export function DriveFileManager({
     }
   };
 
+  const confirmRestoreStage = async () => {
+    if (!pendingRestoreFile) return;
+    setIsStagingRestore(true);
+    setRestoreError(null);
+    setRestoreSuccess(null);
+    try {
+      const stagedPath = await onStageRestore(pendingRestoreFile, selectedRestoreDomain);
+      setRestoreSuccess(`${pendingRestoreFile.name} untuk ${selectedRestoreDomain} disiapkan di ${stagedPath}. Buka CyberPanel → Backups → Restore Backup untuk melanjutkan.`);
+      setPendingRestoreFile(null);
+    } catch (err) {
+      setRestoreError(err instanceof Error ? err.message : 'Gagal menyiapkan arsip restore.');
+    } finally {
+      setIsStagingRestore(false);
+    }
+  };
+
   const handleConnect = async () => {
     setIsConnecting(true);
     try {
@@ -148,6 +180,12 @@ export function DriveFileManager({
         {errorMsg && (
           <div className="max-w-md mx-auto p-3.5 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/60 text-xs text-red-700 dark:text-red-300">
             {errorMsg}
+          </div>
+        )}
+
+        {restoreSuccess && (
+          <div className="mx-5 mt-5 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-xs text-emerald-800 dark:text-emerald-200">
+            {restoreSuccess}
           </div>
         )}
 
@@ -272,6 +310,25 @@ export function DriveFileManager({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            {driveSourceMode === 'rclone' && (
+              <select
+                value={selectedRestoreDomain}
+                onChange={(event) => setSelectedRestoreDomain(event.target.value)}
+                aria-label="Pilih domain untuk restore"
+                disabled={domains.length === 0 || isStagingRestore || Boolean(pendingRestoreFile)}
+                className="px-3 py-2 text-xs bg-slate-50/70 dark:bg-slate-800/70 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-[#1d63ed] disabled:opacity-60"
+              >
+                {domains.length === 0 ? (
+                  <option value="">Konfigurasikan domain terlebih dahulu</option>
+                ) : (
+                  domains.map((domain) => (
+                    <option key={domain} value={domain}>
+                      Restore domain: {domain}
+                    </option>
+                  ))
+                )}
+              </select>
+            )}
             <div className="relative flex-1 sm:w-64">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -395,6 +452,22 @@ export function DriveFileManager({
                               {downloadingId === file.id ? 'Mengunduh...' : 'Unduh'}
                             </button>
                           )}
+                          {driveSourceMode === 'rclone' && selectedRestoreDomain &&
+                            file.name.startsWith(`backup-${selectedRestoreDomain}-`) &&
+                            /^backup-[A-Za-z0-9][A-Za-z0-9.-]{0,125}[A-Za-z0-9]-[A-Za-z0-9._-]+\.tar\.gz$/.test(file.name) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRestoreError(null);
+                                setPendingRestoreFile(file);
+                              }}
+                              disabled={isStagingRestore}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              Siapkan Restore
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => setPendingDeleteFiles([file])}
@@ -474,6 +547,72 @@ export function DriveFileManager({
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {isDeleting ? 'Menghapus...' : 'Ya, Hapus dari Drive'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pendingRestoreFile && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="restore-modal-title"
+          className="fixed inset-0 z-50 bg-slate-950/65 flex items-center justify-center p-4"
+        >
+          <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400">
+                <RotateCcw className="w-5 h-5 shrink-0" />
+                <h3 id="restore-modal-title" className="text-base font-bold text-slate-900 dark:text-white">
+                  Siapkan Arsip Restore?
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => !isStagingRestore && setPendingRestoreFile(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg"
+                aria-label="Tutup dialog"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-6 space-y-3">
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                Arsip berikut akan disalin dari rclone ke <code className="font-mono">/home/backup</code> agar dapat dipilih di CyberPanel.
+              </p>
+              <p className="font-mono text-xs break-all text-slate-900 dark:text-slate-100">
+                {pendingRestoreFile.name}
+              </p>
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                Domain tujuan: <strong>{selectedRestoreDomain}</strong> (harus cocok dengan domain asal arsip).
+              </p>
+              <p className="text-xs text-amber-700 dark:text-amber-300">
+                Tindakan ini belum mengubah website atau database. Setelah penyalinan, lanjutkan dan konfirmasi restore di CyberPanel → Backups → Restore Backup.
+              </p>
+              {restoreError && (
+                <div role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/60 text-xs text-red-700 dark:text-red-300">
+                  {restoreError}
+                </div>
+              )}
+            </div>
+            <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                disabled={isStagingRestore}
+                onClick={() => setPendingRestoreFile(null)}
+                className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={isStagingRestore}
+                onClick={() => void confirmRestoreStage()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 rounded-xl transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                {isStagingRestore ? 'Menyalin arsip...' : 'Salin ke /home/backup'}
               </button>
             </div>
           </div>

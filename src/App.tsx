@@ -945,6 +945,30 @@ export default function App() {
     }
   };
 
+  const handleStageRestore = async (file: DriveFileItem, domain: string): Promise<string> => {
+    if (!sessionToken) throw new Error('Sesi login tidak tersedia.');
+    const response = await fetch('/api/rclone/restore/stage', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${sessionToken}`,
+      },
+      body: JSON.stringify({
+        fileName: file.name,
+        domain,
+        folderName: config.driveFolderName,
+      }),
+    });
+    const data = (await response.json()) as { stagedPath?: string; error?: string };
+    if (!response.ok) {
+      throw new Error(data.error || 'Gagal menyiapkan arsip restore.');
+    }
+    if (!data.stagedPath) {
+      throw new Error('Server tidak mengembalikan lokasi arsip yang disiapkan.');
+    }
+    return data.stagedPath;
+  };
+
   const handleCompleteSetup = () => {
     window.localStorage.setItem(SETUP_DONE_STORAGE_KEY, '1');
     setShowSetupWizard(false);
@@ -1329,6 +1353,7 @@ export default function App() {
           {canOperate && activeView === 'drive' && (
             <DriveFileManager
               files={driveFiles}
+              domains={config.domains}
               quota={driveQuota}
               folderName={config.driveFolderName}
               scope={driveScope}
@@ -1342,6 +1367,7 @@ export default function App() {
               onChangeScope={setDriveScope}
               onRefresh={() => void refreshDriveData()}
               onDownloadFile={handleDownloadDriveFile}
+              onStageRestore={handleStageRestore}
               onDeleteFiles={handleDeleteDriveFiles}
             />
           )}
