@@ -31,7 +31,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 // node_modules/dotenv/lib/main.js
 var require_main = __commonJS({
   "node_modules/dotenv/lib/main.js"(exports2, module2) {
-    var fs8 = require("fs");
+    var fs9 = require("fs");
     var path9 = require("path");
     var os3 = require("os");
     var crypto6 = require("crypto");
@@ -163,7 +163,7 @@ var require_main = __commonJS({
       if (options && options.path && options.path.length > 0) {
         if (Array.isArray(options.path)) {
           for (const filepath of options.path) {
-            if (fs8.existsSync(filepath)) {
+            if (fs9.existsSync(filepath)) {
               possibleVaultPath = filepath.endsWith(".vault") ? filepath : `${filepath}.vault`;
             }
           }
@@ -173,7 +173,7 @@ var require_main = __commonJS({
       } else {
         possibleVaultPath = path9.resolve(process.cwd(), ".env.vault");
       }
-      if (fs8.existsSync(possibleVaultPath)) {
+      if (fs9.existsSync(possibleVaultPath)) {
         return possibleVaultPath;
       }
       return null;
@@ -226,7 +226,7 @@ var require_main = __commonJS({
       const parsedAll = {};
       for (const path10 of optionPaths) {
         try {
-          const parsed = DotenvModule.parse(fs8.readFileSync(path10, { encoding }));
+          const parsed = DotenvModule.parse(fs9.readFileSync(path10, { encoding }));
           DotenvModule.populate(parsedAll, parsed, options);
         } catch (e) {
           if (debug) {
@@ -1607,8 +1607,8 @@ var require_node = __commonJS({
           }
           break;
         case "FILE":
-          var fs8 = require("fs");
-          stream2 = new fs8.SyncWriteStream(fd2, { autoClose: false });
+          var fs9 = require("fs");
+          stream2 = new fs9.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -19380,7 +19380,7 @@ var require_view = __commonJS({
     "use strict";
     var debug = require_src()("express:view");
     var path9 = require("path");
-    var fs8 = require("fs");
+    var fs9 = require("fs");
     var dirname = path9.dirname;
     var basename = path9.basename;
     var extname = path9.extname;
@@ -19446,7 +19446,7 @@ var require_view = __commonJS({
     function tryStat(path10) {
       debug('stat "%s"', path10);
       try {
-        return fs8.statSync(path10);
+        return fs9.statSync(path10);
       } catch (e) {
         return void 0;
       }
@@ -19801,7 +19801,7 @@ var require_types = __commonJS({
 var require_mime = __commonJS({
   "node_modules/mime/mime.js"(exports2, module2) {
     var path9 = require("path");
-    var fs8 = require("fs");
+    var fs9 = require("fs");
     function Mime() {
       this.types = /* @__PURE__ */ Object.create(null);
       this.extensions = /* @__PURE__ */ Object.create(null);
@@ -19822,7 +19822,7 @@ var require_mime = __commonJS({
     };
     Mime.prototype.load = function(file) {
       this._loading = file;
-      var map = {}, content = fs8.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
+      var map = {}, content = fs9.readFileSync(file, "ascii"), lines = content.split(/[\r\n]+/);
       lines.forEach(function(line) {
         var fields = line.replace(/\s*#.*|^\s*|\s*$/g, "").split(/\s+/);
         map[fields.shift()] = fields;
@@ -20060,7 +20060,7 @@ var require_send = __commonJS({
     var escapeHtml = require_escape_html();
     var etag = require_etag();
     var fresh = require_fresh();
-    var fs8 = require("fs");
+    var fs9 = require("fs");
     var mime = require_mime();
     var ms = require_ms2();
     var onFinished = require_on_finished();
@@ -20393,7 +20393,7 @@ var require_send = __commonJS({
       var i = 0;
       var self = this;
       debug('stat "%s"', path10);
-      fs8.stat(path10, function onstat(err, stat) {
+      fs9.stat(path10, function onstat(err, stat) {
         if (err && err.code === "ENOENT" && !extname(path10) && path10[path10.length - 1] !== sep) {
           return next(err);
         }
@@ -20408,7 +20408,7 @@ var require_send = __commonJS({
         }
         var p = path10 + "." + self._extensions[i++];
         debug('stat "%s"', p);
-        fs8.stat(p, function(err2, stat) {
+        fs9.stat(p, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self.emit("file", p, stat);
@@ -20426,7 +20426,7 @@ var require_send = __commonJS({
         }
         var p = join(path10, self._index[i]);
         debug('stat "%s"', p);
-        fs8.stat(p, function(err2, stat) {
+        fs9.stat(p, function(err2, stat) {
           if (err2) return next(err2);
           if (stat.isDirectory()) return next();
           self.emit("file", p, stat);
@@ -20438,7 +20438,7 @@ var require_send = __commonJS({
     SendStream.prototype.stream = function stream(path10, options) {
       var self = this;
       var res = this.res;
-      var stream2 = fs8.createReadStream(path10, options);
+      var stream2 = fs9.createReadStream(path10, options);
       this.emit("stream", stream2);
       stream2.pipe(res);
       function cleanup() {
@@ -23579,8 +23579,8 @@ var require_express2 = __commonJS({
 
 // server.ts
 var import_node_child_process = require("node:child_process");
-var import_node_crypto5 = __toESM(require("node:crypto"), 1);
-var import_node_fs6 = __toESM(require("node:fs"), 1);
+var import_node_crypto6 = __toESM(require("node:crypto"), 1);
+var import_node_fs7 = __toESM(require("node:fs"), 1);
 var import_node_net = __toESM(require("node:net"), 1);
 var import_node_path8 = __toESM(require("node:path"), 1);
 var import_node_util = require("node:util");
@@ -24251,10 +24251,17 @@ function createConfigRouter(dependencies) {
 }
 
 // src/server-routes/integrations.ts
+var import_node_crypto3 = require("node:crypto");
+var import_node_fs3 = __toESM(require("node:fs"), 1);
 var import_node_path3 = __toESM(require("node:path"), 1);
 var import_express4 = __toESM(require_express2(), 1);
+var NATIVE_BACKUP_ARCHIVE_REGEX = /^backup-[A-Za-z0-9][A-Za-z0-9.-]{0,125}[A-Za-z0-9]-[A-Za-z0-9._-]+\.tar\.gz$/;
+function isNativeCyberPanelBackupForDomain(fileName, domain) {
+  return /^[a-zA-Z0-9][a-zA-Z0-9.-]{0,125}[a-zA-Z0-9]$/.test(domain) && NATIVE_BACKUP_ARCHIVE_REGEX.test(fileName) && fileName.startsWith(`backup-${domain}-`);
+}
 function createIntegrationsRouter(dependencies) {
   const router = import_express4.default.Router();
+  let isRestoreStagingRunning = false;
   const {
     requireAuth: requireAuth2,
     requireAdmin,
@@ -24367,6 +24374,86 @@ function createIntegrationsRouter(dependencies) {
       res.status(500).json({
         error: err instanceof Error ? err.message : "Gagal menghapus file melalui rclone."
       });
+    }
+  });
+  router.post("/api/rclone/restore/stage", requireAuth2, requireAdmin, async (req, res) => {
+    const rcloneBin = findRcloneBinary2();
+    if (!rcloneBin || !await isRcloneRemoteReady2()) {
+      res.status(404).json({ error: "rclone belum terkonfigurasi di server ini." });
+      return;
+    }
+    const body = req.body || {};
+    const fileName = String(body.fileName || "").trim();
+    const domain = String(body.domain || "").trim();
+    if (!isNativeCyberPanelBackupForDomain(fileName, domain)) {
+      res.status(400).json({
+        error: "Pilih arsip native CyberPanel yang cocok dengan domain tujuan."
+      });
+      return;
+    }
+    if (isRestoreStagingRunning) {
+      res.status(409).json({ error: "Penyiapan arsip restore lain sedang berjalan." });
+      return;
+    }
+    const store = loadStore();
+    const folderName = String(body.folderName || store.config.driveFolderName || "CyberPanel-Backups").replace(/[^a-zA-Z0-9_ -]/g, "").trim() || "CyberPanel-Backups";
+    const remoteFile = `${getRcloneRemoteName2()}:${folderName}/${fileName}`;
+    const cyberPanelBackupDir = import_node_path3.default.resolve("/home/backup");
+    let temporaryPath = "";
+    try {
+      const backupDirStat = import_node_fs3.default.lstatSync(cyberPanelBackupDir);
+      if (!backupDirStat.isDirectory() || backupDirStat.isSymbolicLink()) {
+        throw new Error("Direktori /home/backup CyberPanel tidak tersedia atau bukan direktori biasa.");
+      }
+      import_node_fs3.default.accessSync(cyberPanelBackupDir, import_node_fs3.default.constants.W_OK);
+      const destinationPath = import_node_path3.default.join(cyberPanelBackupDir, fileName);
+      if (import_node_fs3.default.existsSync(destinationPath)) {
+        res.status(409).json({
+          error: `Arsip ${fileName} sudah ada di /home/backup. Hapus atau pindahkan arsip tersebut sebelum menyiapkan salinan baru.`
+        });
+        return;
+      }
+      isRestoreStagingRunning = true;
+      temporaryPath = import_node_path3.default.join(cyberPanelBackupDir, `.cybervault-restore-${(0, import_node_crypto3.randomUUID)()}.tmp`);
+      await execFileAsync2(rcloneBin, ["copyto", remoteFile, temporaryPath], {
+        timeout: 30 * 60 * 1e3,
+        maxBuffer: 1024 * 1024
+      });
+      const stagedArchive = import_node_fs3.default.statSync(temporaryPath);
+      if (!stagedArchive.isFile() || stagedArchive.size === 0) {
+        throw new Error("File arsip yang diunduh kosong atau tidak valid.");
+      }
+      import_node_fs3.default.linkSync(temporaryPath, destinationPath);
+      import_node_fs3.default.rmSync(temporaryPath, { force: true });
+      temporaryPath = "";
+      res.json({
+        ok: true,
+        fileName,
+        domain,
+        stagedPath: destinationPath,
+        message: "Arsip sudah disiapkan. Lanjutkan pemulihan melalui CyberPanel \u2192 Backups \u2192 Restore Backup."
+      });
+    } catch (err) {
+      if (err.code === "EEXIST") {
+        res.status(409).json({
+          error: `Arsip ${fileName} sudah ada di /home/backup. Arsip yang ada tidak ditimpa.`
+        });
+        return;
+      }
+      if (err.code === "ENOENT") {
+        res.status(400).json({
+          error: "Direktori /home/backup tidak ditemukan. Fitur ini harus dijalankan pada server CyberPanel."
+        });
+        return;
+      }
+      res.status(500).json({
+        error: err instanceof Error ? err.message : "Gagal menyiapkan arsip untuk restore."
+      });
+    } finally {
+      if (temporaryPath) {
+        import_node_fs3.default.rmSync(temporaryPath, { force: true });
+      }
+      isRestoreStagingRunning = false;
     }
   });
   return router;
@@ -24518,7 +24605,7 @@ function createBackupRouter(dependencies) {
 }
 
 // src/server-routes/users.ts
-var import_node_crypto3 = __toESM(require("node:crypto"), 1);
+var import_node_crypto4 = __toESM(require("node:crypto"), 1);
 var import_express6 = __toESM(require_express2(), 1);
 var USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,32}$/;
 var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -24586,7 +24673,7 @@ function createUsersRouter(dependencies) {
       return;
     }
     const user = {
-      id: import_node_crypto3.default.randomUUID(),
+      id: import_node_crypto4.default.randomUUID(),
       username,
       displayName,
       email,
@@ -24819,7 +24906,7 @@ var import_node_path5 = __toESM(require("node:path"), 1);
 var import_express8 = __toESM(require_express2(), 1);
 
 // src/lib/storage-usage-store.ts
-var import_node_fs3 = __toESM(require("node:fs"), 1);
+var import_node_fs4 = __toESM(require("node:fs"), 1);
 var import_node_path4 = __toESM(require("node:path"), 1);
 var MAX_STORAGE_USAGE_HISTORY = 20;
 var STORAGE_USAGE_FILE = import_node_path4.default.resolve(process.cwd(), "data", "storage-usage-history.json");
@@ -24829,17 +24916,17 @@ function isStorageUsageReport(value) {
   return typeof report.scannedAt === "string" && report.auditMode === "read-only" && Array.isArray(report.websites) && Array.isArray(report.serverPaths) && Array.isArray(report.recommendations);
 }
 function writeJsonFile2(filePath, value) {
-  import_node_fs3.default.mkdirSync(import_node_path4.default.dirname(filePath), { recursive: true });
+  import_node_fs4.default.mkdirSync(import_node_path4.default.dirname(filePath), { recursive: true });
   const tempPath = `${filePath}.tmp.${process.pid}`;
-  import_node_fs3.default.writeFileSync(tempPath, JSON.stringify(value, null, 2), {
+  import_node_fs4.default.writeFileSync(tempPath, JSON.stringify(value, null, 2), {
     encoding: "utf8",
     mode: 384
   });
-  import_node_fs3.default.renameSync(tempPath, filePath);
+  import_node_fs4.default.renameSync(tempPath, filePath);
 }
 function loadStorageUsageHistory(filePath = STORAGE_USAGE_FILE) {
-  if (!import_node_fs3.default.existsSync(filePath)) return [];
-  const parsed = JSON.parse(import_node_fs3.default.readFileSync(filePath, "utf8"));
+  if (!import_node_fs4.default.existsSync(filePath)) return [];
+  const parsed = JSON.parse(import_node_fs4.default.readFileSync(filePath, "utf8"));
   if (!Array.isArray(parsed) || !parsed.every(isStorageUsageReport)) {
     throw new Error("File data/storage-usage-history.json berisi format riwayat yang tidak valid.");
   }
@@ -25157,8 +25244,8 @@ function createStorageUsageRouter(dependencies) {
 var import_express9 = __toESM(require_express2(), 1);
 
 // src/lib/application-log-store.ts
-var import_node_crypto4 = __toESM(require("node:crypto"), 1);
-var import_node_fs4 = __toESM(require("node:fs"), 1);
+var import_node_crypto5 = __toESM(require("node:crypto"), 1);
+var import_node_fs5 = __toESM(require("node:fs"), 1);
 var import_node_path6 = __toESM(require("node:path"), 1);
 var MAX_APPLICATION_LOGS = 1e3;
 var APPLICATION_LOGS_FILE = import_node_path6.default.resolve(process.cwd(), "data", "application-logs.json");
@@ -25168,17 +25255,17 @@ function isApplicationLogEntry(value) {
   return typeof entry.id === "string" && typeof entry.timestamp === "string" && ["INFO", "WARN", "ERROR"].includes(String(entry.level)) && typeof entry.message === "string";
 }
 function writeLogFile(filePath, entries) {
-  import_node_fs4.default.mkdirSync(import_node_path6.default.dirname(filePath), { recursive: true });
-  const tempPath = `${filePath}.tmp.${process.pid}.${import_node_crypto4.default.randomUUID()}`;
-  import_node_fs4.default.writeFileSync(tempPath, JSON.stringify(entries, null, 2), {
+  import_node_fs5.default.mkdirSync(import_node_path6.default.dirname(filePath), { recursive: true });
+  const tempPath = `${filePath}.tmp.${process.pid}.${import_node_crypto5.default.randomUUID()}`;
+  import_node_fs5.default.writeFileSync(tempPath, JSON.stringify(entries, null, 2), {
     encoding: "utf8",
     mode: 384
   });
-  import_node_fs4.default.renameSync(tempPath, filePath);
+  import_node_fs5.default.renameSync(tempPath, filePath);
 }
 function readApplicationLogs(filePath = APPLICATION_LOGS_FILE) {
-  if (!import_node_fs4.default.existsSync(filePath)) return [];
-  const parsed = JSON.parse(import_node_fs4.default.readFileSync(filePath, "utf8"));
+  if (!import_node_fs5.default.existsSync(filePath)) return [];
+  const parsed = JSON.parse(import_node_fs5.default.readFileSync(filePath, "utf8"));
   if (!Array.isArray(parsed) || !parsed.every(isApplicationLogEntry)) {
     throw new Error("File data/application-logs.json berisi format log yang tidak valid.");
   }
@@ -25186,7 +25273,7 @@ function readApplicationLogs(filePath = APPLICATION_LOGS_FILE) {
 }
 function appendApplicationLog(message, level = "INFO", filePath = APPLICATION_LOGS_FILE) {
   const entry = {
-    id: import_node_crypto4.default.randomUUID(),
+    id: import_node_crypto5.default.randomUUID(),
     timestamp: (/* @__PURE__ */ new Date()).toISOString(),
     level,
     message
@@ -25216,7 +25303,7 @@ function createApplicationLogsRouter(dependencies) {
 }
 
 // src/lib/project-database.ts
-var import_node_fs5 = __toESM(require("node:fs"), 1);
+var import_node_fs6 = __toESM(require("node:fs"), 1);
 var import_node_path7 = __toESM(require("node:path"), 1);
 function stripQuotes(value) {
   const trimmed = value.trim();
@@ -25246,7 +25333,7 @@ function createConfig(driver, values) {
 function parseEnvFile(filePath) {
   let source;
   try {
-    source = import_node_fs5.default.readFileSync(filePath, "utf8");
+    source = import_node_fs6.default.readFileSync(filePath, "utf8");
   } catch {
     return null;
   }
@@ -25276,7 +25363,7 @@ function extractPhpString(source, expression) {
 }
 function readPhpFile(filePath) {
   try {
-    return import_node_fs5.default.readFileSync(filePath, "utf8");
+    return import_node_fs6.default.readFileSync(filePath, "utf8");
   } catch {
     return null;
   }
@@ -25356,7 +25443,7 @@ var PORT = Number(process.env.PORT || 3e3);
 var IS_PRODUCTION = process.env.NODE_ENV === "production";
 var DOMAIN_REGEX2 = /^[a-zA-Z0-9][a-zA-Z0-9.-]{0,125}[a-zA-Z0-9]$/;
 var TIME_REGEX = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
-var IN_MEMORY_SESSION_SECRET = import_node_crypto5.default.randomBytes(32).toString("hex");
+var IN_MEMORY_SESSION_SECRET = import_node_crypto6.default.randomBytes(32).toString("hex");
 var SESSION_TTL_MS = 12 * 60 * 60 * 1e3;
 var LOCAL_BACKUPS_DIR = import_node_path8.default.resolve(process.cwd(), "data", "backups");
 function getSessionSecret() {
@@ -25375,7 +25462,7 @@ function signSessionToken(payload) {
     exp: Date.now() + SESSION_TTL_MS
   };
   const encoded = Buffer.from(JSON.stringify(fullPayload), "utf8").toString("base64url");
-  const sig = import_node_crypto5.default.createHmac("sha256", getSessionSecret()).update(encoded).digest("base64url");
+  const sig = import_node_crypto6.default.createHmac("sha256", getSessionSecret()).update(encoded).digest("base64url");
   return `${encoded}.${sig}`;
 }
 function verifySessionToken(token) {
@@ -25384,10 +25471,10 @@ function verifySessionToken(token) {
   if (parts.length !== 2) return null;
   const [encoded, providedSig] = parts;
   if (!encoded || !providedSig) return null;
-  const expectedSig = import_node_crypto5.default.createHmac("sha256", getSessionSecret()).update(encoded).digest("base64url");
+  const expectedSig = import_node_crypto6.default.createHmac("sha256", getSessionSecret()).update(encoded).digest("base64url");
   const a = Buffer.from(providedSig, "utf8");
   const b = Buffer.from(expectedSig, "utf8");
-  if (a.length !== b.length || !import_node_crypto5.default.timingSafeEqual(a, b)) {
+  if (a.length !== b.length || !import_node_crypto6.default.timingSafeEqual(a, b)) {
     return null;
   }
   try {
@@ -25444,9 +25531,9 @@ function getEnvAdminCredentials() {
   return { username: envUser, password: envPass };
 }
 function timingSafeTextEqual(a, b) {
-  const ha = import_node_crypto5.default.createHash("sha256").update(a).digest();
-  const hb = import_node_crypto5.default.createHash("sha256").update(b).digest();
-  return import_node_crypto5.default.timingSafeEqual(ha, hb);
+  const ha = import_node_crypto6.default.createHash("sha256").update(a).digest();
+  const hb = import_node_crypto6.default.createHash("sha256").update(b).digest();
+  return import_node_crypto6.default.timingSafeEqual(ha, hb);
 }
 function isPrivateOrBlockedHost(hostname) {
   const lower = hostname.toLowerCase().trim();
@@ -25491,7 +25578,7 @@ function findCyberPanelCliBinary() {
     "/usr/local/CyberCP/bin/cyberpanel"
   ];
   for (const candidate of candidates) {
-    if (import_node_fs6.default.existsSync(candidate)) {
+    if (import_node_fs7.default.existsSync(candidate)) {
       return candidate;
     }
   }
@@ -25500,7 +25587,7 @@ function findCyberPanelCliBinary() {
 function findRcloneBinary() {
   const candidates = ["/usr/bin/rclone", "/usr/local/bin/rclone"];
   for (const candidate of candidates) {
-    if (import_node_fs6.default.existsSync(candidate)) {
+    if (import_node_fs7.default.existsSync(candidate)) {
       return candidate;
     }
   }
@@ -25514,7 +25601,7 @@ function findMysqlDumpBinary() {
     "/usr/local/bin/mysqldump"
   ];
   for (const candidate of candidates) {
-    if (import_node_fs6.default.existsSync(candidate)) {
+    if (import_node_fs7.default.existsSync(candidate)) {
       return candidate;
     }
   }
@@ -25527,15 +25614,15 @@ function findMysqlClientBinary() {
     "/usr/local/bin/mariadb",
     "/usr/local/bin/mysql"
   ];
-  return candidates.find((candidate) => import_node_fs6.default.existsSync(candidate)) || (process.platform === "win32" ? "mysql.exe" : "mysql");
+  return candidates.find((candidate) => import_node_fs7.default.existsSync(candidate)) || (process.platform === "win32" ? "mysql.exe" : "mysql");
 }
 function findPostgresClientBinary() {
   const candidates = ["/usr/bin/psql", "/usr/local/bin/psql"];
-  return candidates.find((candidate) => import_node_fs6.default.existsSync(candidate)) || (process.platform === "win32" ? "psql.exe" : "psql");
+  return candidates.find((candidate) => import_node_fs7.default.existsSync(candidate)) || (process.platform === "win32" ? "psql.exe" : "psql");
 }
 function findPostgresDumpBinary() {
   const candidates = ["/usr/bin/pg_dump", "/usr/local/bin/pg_dump"];
-  return candidates.find((candidate) => import_node_fs6.default.existsSync(candidate)) || (process.platform === "win32" ? "pg_dump.exe" : "pg_dump");
+  return candidates.find((candidate) => import_node_fs7.default.existsSync(candidate)) || (process.platform === "win32" ? "pg_dump.exe" : "pg_dump");
 }
 async function getProjectDatabaseUsage(projectPath) {
   const db = parseProjectDatabaseConfig(projectPath);
@@ -25704,11 +25791,11 @@ function inspectDomainVhost(domain) {
     return { framework: "unknown" };
   }
   const vhostFile = import_node_path8.default.resolve("/usr/local/lsws/conf/vhosts", domain, "vhost.conf");
-  if (!import_node_fs6.default.existsSync(vhostFile)) {
+  if (!import_node_fs7.default.existsSync(vhostFile)) {
     return { framework: "unknown" };
   }
   try {
-    const content = import_node_fs6.default.readFileSync(vhostFile, "utf8");
+    const content = import_node_fs7.default.readFileSync(vhostFile, "utf8");
     const vhRootMatch = content.match(/^\s*vhRoot\s+([^\s#]+)/m);
     const docRootMatch = content.match(/^\s*docRoot\s+([^\s#]+)/m);
     const vhRoot = (vhRootMatch?.[1] || `/home/${domain}`).replace(/\/+$/, "");
@@ -25720,10 +25807,10 @@ function inspectDomainVhost(domain) {
     }
     const projectCandidates = cleanDocRoot.endsWith("/public") ? [import_node_path8.default.posix.dirname(cleanDocRoot), cleanDocRoot] : [cleanDocRoot];
     for (const projectRoot of projectCandidates) {
-      if (!import_node_fs6.default.existsSync(projectRoot)) continue;
-      const hasLaravel = import_node_fs6.default.existsSync(import_node_path8.default.posix.join(projectRoot, "artisan"));
-      const hasCodeIgniter = import_node_fs6.default.existsSync(import_node_path8.default.posix.join(projectRoot, "spark")) || import_node_fs6.default.existsSync(import_node_path8.default.posix.join(projectRoot, "application", "config", "database.php")) && import_node_fs6.default.existsSync(import_node_path8.default.posix.join(projectRoot, "system", "core", "CodeIgniter.php")) || import_node_fs6.default.existsSync(import_node_path8.default.posix.join(projectRoot, "app", "Config", "Paths.php"));
-      const hasMoodle = import_node_fs6.default.existsSync(import_node_path8.default.posix.join(projectRoot, "version.php")) && import_node_fs6.default.existsSync(import_node_path8.default.posix.join(projectRoot, "lib", "moodlelib.php"));
+      if (!import_node_fs7.default.existsSync(projectRoot)) continue;
+      const hasLaravel = import_node_fs7.default.existsSync(import_node_path8.default.posix.join(projectRoot, "artisan"));
+      const hasCodeIgniter = import_node_fs7.default.existsSync(import_node_path8.default.posix.join(projectRoot, "spark")) || import_node_fs7.default.existsSync(import_node_path8.default.posix.join(projectRoot, "application", "config", "database.php")) && import_node_fs7.default.existsSync(import_node_path8.default.posix.join(projectRoot, "system", "core", "CodeIgniter.php")) || import_node_fs7.default.existsSync(import_node_path8.default.posix.join(projectRoot, "app", "Config", "Paths.php"));
+      const hasMoodle = import_node_fs7.default.existsSync(import_node_path8.default.posix.join(projectRoot, "version.php")) && import_node_fs7.default.existsSync(import_node_path8.default.posix.join(projectRoot, "lib", "moodlelib.php"));
       const framework = hasMoodle ? "moodle" : hasCodeIgniter ? "codeigniter" : hasLaravel ? "laravel" : "php";
       if (framework !== "php") {
         return { docRoot: cleanDocRoot, projectRoot, framework };
@@ -25776,9 +25863,9 @@ async function discoverLocalCyberPanelWebsites() {
     }
   }
   const vhostDir = "/usr/local/lsws/conf/vhosts";
-  if (import_node_fs6.default.existsSync(vhostDir)) {
+  if (import_node_fs7.default.existsSync(vhostDir)) {
     try {
-      const entries = import_node_fs6.default.readdirSync(vhostDir, { withFileTypes: true });
+      const entries = import_node_fs7.default.readdirSync(vhostDir, { withFileTypes: true });
       const excluded = /* @__PURE__ */ new Set(["example", "cyberpanel", "default", "localhost"]);
       const websites = entries.filter((e) => e.isDirectory() && !e.name.startsWith(".") && !excluded.has(e.name.toLowerCase())).filter((e) => DOMAIN_REGEX2.test(e.name)).map((e) => {
         const inspected = inspectDomainVhost(e.name);
@@ -25817,14 +25904,14 @@ function findNewestLocalCyberPanelArchive(domain) {
   const candidateDirs = [import_node_path8.default.resolve("/home", domain, "backup"), import_node_path8.default.resolve("/home/backup")];
   let newestFile = null;
   for (const baseDir of candidateDirs) {
-    if (!import_node_fs6.default.existsSync(baseDir)) continue;
+    if (!import_node_fs7.default.existsSync(baseDir)) continue;
     try {
-      const files = import_node_fs6.default.readdirSync(baseDir);
+      const files = import_node_fs7.default.readdirSync(baseDir);
       for (const file of files) {
         if (!file.endsWith(".tar.gz") || !file.includes(domain)) continue;
         const resolved = import_node_path8.default.resolve(baseDir, file);
         if (!resolved.startsWith(baseDir + import_node_path8.default.sep)) continue;
-        const stat = import_node_fs6.default.statSync(resolved);
+        const stat = import_node_fs7.default.statSync(resolved);
         if (!stat.isFile()) continue;
         if (!newestFile || stat.mtimeMs > newestFile.mtimeMs) {
           newestFile = { fullPath: resolved, mtimeMs: stat.mtimeMs };
@@ -25846,7 +25933,7 @@ function cleanupLocalCyberPanelArchives(domain) {
   for (const baseDir of candidateDirs) {
     let files;
     try {
-      files = import_node_fs6.default.readdirSync(baseDir);
+      files = import_node_fs7.default.readdirSync(baseDir);
     } catch (err) {
       if (err.code === "ENOENT") continue;
       throw err;
@@ -25857,13 +25944,13 @@ function cleanupLocalCyberPanelArchives(domain) {
       if (import_node_path8.default.dirname(resolved) !== baseDir) continue;
       let stat;
       try {
-        stat = import_node_fs6.default.lstatSync(resolved);
+        stat = import_node_fs7.default.lstatSync(resolved);
       } catch (err) {
         if (err.code === "ENOENT") continue;
         throw err;
       }
       if (!stat.isFile()) continue;
-      import_node_fs6.default.unlinkSync(resolved);
+      import_node_fs7.default.unlinkSync(resolved);
       deletedCount += 1;
       freedBytes += stat.size;
     }
@@ -25888,9 +25975,9 @@ function cleanupUploadedCyberPanelArchives(domain, emitLog) {
 }
 function cleanupUploadedLocalArchive(filePath, description, emitLog) {
   try {
-    const stat = import_node_fs6.default.lstatSync(filePath);
+    const stat = import_node_fs7.default.lstatSync(filePath);
     if (!stat.isFile()) return;
-    import_node_fs6.default.unlinkSync(filePath);
+    import_node_fs7.default.unlinkSync(filePath);
     emitLog("INFO", `${description} ${import_node_path8.default.basename(filePath)} dihapus setelah upload berhasil (${stat.size} bytes).`);
   } catch (err) {
     if (err.code === "ENOENT") return;
@@ -25978,7 +26065,7 @@ async function ensureDriveBackupFolder(driveToken, folderName, preferredFolderId
   return { id: created.id, name: created.name, created: true };
 }
 async function uploadArchiveToGoogleDrive(driveToken, folderId, filename, archiveBuffer, description) {
-  const boundary = `cybervault_${import_node_crypto5.default.randomBytes(12).toString("hex")}`;
+  const boundary = `cybervault_${import_node_crypto6.default.randomBytes(12).toString("hex")}`;
   const metadata = JSON.stringify({
     name: filename,
     parents: [folderId],
@@ -26219,7 +26306,7 @@ async function executeBackupPipeline(options) {
     name: "cyberpanel-manifest.json",
     content: Buffer.from(JSON.stringify(manifest, null, 2), "utf8")
   });
-  import_node_fs6.default.mkdirSync(LOCAL_BACKUPS_DIR, { recursive: true });
+  import_node_fs7.default.mkdirSync(LOCAL_BACKUPS_DIR, { recursive: true });
   for (const [index, domain] of targetDomains.entries()) {
     emitProgress(
       35 + Math.floor(20 * index / targetDomains.length),
@@ -26245,7 +26332,7 @@ virtualHost ${domain} {
       name: `vhosts/${domain}/vhost.conf`,
       content: Buffer.from(vhostConf, "utf8")
     });
-    if (payload.includeFiles && isExternalPath && import_node_fs6.default.existsSync(projectPath)) {
+    if (payload.includeFiles && isExternalPath && import_node_fs7.default.existsSync(projectPath)) {
       try {
         const customArchiveName = `custom-${domain}-${stamp}.tar.gz`;
         const customArchivePath = import_node_path8.default.resolve(LOCAL_BACKUPS_DIR, customArchiveName);
@@ -26322,15 +26409,15 @@ CREATE DATABASE IF NOT EXISTS \`${domain.replace(/[^a-zA-Z0-9]/g, "_")}\`;
   emitProgress(55, "Mengompresi arsip backup (.tar.gz)");
   const tarBuffer = createTarBuffer(entries);
   const gzBuffer = import_node_zlib.default.gzipSync(tarBuffer, { level: 9 });
-  const sha256 = import_node_crypto5.default.createHash("sha256").update(gzBuffer).digest("hex");
+  const sha256 = import_node_crypto6.default.createHash("sha256").update(gzBuffer).digest("hex");
   emitLog(
     "OK",
     `Arsip ${archiveName} dikompresi (${tarBuffer.length} B -> ${gzBuffer.length} B) \xB7 SHA-256: ${sha256.slice(0, 16)}...`
   );
-  import_node_fs6.default.mkdirSync(LOCAL_BACKUPS_DIR, { recursive: true });
+  import_node_fs7.default.mkdirSync(LOCAL_BACKUPS_DIR, { recursive: true });
   const localArchivePath = import_node_path8.default.resolve(LOCAL_BACKUPS_DIR, archiveName);
   if (localArchivePath.startsWith(LOCAL_BACKUPS_DIR + import_node_path8.default.sep)) {
-    import_node_fs6.default.writeFileSync(localArchivePath, gzBuffer);
+    import_node_fs7.default.writeFileSync(localArchivePath, gzBuffer);
   }
   if (driveToken) {
     emitProgress(70, "Menyiapkan folder tujuan di Google Drive");
@@ -26360,9 +26447,9 @@ CREATE DATABASE IF NOT EXISTS \`${domain.replace(/[^a-zA-Z0-9]/g, "_")}\`;
         `Memproses unggahan arsip ${item.domain} (${index + 1}/${nativeArchives.length})`
       );
       try {
-        const stat = import_node_fs6.default.statSync(item.filePath);
+        const stat = import_node_fs7.default.statSync(item.filePath);
         if (stat.size <= 45 * 1024 * 1024) {
-          const rawArchive = import_node_fs6.default.readFileSync(item.filePath);
+          const rawArchive = import_node_fs7.default.readFileSync(item.filePath);
           const nativeName = import_node_path8.default.basename(item.filePath);
           emitLog("INFO", `Mengunggah arsip native ${nativeName} (${stat.size} bytes) ke Google Drive...`);
           const nativeUploaded = await uploadArchiveToGoogleDrive(
@@ -26500,7 +26587,7 @@ var isBackgroundJobRunning = false;
 function startBackupRecord(payload) {
   const now = (/* @__PURE__ */ new Date()).toISOString();
   const run = {
-    id: `run-${Date.now()}-${import_node_crypto5.default.randomBytes(8).toString("hex")}`,
+    id: `run-${Date.now()}-${import_node_crypto6.default.randomBytes(8).toString("hex")}`,
     triggerType: payload.triggerType,
     status: "running",
     progress: 0,
@@ -26537,7 +26624,7 @@ function recordBackupProgress(runId, progress, stage) {
 }
 function recordBackupLog(runId, level, message) {
   const entry = {
-    id: import_node_crypto5.default.randomBytes(8).toString("hex"),
+    id: import_node_crypto6.default.randomBytes(8).toString("hex"),
     timestamp: (/* @__PURE__ */ new Date()).toISOString(),
     level,
     message
@@ -26558,7 +26645,7 @@ function recoverInterruptedBackups() {
     run.summaryMessage = "Backup terputus saat server berhenti atau restart; periksa arsip sebelum mengulangi.";
     run.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
     run.logs = [...run.logs || [], {
-      id: import_node_crypto5.default.randomBytes(8).toString("hex"),
+      id: import_node_crypto6.default.randomBytes(8).toString("hex"),
       timestamp: run.updatedAt,
       level: "ERROR",
       message: run.summaryMessage
@@ -26688,7 +26775,7 @@ async function startServer() {
     }
     next();
   });
-  const isCyberPanelHost = () => Boolean(findCyberPanelCliBinary() || import_node_fs6.default.existsSync("/usr/local/lsws/conf/vhosts"));
+  const isCyberPanelHost = () => Boolean(findCyberPanelCliBinary() || import_node_fs7.default.existsSync("/usr/local/lsws/conf/vhosts"));
   const requireAdmin = requireRoles("super_admin", "admin");
   const requireAdminAuth = (req, res, next) => requireAuth(req, res, () => requireAdmin(req, res, next));
   const requireSuperAdminAuth = (req, res, next) => requireAuth(req, res, () => requireRoles("super_admin")(req, res, next));
@@ -26756,7 +26843,7 @@ async function startServer() {
     app.use(import_express10.default.static(distDir));
     app.use((_req, res, next) => {
       const indexFile = import_node_path8.default.join(distDir, "index.html");
-      if (import_node_fs6.default.existsSync(indexFile)) {
+      if (import_node_fs7.default.existsSync(indexFile)) {
         res.sendFile(indexFile);
       } else {
         next();
